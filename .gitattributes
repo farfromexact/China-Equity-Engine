@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.parquet binary
+_common_metadata binary
+*.gz binary
+*.xlsx binary
+*.cmd text eol=crlf

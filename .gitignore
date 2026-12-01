@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+local/
+data/_local/
+*.part
+wind_market_pack_20261201/exports/
+wind_market_pack_20261201/*.csv
+wind_market_pack_20261201/*.xlsx
+wind_market_pack_20261201/analysis/
+wind_market_pack_20261201/handoff_stage/
+wind_market_pack_20261201/process/*
+!wind_market_pack_20261201/process/*.py
+!wind_market_pack_20261201/process/*.mjs
+!wind_market_pack_20261201/process/data_go_handoff.md
+!wind_market_pack_20261201/process/option_underlyings.json
+!wind_market_pack_20261201/process/native_calendars.json
