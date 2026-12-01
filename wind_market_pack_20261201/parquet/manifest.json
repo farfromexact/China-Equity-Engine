@@ -3,7 +3,7 @@
   "cutoff": "2026-12-01",
   "timezone": "Asia/Shanghai",
   "primary_storage": "Parquet / ZSTD",
-  "latest_wind_receipt_bjt": "2026-12-01T16:35:35+08:00",
+  "latest_wind_receipt_bjt": "2026-12-01T22:14:31.776331+08:00",
   "verified": "All published Parquet data round-tripped with original values, nulls, schema and row counts.",
   "counts": {
     "modules": 48,
@@ -12,15 +12,15 @@
     "partition_files": 11141,
     "dated_partitions": 11129,
     "total_rows": 4838512,
-    "bytes": 345959121
+    "bytes": 347479771
   },
   "inventory": {
     "file": "partitions.parquet",
-    "sha256": "1b2968a051ee695328f047b040617836127e1b8960846dd1837d8862d15239fc"
+    "sha256": "a52c546d28def8bfa04e2cc7c64505623efde0fdd038c895223b87f6450b88c0"
   },
   "field_coverage": {
     "file": "field_coverage.parquet",
-    "sha256": "f8701ef531197254c2a7430e09e509ea613f083ca55bb34aab6d0d3a8412a7ad"
+    "sha256": "ebc5fd76b00137143cc1100d0afa3be003b6ae2cf2bf55993b185b7ed26ac52c"
   },
   "modules": {
     "index_daily": {
@@ -684,7 +684,7 @@
       "partitions": 705,
       "first_date": "2024-01-02",
       "last_date": "2026-12-01",
-      "schema_sha256": "6bed97ba4b6ac98c485411beb32d17a5a2dc8af24c497573aa73f1063195bc8d",
+      "schema_sha256": "bec56a04d821b59505de9626609cd1062cb26ceb761290b8d28874f19b72bc9b",
       "fields": {
         "wind_code": "string",
         "amt": "double",
@@ -732,9 +732,43 @@
         "mrg_short_vol_repay": "double",
         "margin_saletradingamount": "double",
         "margin_salerepayamount": "double",
-        "universe_expected": "int64"
+        "universe_expected": "int64",
+        "open": "double",
+        "pre_close": "double",
+        "vwap": "double",
+        "volume": "double",
+        "turn": "double",
+        "wss_quote_request_id": "string",
+        "wss_quote_fetched_at_bjt": "timestamp[us, tz=Asia/Shanghai]"
       },
-      "notes": "逐股Wind日行情、两融及可取得的当日分类。各日名单数量与02表ALL_A一致。各列保留原始请求键；无报价或无权限的字段为空。"
+      "notes": "逐股Wind日行情、两融及可取得的当日分类。各日名单数量与02表ALL_A一致。各列保留原始请求键；无报价或无权限的字段为空。",
+      "wss_quote_extension": {
+        "fields": [
+          "open",
+          "pre_close",
+          "vwap",
+          "volume",
+          "turn"
+        ],
+        "first_date": "2026-11-20",
+        "last_date": "2026-12-01",
+        "active_close_history_from": "2024-12-30",
+        "receipts": "stock_daily_wss_receipts.json",
+        "receipts_sha256": "e9b2ab5af46a6d852669d3f56aaebb567793119a97205684786137a24ccf425a",
+        "units": {
+          "open": "CNY/share",
+          "pre_close": "CNY/share",
+          "vwap": "CNY/share",
+          "volume": "shares",
+          "turn": "percent"
+        },
+        "price_adjustment": "unadjusted",
+        "lineage_fields": [
+          "wss_quote_request_id",
+          "wss_quote_fetched_at_bjt"
+        ],
+        "prior_partitions": "Optional extension fields absent."
+      }
     },
     "membership_snapshots": {
       "path": "membership_snapshots",

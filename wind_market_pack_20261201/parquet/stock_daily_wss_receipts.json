@@ -1,0 +1,2157 @@
+{
+  "endpoint": "WindPy.wss",
+  "module": "stock_daily",
+  "fields": [
+    "open",
+    "pre_close",
+    "vwap",
+    "volume",
+    "turn"
+  ],
+  "first_trade_date": "2026-11-20",
+  "last_trade_date": "2026-12-01",
+  "stock_rows": 44647,
+  "batches": 104,
+  "daily": [
+    {
+      "trade_date": "2026-11-20",
+      "stock_rows": 5580,
+      "zero_volume_rows": 8,
+      "observed": {
+        "open": 5580,
+        "pre_close": 5580,
+        "vwap": 5572,
+        "volume": 5580,
+        "turn": 5580
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 8,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-23",
+      "stock_rows": 5581,
+      "zero_volume_rows": 11,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5570,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 11,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-24",
+      "stock_rows": 5581,
+      "zero_volume_rows": 5,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5576,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 5,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-25",
+      "stock_rows": 5581,
+      "zero_volume_rows": 8,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5573,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 8,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-26",
+      "stock_rows": 5581,
+      "zero_volume_rows": 3,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5578,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 3,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-27",
+      "stock_rows": 5581,
+      "zero_volume_rows": 5,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5576,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 5,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-11-30",
+      "stock_rows": 5581,
+      "zero_volume_rows": 3,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5578,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 3,
+        "volume": 0,
+        "turn": 0
+      }
+    },
+    {
+      "trade_date": "2026-12-01",
+      "stock_rows": 5581,
+      "zero_volume_rows": 8,
+      "observed": {
+        "open": 5581,
+        "pre_close": 5581,
+        "vwap": 5573,
+        "volume": 5581,
+        "turn": 5581
+      },
+      "missing": {
+        "open": 0,
+        "pre_close": 0,
+        "vwap": 8,
+        "volume": 0,
+        "turn": 0
+      }
+    }
+  ],
+  "requests": [
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "32609f00f3163838457765355f072aa23c93ae80b5138148ee71315d67e52dcf",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:12:48.601411+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:48.805126+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:48"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "15fec97b791dd2b2f820c5690085995128fbfd57076f3aa0f5b1785b28ef2a68",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:12:48.808103+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:49.785863+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:49"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "c9987d968730c7025c97e9214da69c4e1e85078323261d9717dfdc2f20cfc4e3",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:12:49.789255+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:50.801235+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:50"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "197dfaed48c3f229240c514d2fb3289ad1b06fe4e25ab75b802d804a3f461d73",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:12:50.803866+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:52.263507+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:52"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "c746464acfd551fabebc0c50d1fe527d915633496fd175504a9ade6e3624ce29",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:12:52.275498+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:53.266596+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:53"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "07c0a4db956621e82d60637bffac21c7d5d82442674c8f99255f72171742043e",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:12:53.272504+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:54.424567+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:54"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "12f4b7e382868123fb26c2509b88e137fbfccea7e40026f22b6fc5c3d53c2120",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:12:54.434509+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:55.425132+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:55"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "c4e69b025680ea2b83bbbf8b4deb9d1e3b6bbd9cee146a6b09994e596494ab75",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:12:55.429604+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:56.415361+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:56"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "0f8e52952d92a12c8d5f08921eebdf22bf98802c44f935eee5c7913f20bd53a5",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:12:56.420932+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:57.388760+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:57"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "cf69a4cad18684de26f23e48e8436517b324232950b1563f6898994311639deb",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:12:57.395455+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:58.373987+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:58"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "b4d78c20bdb93eb710c09daa9894db8f06e7828fd1cb60a32a1e79ecca61b7a1",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "51d56bb729993184edfb2ccf8cf603aea811fe5fd5f4d6d1027461d4ce9762da",
+      "started_at_bjt": "2026-12-01T22:12:58.378140+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:59.384752+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:59"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "91a1dc8d187d1e2801a3436c2beaf7f19fba70e91ffa310b7b0ed7ad07248620",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 77,
+      "codes_sha256": "cce4b5e127afb2d0b9160cd0a557d40f4283ca64bbcae0b43a9ae8be07163c0d",
+      "started_at_bjt": "2026-12-01T22:12:59.387926+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:00.277176+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:00"
+      ]
+    },
+    {
+      "trade_date": "2026-11-20",
+      "request_id": "84e0ba453c828e74fcfed6a52a4af1c179732a68fc50861ddf55b4249596c15d",
+      "options": "tradeDate=20261120;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:12:02.530677+08:00",
+      "collected_at_bjt": "2026-12-01T22:12:02.678751+08:00",
+      "wind_times": [
+        "2026-12-01 22:12:02"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "ea04ff72a8e65024e44bb3e4de15347547612a97943156fcf3a8e2e4843be4d4",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:13:01.228479+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:02.174373+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:02"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "f5ab317857d930a014cb3ec38a7dadb1039e95b423503758bce46927562d285a",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:13:02.179493+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:03.131757+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:03"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "36e36623065460771269a98dd277c4d9740b4c1769f2ee656efccdf481dbf55d",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:13:03.137292+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:04.436845+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:04"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "8eea4ee7ceb65baf81d1b4a6a7fec0f60316b057b8e97358498c933d4a060cd0",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:13:04.445409+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:05.580590+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:05"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "385a61f01ad2655ea3b4adb26a4ef247becaf946570a80a0eb46a000121f215f",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:13:05.588046+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:06.696392+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:06"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "155cba8b5f0d7bc2be1428055cdbf80bd2ab19abd5eabcc0193b43523b85304f",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:13:06.699938+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:07.679793+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:07"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "d70096abe09b30175bcda6d25ee6ca15858380794e17ac67d1b0a08b17e8c193",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:13:07.683496+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:08.707877+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:08"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "13e2126c2ad81a1b50ff7daee783342ab3577f22b9a751ee5c9b27ac3056c477",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:13:08.717554+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:09.697882+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:09"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "6b22551d7de48fd4134ce909f9a4d603b22dec143f37f710d4bd0b6ff7e0d450",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:13:09.702380+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:10.752381+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:10"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "3f5a188e4a0ec94c31851346920c2699aabc586b3a2a3ef1b6e8dbed70081819",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:13:10.756168+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:11.751384+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:11"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "181ff42abfa81f704a3fbf57d7d1f737762fdf0c5564a004551e71eaff26db11",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:13:11.755601+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:12.729526+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:12"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "3570ac8b3c62a1e77d070deecdf210f6d72b11e07cc56cfcf8678590fb37370b",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:13:12.732582+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:13.685171+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:13"
+      ]
+    },
+    {
+      "trade_date": "2026-11-23",
+      "request_id": "dca8474299d4eec0a2ca929987775299b550252ad93e5f2180cc824f0b410fee",
+      "options": "tradeDate=20261123;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:13:00.332400+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:01.205939+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:01"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "bf67ce11c78bd44ef4747850920211f2f01f7ed1d5f14eb2715210717af8d27e",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:13:14.669278+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:15.685683+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:15"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "eebbe4206555c63d7719a72aec956190350a58e8b1a6b0dbb697db57143320b4",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:13:15.698082+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:16.781895+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:16"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "18a16f1189c4605a896ca57c900404562aa8989a53557e2e4fe0c994fc095db3",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:13:16.792738+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:18.045624+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:18"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "02067840f209e103684fbeb234f4c650cac8e631234eb55ca86021b089a624a5",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:13:18.064869+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:19.024396+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:19"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "a8b419468087ecb419b71bde6420b4f15fd24f0e321b2169741678904d9d4f33",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:13:19.030954+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:20.063478+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:20"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "d57bb9580613d208f2015530b3fe3935d37ef1a2b03efbea04499d4137c73479",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:13:20.070004+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:21.425340+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:21"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "8ad3a2ca5c7c2f7919b029fde479b46ce3e90b2a802253005cb5427a66c75d67",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:13:21.430426+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:22.425936+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:22"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "a9eaf56e5ffd4b3cfbca1bb6c038d7f9a0e1c75ab189e3c4a3143d0c30a96cf5",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:13:22.435005+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:23.620155+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:23"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "50a37aa432c321ea0faf2432d052266b38d336ff7bc1deb6b66a4f1ea3d4c1c1",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:13:23.626659+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:24.598424+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:24"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "d16c63992b193a584b3a4a27a589713d3c0ecc4bcad2af67103af1d08cd8e0d9",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:13:24.601632+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:25.594168+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:25"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "f7102bda1455137bba8c5ac760b564b759f0c833f385fef5332d289546c76b92",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:13:25.597736+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:26.583395+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:26"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "dac49089308a277732f0dc83d18cb1956e6d8779240fc1e12bdc2b8789108710",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:13:26.586992+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:27.494687+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:27"
+      ]
+    },
+    {
+      "trade_date": "2026-11-24",
+      "request_id": "633c7bd19d2f6a605ab042b92d54d09497042a5a5d0a7ce873a7bdc04186fae2",
+      "options": "tradeDate=20261124;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:13:13.724620+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:14.663640+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:14"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "3c558e4a4ec995d0519856abf1acb2ce4148d0b346753076a49ea092039c0534",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:13:28.394277+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:29.757788+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:29"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "42c3407699901130406ce261c909c5e0187a340132b89d0023d25405593b4548",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:13:29.760498+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:30.733114+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:30"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "d04ebc6a60433875e240510d31426a2cd70398f2fe4aef78ee96ccf2767e4cf1",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:13:30.737041+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:31.704417+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:31"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "42be06e36be92df22a0d2d7719a6388c4af68278e464899fb2224237e2d2a7cc",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:13:31.708039+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:32.670072+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:32"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "7f7e298e87a99b9088d99eede602befb1e357207463083b76683526023151f53",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:13:32.673074+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:33.642517+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:33"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "c31be64b7de1f5000964dd566130d336178b7331c1daf396f204ea062268a744",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:13:33.645408+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:34.605065+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:34"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "d7a1caa2caef51c526be06acb7dc36bf2045381905e201623893617ef8f87ca6",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:13:34.612130+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:35.590940+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:35"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "e857dc6e6d99ff223872effcdb2240ab306025be7c2bca7d80b5a70ea0793053",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:13:35.595870+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:36.566212+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:36"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "a03bffa32371f03817be23530dba2b6e566c352ea35fc98f0a56a9b7730962fa",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:13:36.573334+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:37.512345+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:37"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "3b799ffbc70e56359acec6f3e08cd6d37752e86bf5a27633010f2c93c039fc62",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:13:37.514876+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:38.494236+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:38"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "77b68ea7e93b1848a10ce190a3d670a74328e79884925c9137291750b023cb97",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:13:38.500432+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:39.474641+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:39"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "37fc793f4ef7a1b40877f2e219aebd015e9a39e4eec326c0ebd97dd4ef810c54",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:13:39.479841+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:40.368854+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:40"
+      ]
+    },
+    {
+      "trade_date": "2026-11-25",
+      "request_id": "be00510a3d9502cf067706cb51575dad94f9e6b074e9d89425b2bcd3dea6867c",
+      "options": "tradeDate=20261125;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:13:27.593521+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:28.389287+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:28"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "3bd7d346e57801dfaaea24073f50d4db4a719268ea854c903bd6b22fbff5b2dc",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:13:41.265408+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:42.239521+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:42"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "c29a3d1f4f100ab55b77ba88761de6440d8ea4b6eb356a4f9cf8eb8e90f688ca",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:13:42.242223+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:43.202012+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:43"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "9d446c8624fdf424948b8163272a9f5c6ee3ef933af161be63cea8b395551dea",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:13:43.204634+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:44.183869+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:44"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "8b7f48845ac0feb4bb3d8b9bf96ab7adbd6aa7740ad2954cb92090da4966d4dd",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:13:44.188487+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:45.161413+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:45"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "375b49fc1ec35766bd06f43535fb7ca3c3b5cee0d4234dca47ecc17a5cae5f04",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:13:45.164071+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:46.124099+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:46"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "3907e2c9f1db3732ee19b8380726e099cf28fed156afeeaa4f38429bfdf160ea",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:13:46.129450+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:47.095977+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:47"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "5284707366e5c9890247642398b4162afb7d98f3e87566e45dacb598d98a90ac",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:13:47.098762+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:48.075806+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:48"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "7c2c66b7ccf25abd0d63017b94ebbdb0383dafb57245237035245aab5dfe9924",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:13:48.078936+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:49.043996+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:49"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "3b4560b58a58809cf25d06b61a9b8f7a6d5f50a9073cdfe2bf45a0384049efa6",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:13:49.047843+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:49.994322+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:49"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "71b45d80735c1d17444a360074c0412f4e69ae33e5609768ef1fb2a66688073f",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:13:49.997898+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:50.974797+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:50"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "ee28d8d72b5d71ee20e6ee1bed9acd59de12f5876ff3a20038c1d898948cf74a",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:13:50.980097+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:51.951921+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:51"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "56688df462ae827419e3ba3c9ae72eef0f15b4e3eaf64fc064faf8b1c64bf876",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:13:51.955756+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:52.842579+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:52"
+      ]
+    },
+    {
+      "trade_date": "2026-11-26",
+      "request_id": "6bca77ce5239b5af6316d9def054d79852c5bb3efd0fc521f6b397a0667a59a4",
+      "options": "tradeDate=20261126;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:13:40.406624+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:41.259991+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:41"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "a784100170cc1c5a59d1dc29ec66b166aefcccfa9b453082d2e8e9df650d75ca",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:13:53.730358+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:54.701309+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:54"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "e28e3d7dc13849f97f8c312ee3bc149c35c8e9d0af3a096493813231cd5025cb",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:13:54.706729+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:55.675420+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:55"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "d754de7e7537d8514566435e188dc17322dbd92f3459de52693ba8afb1f55e42",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:13:55.678131+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:56.658297+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:56"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "b10d2274fb427b217ace69bf063056c6de62b1578bfac690e0604b61218cd95b",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:13:56.663715+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:57.612503+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:57"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "022a0e5ec0946c8aad62f41888f6c4be2db601b9a401f482d328ff3ed9e73f29",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:13:57.617380+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:58.576467+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:58"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "673be777ae6352b920cac5526efd6814565b0d36044ec3d7b8fa89519dcfabd9",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:13:58.579586+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:59.573276+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:59"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "9446385cc4fbe0bfdd6c6d028f4c57004711fb33a60029a95fcfaf82da6a0505",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:13:59.576750+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:00.552212+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:00"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "f68344d86f09fc6cafcf25fa50067d4b7401f8ea9d3dff844e936de6875dfdc5",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:14:00.556487+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:01.684746+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:01"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "8ce1557672651bed8768688d18d91b7d12792a1a2cfeef5a8d8f1c1155f92e02",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:14:01.690364+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:02.665497+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:02"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "3722b7b6684717c318475694ecca06c90fc4f493bc581e3ccd2058f8ab7f64a9",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:14:02.668142+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:03.647327+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:03"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "d8f92d99e520e5cc4160880dc4ace760a275ba8245395f890c01af504b6579c6",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:14:03.650342+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:04.636392+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:04"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "2636e3227d851ccbf7dde328af4074734a3ca7639e74bf66cb4fb8b5796ba67c",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:14:04.640158+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:05.534057+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:05"
+      ]
+    },
+    {
+      "trade_date": "2026-11-27",
+      "request_id": "4c59968d1cb0beac8fa88a98594700c3ad226cf21332915a5ab00fbcbcfc9633",
+      "options": "tradeDate=20261127;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:13:52.858008+08:00",
+      "collected_at_bjt": "2026-12-01T22:13:53.726493+08:00",
+      "wind_times": [
+        "2026-12-01 22:13:53"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "b1007f3ed0a9b2dd8e4b7fc57bf3acee6974ad772279b3515c7897d0ed17f12f",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:14:06.633006+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:07.620850+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:07"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "f66d59a4dd1f580dc9cc8ee00b29cf02f9a4fb4b7f6327a57db84d292676178e",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:14:07.623954+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:08.590417+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:08"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "40c98dcc4ec4109098654acd4d1a27c90e222224458907a0846c354013a594d8",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:14:08.593506+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:09.579105+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:09"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "c8b73b54e9623761c187d3d1ecbe6f718da43e77451d41097bbc32843b3ec6a9",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:14:09.582905+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:10.583320+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:10"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "04319da0754dd90cb3ea6061c9e737e9f573adb45f1f50efd9d96e256b49b01b",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:14:10.586222+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:11.561564+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:11"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "603783cd7a84745fca21f2701525f8f39564a8504384979c7997b6d387238040",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:14:11.564074+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:12.538973+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:12"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "2afa801cd4e7686f98ddb577247722e19850627680fc39bf70e7c7cc1ac2b5bc",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:14:12.542155+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:13.530401+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:13"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "0a4f189fe4ff3d5a88eca25e9a54a2265ae67fdbe04ed316d8b23981a1a975a7",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:14:13.533789+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:15.065821+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:15"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "6ca0a84dd9cb0b1b288c6a770136265d592446c41269716cc75bf29d60a2acf4",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:14:15.069811+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:16.145822+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:16"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "a25d3e1f066f32215a4017cca79e0c50eeb76154dc3c831dcb59f68385f68e90",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:14:16.149413+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:17.214558+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:17"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "b1beda6dacc81f4d947aff10ee948efe16f3ba6adc5e7298b6d1d1c16b55d6ac",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:14:17.221110+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:18.188171+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:18"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "d7080d910984bb120015b084f8a42ff0d24d007d55d0c762e1603d1abe1f36b1",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:14:18.193531+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:19.094742+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:19"
+      ]
+    },
+    {
+      "trade_date": "2026-11-30",
+      "request_id": "10dea640ccf18a03e1fec31d76bbb93d88efa3a494ca0db94f0b66af3bbce58c",
+      "options": "tradeDate=20261130;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:14:05.550750+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:06.627279+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:06"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "922f3edb082984fc0b911fc5ae515224bdd13533012641a73b1ff50d8af3a897",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "3dde874a7695e944c83b4d7e164e14b4367e884375aff11f0518347645ca01ad",
+      "started_at_bjt": "2026-12-01T22:14:19.985136+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:20.974028+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:20"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "27a804ee4bd9c9ee1d9010b934fcc5d3e2db376c38ebeb14243649ba2378f139",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "17b2805cb1f03cf0f60cb6647bc52cd920249e4dd822847ab21c89609911a44f",
+      "started_at_bjt": "2026-12-01T22:14:20.977010+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:21.952479+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:21"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "9a30c2081103acfde6326cd5164c98b25511e96ce627de9e903e088fc1e9e964",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "b1d443e6f8ddbf046ddc1b272c0c065e362f893890b0e97eb5707ad2df503814",
+      "started_at_bjt": "2026-12-01T22:14:21.955114+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:22.917726+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:22"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "d03fcff654f3f9614f6a2a5a8e58f861bb21041459a5520685e9431da3b4d574",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "846fbe3aedcb4b0a6d37be3581cb41b9566a8ca5db498af9ddf7bffd5668c9fd",
+      "started_at_bjt": "2026-12-01T22:14:22.920732+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:23.926693+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:23"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "8e508d1eeee5b53f1fc677c7ec0c47881b8691c899467fbab63ead725281ddf3",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "7adfdccc8b67476852023cab528b1ffaf1c87a0244dfea2344609c8d8ac7556a",
+      "started_at_bjt": "2026-12-01T22:14:23.931012+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:24.896544+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:24"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "f3ed1b36b378df2bf8fe73438b29028f994c8e00a565c588b3698610f1f7f22f",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "c1f5035f7323b64ca049acfb8c051eff8ce89b5ccb2438e45f3f256bcdf4e8a6",
+      "started_at_bjt": "2026-12-01T22:14:24.899664+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:25.854204+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:25"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "b1bb3a0099c5a74a184f4385635d65f16b025b812f2723d5d642099dbbc400ec",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea6194602cbb6bff26c0c0b5f4729e80b90c3ef5020084dd52934981bbc98bb8",
+      "started_at_bjt": "2026-12-01T22:14:25.857951+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:26.828024+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:26"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "e34950d25e70e9122dc43b53051671f902219cc115605bb4e52aca36520fa64d",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "03b7c4c8d66299d71e299fefe7d312cab55d3f1858da1ff146c33080684c0e85",
+      "started_at_bjt": "2026-12-01T22:14:26.830776+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:27.815710+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:27"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "5f6f49e71384b9196627039987bbf783b45c6d43f123762766cc50d715ab3918",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "493152a1e7788141f87127851498aa33ada7f183f75d3159c6e6fea2011bb0f4",
+      "started_at_bjt": "2026-12-01T22:14:27.818948+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:28.919318+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:28"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "1288f27e30b50ef2e294743be94b08c5db8967b6f275260548fbd3ceabb4287a",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "82c4098d0b03b2da59ef90e50b10232af0ef95511e612753389f9eb7c4cf69f5",
+      "started_at_bjt": "2026-12-01T22:14:28.922869+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:29.889023+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:29"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "4f2b32802e77a9a98d0e8dc822267906a5aa74bf32b82b027832fc6de4204e40",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 500,
+      "codes_sha256": "ea0797872a34f6af3879a1e403f458d69f10cab5d2a565c9725e0ab6d86442f6",
+      "started_at_bjt": "2026-12-01T22:14:29.894024+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:30.872064+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:30"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "95c327355b7818719bd480a66b3259412a93955ee6fb4bd86151abff91680a4e",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn"
+      ],
+      "codes": 78,
+      "codes_sha256": "b2258a3dd6468b9092aec57187dc1806485ae2451caa68e13cc6fa6028731d8d",
+      "started_at_bjt": "2026-12-01T22:14:30.875421+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:31.776331+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:31"
+      ]
+    },
+    {
+      "trade_date": "2026-12-01",
+      "request_id": "a19b7100ebcb1dd5abfa9ebf73f7b3dbc5af425b5669b15d5be2506338b111f9",
+      "options": "tradeDate=20261201;priceAdj=U;cycle=D;unit=1",
+      "fields": [
+        "open",
+        "pre_close",
+        "vwap",
+        "volume",
+        "turn",
+        "close"
+      ],
+      "codes": 3,
+      "codes_sha256": "fe370deabd4aaf652e89e5fa67d6c68d49884657b801bbb9a4364e5c9f094f78",
+      "started_at_bjt": "2026-12-01T22:14:19.266070+08:00",
+      "collected_at_bjt": "2026-12-01T22:14:19.983046+08:00",
+      "wind_times": [
+        "2026-12-01 22:14:19"
+      ]
+    }
+  ],
+  "request_id_basis": "SHA-256 of the local canonical JSON response payload, including requested date, codes, options and returned values.",
+  "trade_date_basis": "Explicit tradeDate in each WSS call. Three existing SH/SZ/BJ closes checked for each date. Reported Wind times are retained as returned."
+}
