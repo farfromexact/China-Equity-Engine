@@ -1452,5 +1452,12 @@
   "calendar": [
     "2026-12-02"
   ],
-  "calendar_checked_through": "2026-12-02"
+  "calendar_checked_through": "2026-12-02",
+  "artifacts": {
+    "equity_screen": {
+      "schema_version": 1,
+      "path": "data/chat/radar_screen.json",
+      "sha256": "70d237e65cfb4aa47413d7a3aab4153dfe6e4def9277219fe18f4341382235bf"
+    }
+  }
 }

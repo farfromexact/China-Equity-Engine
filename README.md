@@ -12,6 +12,21 @@
 
 逐模块的实际源日期、有效行数、字段覆盖和待补原因见[增量清单](data/manifest.json)。
 
+## Radar 读取
+
+固定本仓库的一个 Git 提交，在该提交并行读取[统一小清单](data/chat/radar_manifest.json)和[A 股摘要正文](data/chat/radar_screen.json)。核对小清单的 `schema_version=1`、`domain=equity`、交易日及 `screen.bytes`、`screen.sha256`。SHA-256 按仓库中的 UTF-8 文件原始字节计算。原生清单的 `artifacts.equity_screen` 也登记正文路径和哈希。旧提交可按原生增量清单及历史 Parquet 清单读取原件。
+
+小清单的 `trade_date` 与正文的 `as_of_trade_date` 相同，取有有效境内市场分区的最近交易日。各块另列实际 `source_date`。现有日线记录提供交易日期和取得时间，市场快照时刻 `as_of` 为 `null`。每块的 `acquired_at_bjt` 和 `acquired_at_basis` 说明源数据取得时间及依据。发布提交何时首次对读端可见，由读端记录。
+
+| 正文位置 | 读取内容 |
+| --- | --- |
+| `indices.rows[]` | 指数代码、名称、收盘点位、当日涨跌幅和换手率。两项比率的单位均为百分数。 |
+| `breadth.row` | `ALL_A` 成员数、成交及有效涨跌样本数、上涨／下跌／平盘家数和成交额（元）。 |
+| `style.row` | 中证 1000 减沪深 300 的 1、5、20 日收益差（百分点），逐项与有效指数分区核对。 |
+| `drilldown` | `sector_rotation`、`etf_flow`、`margin_financing` 的覆盖、披露状态和原件位置。 |
+
+各块保留 `status`、`reason`、`coverage` 和 `gaps`。字段覆盖计数在 `coverage.observed`，对应分母在 `coverage.selected_rows`。原件使用 `source.path`（仓库根目录相对路径）及 `source.sha256`。当天缺失值使用 `null`。待披露或缺分区时，`previous_available` 可指向上期分区，携带上期源日期与状态。新日期、同日修订及多终端合并均由发布器按最终清单生成这对文件。可离线执行 `python -B data.py validate --full`，验证 Parquet 并从有效原件重建、比对摘要和两处登记。
+
 ## 数据位置
 
 | 内容 | 仓库相对位置 |

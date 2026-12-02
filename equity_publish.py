@@ -1,6 +1,6 @@
 """Publish a verified data snapshot to origin/main, preserving other local work."""
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 import json
 import os
 import subprocess
@@ -9,6 +9,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from equity_store import Store, publication_lock
+from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST, outputs_for
 
 
 MAIN = 'refs/heads/main'
@@ -111,6 +112,36 @@ def index_file(root, path, data, index=None):
     git(root, 'update-index', '--add', '--cacheinfo', f'100644,{blob},{path}', index=index)
 
 
+def stage_screen(root, index, state):
+    """Resolve immutable inputs from the candidate Git tree, including a three-way merge."""
+    tree = git(root, 'write-tree', index=index).decode().strip()
+
+    def read(path):
+        if git(root, 'ls-tree', tree, '--', path):
+            return git(root, 'cat-file', 'blob', f'{tree}:{path}')
+        return None
+
+    outputs = outputs_for(state, read)
+    for path, raw in outputs.items():
+        index_file(root, path, raw, index)
+    return outputs
+
+
+def materialize_generated(root, outputs):
+    for name, payload in outputs.items():
+        path = root/name
+        if path.is_file() and path.read_bytes() == payload:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=path.parent, suffix='.part', delete=False) as tmp:
+            temp = Path(tmp.name)
+            tmp.write(payload)
+        try:
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
 def three_way(base, local, remote, label):
     if local == remote or remote == base:
         return local
@@ -147,24 +178,30 @@ def merge_entry(root, base, local, remote, head, upstream, label):
 
 
 def merged_snapshot_tree(root, base, head, upstream):
-    # Git resolves independent files. Reconcile the two shared generated files by their content.
+    # Resolve raw entries before rebuilding the generated files from the combined tree.
     result = subprocess.run(['git','merge-tree','--write-tree','--name-only','--no-messages',
                              '-z',head,upstream], cwd=root, capture_output=True)
     tree, *conflicts = result.stdout.rstrip(b'\0').split(b'\0')
-    unexpected = set(conflicts) - {b'README.md', b'data/manifest.json', b''}
+    generated = {b'README.md', SOURCE_MANIFEST.encode(), SCREEN_PATH.encode(), RADAR_MANIFEST_PATH.encode()}
+    unexpected = set(conflicts) - generated - {b''}
     if result.returncode not in (0,1) or unexpected or not tree:
         raise GitError('远端合并有文件需要核对：' +
                        (b', '.join(sorted(unexpected)) or result.stderr).decode(errors='replace'))
     versions = (base, head, upstream)
     states = [json.loads(git(root, 'show', ver+':data/manifest.json'))
               if git(root, 'ls-tree', ver, '--', 'data/manifest.json') else {} for ver in versions]
-    managed = {'calendar', 'calendar_checked_through', 'modules'}
+    managed = {'calendar', 'calendar_checked_through', 'modules', 'artifacts'}
     state = three_way(*[{k:v for k,v in s.items() if k not in managed} for s in states],
                       '增量清单格式').copy()
     if not state:  # None of the commits has a data manifest.
         if conflicts and result.returncode:
             raise GitError('README 修改需要核对。')
         return tree.decode()
+    artifact_keys = set().union(*(s.get('artifacts', {}) for s in states))
+    for key in sorted(artifact_keys - {'equity_screen'}):
+        entry = three_way(*(s.get('artifacts', {}).get(key) for s in states), f'artifacts/{key}')
+        if entry is not None:
+            state.setdefault('artifacts', {})[key] = entry
     state['calendar'] = sorted({d for s in states for d in s.get('calendar',[])})
     through = max(s.get('calendar_checked_through','') for s in states)
     if through:
@@ -184,13 +221,13 @@ def merged_snapshot_tree(root, base, head, upstream):
         doc = git(root, 'merge-file', '-p', str(folder/'local'), str(folder/'base'), str(folder/'remote'))
         index = folder/'index'
         git(root, 'read-tree', tree.decode(), index=index)
-        index_file(root,'data/manifest.json',json.dumps(state,indent=2,ensure_ascii=False).encode(),index)
+        stage_screen(root, index, state)
         index_file(root,'README.md',render_readme(doc,readme_status(state)),index)
         return git(root, 'write-tree', index=index).decode().strip()
 
 
 def commit_snapshot(root, store):
-    """A temporary Git index includes only the manifest, its files and the README status."""
+    """Build the manifest, Radar summary and README status against the same source tree."""
     head = oid(root, 'HEAD')
     tracked = set(git(root, 'ls-tree', '-r', '--name-only', '-z', head, '--', 'data').split(b'\0'))
     paths = {('data/' + row['path']).encode('utf-8')
@@ -208,8 +245,10 @@ def commit_snapshot(root, store):
         git(root, 'read-tree', head, index=index)
         if specs:
             git(root, 'add', '--force', '--pathspec-from-file=-', '--pathspec-file-nul', content=specs, index=index)
+        outputs = stage_screen(root, index, store.state) if store.state_file.exists() else {}
         index_file(root, 'README.md', published_readme, index)
         tree = git(root, 'write-tree', index=index).decode().strip()
+    materialize_generated(root, outputs)
     if tree == oid(root, head + '^{tree}'):
         return head
 
@@ -219,9 +258,10 @@ def commit_snapshot(root, store):
     # Advance both refs together. A failed push can retry this exact commit.
     changes = f'update {MAIN} {commit} {head}\nupdate {PENDING} {commit}\n'
     git(root, 'update-ref', '-m', title, '--stdin', content=changes.encode())
-    if specs:
+    restore = specs + b''.join(name.encode() + b'\0' for name in outputs if name != SOURCE_MANIFEST)
+    if restore:
         git(root, 'restore', '--staged', '--source=' + commit, '--pathspec-from-file=-',
-            '--pathspec-file-nul', content=specs)
+            '--pathspec-file-nul', content=restore)
     if published_readme != readme:
         # Preserve separate edits in the user's index and working copy, including a deletion.
         if git(root, 'ls-files', '--stage', '--', 'README.md').strip():

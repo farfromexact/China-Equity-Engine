@@ -14,6 +14,7 @@ from equity_collect import Source, INDICES, OPT_FIELDS
 from equity_wind import Wind
 import equity_features as features
 from equity_publish import GitError, publish, sync_main
+from equity_screen import validate_screen
 
 TZ=timezone(timedelta(hours=8))
 MODS=('index_daily','stock_daily','market_breadth','sector_rotation','futures_daily','futures_basis_spread',
@@ -334,7 +335,9 @@ def main():
     parser.add_argument('--full',action='store_true',help='Verify every historical partition checksum.')
     args=parser.parse_args()
     if args.command=='validate':
-        validate(Store(),args.full)
+        store = Store()
+        validate(store, args.full)
+        validate_screen(store.live.parent, store.state)
         return 0
     if args.command=='plan':
         return collect_or_plan(Store(),args,parser)

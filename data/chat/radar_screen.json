@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "as_of_trade_date": "2026-12-02",
+  "units": {
+    "close": "index_points",
+    "pct_chg": "percent",
+    "turn": "percent",
+    "member_count": "securities",
+    "traded_count": "securities",
+    "return_count": "securities",
+    "up_count": "securities",
+    "down_count": "securities",
+    "flat_count": "securities",
+    "turnover_cny": "CNY",
+    "small_minus_large_1d_pp": "percentage_points",
+    "small_minus_large_5d_pp": "percentage_points",
+    "small_minus_large_20d_pp": "percentage_points"
+  },
+  "indices": {
+    "source_date": "2026-12-02",
+    "acquired_at_bjt": "2026-12-02T16:16:30+08:00",
+    "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+    "status": "complete",
+    "reason": "",
+    "source": {
+      "module": "index_daily",
+      "path": "data/index_daily/trade_date=2026-12-02/part-7efcc7103a8e42f6600e.parquet",
+      "sha256": "7efcc7103a8e42f6600ebfdf39d404f6834e2517425a7b191d4b2f6542006de9"
+    },
+    "coverage": {
+      "partition_rows": 7,
+      "selected_rows": 7,
+      "observed": {
+        "wind_code": 7,
+        "name": 7,
+        "close": 7,
+        "pct_chg": 7,
+        "turn": 2
+      },
+      "timestamp_rows": 7,
+      "expected_rows": 7
+    },
+    "gaps": [
+      "turn: 2/7 observed"
+    ],
+    "rows": [
+      {
+        "wind_code": "000001.SH",
+        "name": "上证综指",
+        "close": 3667.7551,
+        "pct_chg": 0.39780221,
+        "turn": 0.9717
+      },
+      {
+        "wind_code": "000016.SH",
+        "name": "上证50",
+        "close": 2839.0042,
+        "pct_chg": -0.09629661,
+        "turn": 0.2542
+      },
+      {
+        "wind_code": "000300.SH",
+        "name": "沪深300",
+        "close": 4076.0921,
+        "pct_chg": -0.15128355,
+        "turn": null
+      },
+      {
+        "wind_code": "000688.SH",
+        "name": "科创50",
+        "close": 1397.7426,
+        "pct_chg": 1.90001243,
+        "turn": null
+      },
+      {
+        "wind_code": "000852.SH",
+        "name": "中证1000",
+        "close": 6281.685,
+        "pct_chg": 1.39199695,
+        "turn": null
+      },
+      {
+        "wind_code": "000905.SH",
+        "name": "中证500",
+        "close": 6572.8393,
+        "pct_chg": 1.1772561,
+        "turn": null
+      },
+      {
+        "wind_code": "399006.SZ",
+        "name": "创业板指",
+        "close": 2484.3003,
+        "pct_chg": 0.61595115,
+        "turn": null
+      }
+    ]
+  },
+  "breadth": {
+    "source_date": "2026-12-02",
+    "acquired_at_bjt": "2026-12-02T16:16:39+08:00",
+    "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
+    "status": "complete",
+    "reason": "",
+    "source": {
+      "module": "market_breadth",
+      "path": "data/market_breadth/trade_date=2026-12-02/part-8eb02263d2ead9e0063a.parquet",
+      "sha256": "8eb02263d2ead9e0063aab6832b93354c22d1ae1e0dd7f8c7f2d431ecff96f79"
+    },
+    "coverage": {
+      "partition_rows": 10,
+      "selected_rows": 1,
+      "observed": {
+        "scope": 1,
+        "member_count": 1,
+        "traded_count": 1,
+        "return_count": 1,
+        "up_count": 1,
+        "down_count": 1,
+        "flat_count": 1,
+        "turnover_cny": 1
+      },
+      "timestamp_rows": 1,
+      "expected_members": 5582
+    },
+    "gaps": [
+      "return_count: 5575/5582 members with usable returns"
+    ],
+    "row": {
+      "scope": "ALL_A",
+      "member_count": 5582,
+      "traded_count": 5575,
+      "return_count": 5575,
+      "up_count": 3803,
+      "down_count": 1598,
+      "flat_count": 174,
+      "turnover_cny": 1834861633973.0
+    }
+  },
+  "style": {
+    "source_date": "2026-12-02",
+    "acquired_at_bjt": "2026-12-02T16:16:39+08:00",
+    "acquired_at_basis": "Latest source acquisition among the two index inputs and ALL_A breadth used by the style partition. The derived partition has no separate timestamp.",
+    "status": "complete",
+    "reason": "",
+    "source": {
+      "module": "analysis/style_relative_performance",
+      "path": "data/analysis/style_relative_performance/trade_date=2026-12-02/part-a4335089eb83e4523ed5.parquet",
+      "sha256": "a4335089eb83e4523ed5d2199beb972a89fcdde136847d24e5c417844e8d66f2"
+    },
+    "coverage": {
+      "partition_rows": 1,
+      "selected_rows": 1,
+      "observed": {
+        "small_minus_large_1d_pp": 1,
+        "small_minus_large_5d_pp": 1,
+        "small_minus_large_20d_pp": 1
+      }
+    },
+    "gaps": [],
+    "row": {
+      "small_minus_large_1d_pp": 1.5432805069914513,
+      "small_minus_large_5d_pp": 8.793605354750134,
+      "small_minus_large_20d_pp": -2.9184317446719343
+    }
+  },
+  "drilldown": {
+    "sector_rotation": {
+      "source_date": "2026-12-02",
+      "acquired_at_bjt": "2026-12-02T16:16:50+08:00",
+      "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+      "status": "complete",
+      "reason": "",
+      "source": {
+        "module": "sector_rotation",
+        "path": "data/sector_rotation/trade_date=2026-12-02/part-f89856699c17606f39b0.parquet",
+        "sha256": "f89856699c17606f39b0719bc16150e6b949688a8662258ad0512f517119b266"
+      },
+      "coverage": {
+        "partition_rows": 156,
+        "selected_rows": 156,
+        "observed": {
+          "pct_chg": 155,
+          "turn": 16,
+          "amt": 155
+        },
+        "timestamp_rows": 156
+      },
+      "gaps": [
+        "pct_chg: 155/156 observed",
+        "turn: 16/156 observed",
+        "amt: 155/156 observed"
+      ]
+    },
+    "etf_flow": {
+      "source_date": "2026-12-02",
+      "acquired_at_bjt": "2026-12-02T16:17:35+08:00",
+      "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+      "status": "deferred",
+      "reason": "35只ETF的份额与净值尚待按当日源日期确认，净申赎估算留空",
+      "source": {
+        "module": "etf_flow",
+        "path": "data/etf_flow/trade_date=2026-12-02/part-17bcb7168c92a9e3c5bf.parquet",
+        "sha256": "17bcb7168c92a9e3c5bf7d4b2619a747cb0cc1714e6b4aec54a2e469bf112de2"
+      },
+      "coverage": {
+        "partition_rows": 35,
+        "selected_rows": 35,
+        "observed": {
+          "unit_total": 35,
+          "nav": 35,
+          "estimated_net_creation_cny": 0
+        },
+        "timestamp_rows": 35,
+        "nav_source_confirmed_rows": 0
+      },
+      "gaps": [
+        "estimated_net_creation_cny: 0/35 observed"
+      ],
+      "checked_window_bjt": "2026-12-02/after_close",
+      "previous_available": {
+        "source_date": "2026-12-01",
+        "acquired_at_bjt": "2026-12-02T16:16:10+08:00",
+        "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+        "status": "complete",
+        "reason": "",
+        "source": {
+          "module": "etf_flow",
+          "path": "data/etf_flow/trade_date=2026-12-01/part-78ccbea3a3a943744de2.parquet",
+          "sha256": "78ccbea3a3a943744de26c416f5d9a531aa0b1748680c3a7ab3961cb7003edfa"
+        },
+        "coverage": {
+          "partition_rows": 35,
+          "selected_rows": 35,
+          "observed": {
+            "unit_total": 35,
+            "nav": 35,
+            "estimated_net_creation_cny": 35
+          },
+          "timestamp_rows": 35
+        },
+        "gaps": []
+      }
+    },
+    "margin_financing": {
+      "source_date": "2026-12-02",
+      "acquired_at_bjt": "2026-12-02T16:17:40+08:00",
+      "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
+      "status": "deferred",
+      "reason": "逐股融资余额有效样本为0，市场两融总额 M0075992 尚无可确认的当日新增值",
+      "source": {
+        "module": "margin_financing",
+        "path": "data/margin_financing/trade_date=2026-12-02/part-8992bd780d6af74d75eb.parquet",
+        "sha256": "8992bd780d6af74d75ebc710551679da260252749b8f1c7357aab8ca50f6bc16"
+      },
+      "coverage": {
+        "partition_rows": 10,
+        "selected_rows": 10,
+        "observed": {
+          "mrg_long_bal": 0,
+          "margin_combined_cny": 0
+        },
+        "timestamp_rows": 10
+      },
+      "gaps": [
+        "mrg_long_bal: 0/10 observed",
+        "margin_combined_cny: 0/10 observed"
+      ],
+      "checked_window_bjt": "2026-12-02/after_close",
+      "previous_available": {
+        "source_date": "2026-12-01",
+        "acquired_at_bjt": "2026-12-02T16:16:15+08:00",
+        "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
+        "status": "complete",
+        "reason": "",
+        "source": {
+          "module": "margin_financing",
+          "path": "data/margin_financing/trade_date=2026-12-01/part-6ee964b07e489805d9b2.parquet",
+          "sha256": "6ee964b07e489805d9b2817a42afecf7371ce09cc9793feee3a07f3024706cb9"
+        },
+        "coverage": {
+          "partition_rows": 6,
+          "selected_rows": 6,
+          "observed": {
+            "mrg_long_bal": 5,
+            "margin_combined_cny": 1
+          },
+          "timestamp_rows": 6
+        },
+        "gaps": [
+          "mrg_long_bal: 5/6 observed",
+          "margin_combined_cny: 1/6 observed"
+        ]
+      }
+    }
+  }
+}

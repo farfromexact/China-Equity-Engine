@@ -12,6 +12,7 @@ import pandas as pd
 
 import data
 from equity_publish import END, MAIN, START, git, oid
+from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST
 from equity_store import Store
 
 
@@ -40,6 +41,24 @@ class Publish(unittest.TestCase):
     def identity(self, root):
         git(root, 'config', 'user.name', 'Test')
         git(root, 'config', 'user.email', 'test@example.invalid')
+
+    def read_radar(self, ref):
+        raw = git(self.remote, 'show', f'{ref}:{SCREEN_PATH}')
+        screen = json.loads(raw)
+        small = json.loads(git(self.remote, 'show', f'{ref}:{RADAR_MANIFEST_PATH}'))
+        native = json.loads(git(self.remote, 'show', f'{ref}:{SOURCE_MANIFEST}'))
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(small, dict(schema_version=1, domain='equity', trade_date=screen['as_of_trade_date'],
+                                     as_of=None, screen=dict(path=SCREEN_PATH, bytes=len(raw), sha256=digest),
+                                     source_manifest=SOURCE_MANIFEST))
+        self.assertEqual(native['artifacts']['equity_screen'], dict(path=SCREEN_PATH, sha256=digest, schema_version=1))
+        for block in [screen['indices'], screen['breadth'], screen['style'], *screen['drilldown'].values()]:
+            for entry in [block, block.get('previous_available', {})]:
+                source = entry.get('source')
+                if source:
+                    self.assertEqual(hashlib.sha256(git(self.remote, 'show', ref+':'+source['path'])).hexdigest(),
+                                     source['sha256'])
+        return screen
 
     def cli(self, *args, root=None):
         root = root or self.root
@@ -91,7 +110,12 @@ class Publish(unittest.TestCase):
         row = manifest['modules']['index_daily']['2026-12-02']
         path = 'data/' + row['path']
         files = git(self.remote, 'ls-tree', '-r', '--name-only', 'main').decode().splitlines()
-        self.assertEqual(set(files), {'README.md','data/manifest.json',path})
+        self.assertEqual(set(files), {'README.md', SOURCE_MANIFEST, RADAR_MANIFEST_PATH, SCREEN_PATH, path})
+        screen = self.read_radar(first)
+        self.assertEqual(screen['indices']['rows'][0]['close'], 100.0)
+        self.assertEqual(screen['indices']['coverage']['observed']['turn'], 0)
+        self.assertIsNone(screen['breadth']['row'])
+        self.assertEqual(screen['drilldown']['etf_flow']['status'], 'deferred')
         self.assertEqual(hashlib.sha256(git(self.remote, 'show', 'main:'+path)).hexdigest(), row['sha256'])
         public_readme = git(self.remote, 'show', 'main:README.md')
         self.assertIn(b'2026-12-02', public_readme)
@@ -121,6 +145,8 @@ class Publish(unittest.TestCase):
         remote_store = Store(other/'data')
         contracts = pd.DataFrame([dict(date='2026-12-02',wind_code='IF2612.CFE',close=4000.0)])
         remote_store.put('futures_daily','2026-12-02',contracts,['date','wind_code'])
+        sectors = pd.DataFrame([dict(date='2026-12-02', level=1, wind_code='801010.SI', pct_chg=1.5)])
+        remote_store.put('sector_rotation', '2026-12-02', sectors, ['date', 'level', 'wind_code'])
         self.assertEqual(self.cli('publish',root=other),0)
         git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.remote))
         self.assertEqual(self.cli('publish'), 0)
@@ -129,6 +155,64 @@ class Publish(unittest.TestCase):
         snapshot = json.loads(git(self.remote,'show','main:data/manifest.json'))['modules']
         self.assertTrue({'index_daily','futures_daily','etf_flow'}.issubset(snapshot))
         self.assertEqual(oid(self.root, 'HEAD'), oid(self.remote, MAIN))
+        screen = self.read_radar(oid(self.remote, MAIN))
+        self.assertEqual(screen['indices']['rows'][0]['close'], 100.0)
+        self.assertEqual(screen['drilldown']['sector_rotation']['coverage']['observed']['pct_chg'], 1)
+        merged = oid(self.remote, MAIN)
+        self.assertEqual(self.cli('publish'), 0)
+        self.assertEqual(oid(self.remote, MAIN), merged)
+
+    def test_same_day_revision_and_late_disclosure(self):
+        self.assertEqual(self.cli('publish'), 0)
+        before = oid(self.remote, MAIN)
+        day = '2026-12-02'
+        corrected = pd.DataFrame([dict(date=day, wind_code='000300.SH', close=101.5,
+                                       fetched_at_bjt='2026-12-02T18:01:00+08:00')])
+        self.store.put('index_daily', day, corrected, ['date', 'wind_code'])
+        etf = pd.DataFrame([dict(date=day, wind_code='510300.SH', nav=4.7, nav_source_confirmed=True,
+                                 estimated_net_creation_cny=1320.0, fetched_at_bjt='2026-12-02T18:02:00+08:00')])
+        self.store.put('etf_flow', day, etf, ['date', 'wind_code'])
+        self.assertEqual(self.cli('publish'), 0)
+        after = oid(self.remote, MAIN)
+        self.assertNotEqual(before, after)
+        self.assertEqual(self.read_radar(before)['indices']['rows'][0]['close'], 100.0)
+        screen = self.read_radar(after)
+        self.assertEqual(screen['indices']['rows'][0]['close'], 101.5)
+        self.assertEqual(screen['indices']['acquired_at_bjt'], '2026-12-02T18:01:00+08:00')
+        self.assertEqual(screen['drilldown']['etf_flow']['status'], 'complete')
+        self.assertEqual(screen['drilldown']['etf_flow']['coverage']['nav_source_confirmed_rows'], 1)
+        self.assertEqual(self.cli('publish'), 0)
+        self.assertEqual(after, oid(self.remote, MAIN))
+
+    def test_failed_push_retries_exact_commit(self):
+        git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.root.parent/'missing.git'))
+        self.assertEqual(self.cli('publish'), 1)
+        pending = oid(self.root, 'HEAD')
+        self.assertNotEqual(pending, oid(self.remote, MAIN))
+        git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.remote))
+        self.assertEqual(self.cli('publish'), 0)
+        self.assertEqual(oid(self.remote, MAIN), pending)
+        self.read_radar(pending)
+
+    def test_conflicting_revisions_keep_remote_screen_and_local_pending_commit(self):
+        self.assertEqual(self.cli('publish'), 0)
+        other = self.root.parent/'other'
+        git(self.root.parent, 'clone', str(self.remote), str(other))
+        self.identity(other)
+        day = '2026-12-02'
+        frame = pd.DataFrame([dict(date=day, wind_code='000300.SH', close=101.0)])
+        self.store.put('index_daily', day, frame, ['date', 'wind_code'])
+        git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.root.parent/'missing.git'))
+        self.assertEqual(self.cli('publish'), 1)
+        pending = oid(self.root, 'HEAD')
+        Store(other/'data').put('index_daily', day, frame.assign(close=102.0), ['date', 'wind_code'])
+        self.assertEqual(self.cli('publish', root=other), 0)
+        remote = oid(self.remote, MAIN)
+        git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.remote))
+        self.assertEqual(self.cli('publish'), 1)
+        self.assertEqual(oid(self.root, 'HEAD'), pending)
+        self.assertEqual(oid(self.remote, MAIN), remote)
+        self.assertEqual(self.read_radar(remote)['indices']['rows'][0]['close'], 102.0)
 
     def test_failed_validation_leaves_remote_unchanged(self):
         previous = oid(self.remote, MAIN)
