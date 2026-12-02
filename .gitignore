@@ -3,7 +3,10 @@ __pycache__/
 *.pyc
 local/
 data/_local/
+# The publisher explicitly adds only files referenced by its verified manifest.
+data/**/trade_date=*/part-*.parquet
 *.part
+wind_market_pack_20261201/manifest.json
 wind_market_pack_20261201/exports/
 wind_market_pack_20261201/*.csv
 wind_market_pack_20261201/*.xlsx

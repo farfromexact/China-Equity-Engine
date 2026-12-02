@@ -42,4 +42,4 @@ print(rows.to_pandas())
 
 离线执行 `python -B fetch_wind_market_pack.py export-csv` 可从本基线重新导出 CSV 至包内 `exports/`。执行 `python -B fetch_wind_market_pack.py export-workbook` 可从本基线导出 CSV 和完整工作簿。`parquet` 子命令能从本包的已校验历史明细重建分区。原始 Wind 回执继续保存在包内 `process/raw/`。
 
-现有仓库手动 `data go` 入口尚未接入这批 A 股扩展模块。后续接入要求见 [交接说明](../process/data_go_handoff.md)。
+China-Equity-Engine 根目录提供 [手动增量入口](../../data.py)。该入口复用本基线和本地新增分区，晚披露字段于后续启动时补齐。见 [A 股仓库使用说明](../../README.md) 与 [交接说明](../process/data_go_handoff.md)。

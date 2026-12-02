@@ -1,0 +1,52 @@
+{
+  "SPX.GI": {
+    "calendar": "NYSE",
+    "quote_id": "c5bc62c6e770c55054ba1b5a",
+    "calendar_id": "c3c3b419935dc2b439cb34bd"
+  },
+  "NDX.GI": {
+    "calendar": "NASDAQ",
+    "quote_id": "f01910e7cd1b6c7b53f35260",
+    "calendar_id": "25393c4e783b1bb9f95f788b"
+  },
+  "VIX.GI": {
+    "calendar": "CBOE",
+    "quote_id": "35b522a173f3480ab0c882fd",
+    "calendar_id": "5a3b77360676831a4b204836"
+  },
+  "N225.GI": {
+    "calendar": "TSE",
+    "quote_id": "eb0d59eb737b43e6a01d433f",
+    "calendar_id": "d54884569a7594132c00b077"
+  },
+  "KS11.KS": {
+    "calendar": "KSE",
+    "quote_id": "449f350a359c72ccfdfe8e42",
+    "calendar_id": "3b27bd1f94c205616acde69f"
+  },
+  "GC.CMX": {
+    "calendar": "COMEX",
+    "quote_id": "f5ab94fa4be7f7a5edb88475",
+    "calendar_id": "40c9e00c2e5b843f77998962"
+  },
+  "HG.CMX": {
+    "calendar": "COMEX",
+    "quote_id": "280acd24b16ffe898941955a",
+    "calendar_id": "40c9e00c2e5b843f77998962"
+  },
+  "CL.NYM": {
+    "calendar": "NYMEX",
+    "quote_id": "da7da1c9563fd4be1f056570",
+    "calendar_id": "79a35749125ef46fd1ce0df2"
+  },
+  "USDX.FX": {
+    "calendar": "ICE",
+    "quote_id": "ed83f89abeac3d0efe86b1dc",
+    "calendar_id": "8ff38b80b4b964d858baf513"
+  },
+  "USDCNY.FX": {
+    "calendar": "NIB",
+    "quote_id": "a9647fef306a02f8c534fe48",
+    "calendar_id": "f705cffad03ca9463667b2cd"
+  }
+}
