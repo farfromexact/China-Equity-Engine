@@ -96,8 +96,50 @@
         }
       },
       "2026-12-03": {
-        "status": "partial",
-        "reason": "\"None of ['wind_code'] are in the columns\""
+        "path": "cffex_member_positions/trade_date=2026-12-03/part-45f1b39e4e6d005a6f16.parquet",
+        "rows": 560,
+        "sha256": "45f1b39e4e6d005a6f16cb3cf8783b3f078fc59e4b992975b03f8702f36e19fa",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code",
+          "board",
+          "ranks"
+        ],
+        "observed": {
+          "date": 560,
+          "ranks": 560,
+          "member_name": 560,
+          "long_position": 480,
+          "long_position_increase": 480,
+          "long_potion_rate": 480,
+          "short_position": 480,
+          "short_position_increase": 480,
+          "short_position_rate": 480,
+          "net_long_position": 272,
+          "net_long_position_increase": 272,
+          "net_short_position": 288,
+          "net_short_position_increase": 288,
+          "net_position_rate": 560,
+          "vol": 404,
+          "vol_increase": 404,
+          "vol_rate": 404,
+          "settle": 560,
+          "wind_code": 560,
+          "board": 560,
+          "request_id": 560,
+          "fetched_at_bjt": 560,
+          "member_net_reported_legs": 400,
+          "member_net_change_reported_legs": 400,
+          "ranked_long_oi": 480,
+          "ranked_long_change": 480,
+          "ranked_short_oi": 480,
+          "ranked_short_change": 480,
+          "both_top20": 560,
+          "matched_member_net_oi": 400,
+          "matched_member_net_change": 400
+        }
       }
     },
     "etf_flow": {
@@ -178,8 +220,43 @@
         }
       },
       "2026-12-03": {
-        "status": "partial",
-        "reason": "Float value 1048686651.000000 was truncated converting to int64"
+        "path": "etf_flow/trade_date=2026-12-03/part-8eb6c5b3383287b29def.parquet",
+        "rows": 35,
+        "sha256": "8eb6c5b3383287b29def99e2bc250f8cf258b7ad6ff8a1bb7c3ffcba0bb0ef56",
+        "status": "deferred",
+        "reason": "ETF份额或净值待按源日期确认",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "unit_total": 35,
+          "nav": 35,
+          "nav_adj": 35,
+          "netasset_total": 35,
+          "volume": 35,
+          "amt": 35,
+          "fund_splitratio": 0,
+          "close": 35,
+          "date": 35,
+          "wind_code": 35,
+          "request_id": 35,
+          "fetched_at_bjt": 35,
+          "index_code": 35,
+          "name": 35,
+          "selection_request_id": 35,
+          "estimated_aum_cny": 0,
+          "share_change_units": 0,
+          "estimated_net_creation_cny": 0,
+          "flow_event_flag": 35,
+          "flow_5d_cny": 0,
+          "flow_20d_cny": 0,
+          "flow_60d_cny": 0,
+          "funding_request_id": 35,
+          "nav_source_confirmed": 35,
+          "flow_quality": 35
+        },
+        "checked_window_bjt": "2026-12-03/after_close"
       }
     },
     "margin_financing": {
@@ -1210,8 +1287,48 @@
         }
       },
       "2026-12-03": {
-        "status": "partial",
-        "reason": "Float value 63624277980.000008 was truncated converting to int64"
+        "path": "futures_daily/trade_date=2026-12-03/part-4fec1db5ae17a81610ff.parquet",
+        "rows": 16,
+        "sha256": "4fec1db5ae17a81610ff07b15ac884bdc6bfb25f58c3af010d5345c2c942bd03",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 16,
+          "high": 16,
+          "low": 16,
+          "close": 16,
+          "settle": 16,
+          "pre_settle": 16,
+          "pre_close": 16,
+          "volume": 16,
+          "amt": 16,
+          "oi": 16,
+          "date": 16,
+          "wind_code": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "product": 16,
+          "spot_code": 16,
+          "listed_date": 16,
+          "last_trade_date": 16,
+          "delivery_date": 16,
+          "directory_request_id": 16,
+          "delivery_month": 16,
+          "dte_calendar": 16,
+          "oi_change": 16,
+          "volume_change": 16,
+          "close_change": 16,
+          "ret_1d_pct": 16,
+          "price_oi_quadrant": 16,
+          "volume_oi_change_corr_20d": 12,
+          "maturity_slot": 16,
+          "tenor": 16,
+          "contract_type": 16
+        }
       }
     },
     "futures_basis_spread": {
@@ -1259,8 +1376,47 @@
         }
       },
       "2026-12-03": {
-        "status": "partial",
-        "reason": "Wind returned no validated observations"
+        "path": "futures_basis_spread/trade_date=2026-12-03/part-3f65edb6f253dd50996f.parquet",
+        "rows": 16,
+        "sha256": "3f65edb6f253dd50996f47a4cbffc355ab27db3e3de91496285ec9a8bcdecf9e",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 16,
+          "product": 16,
+          "wind_code": 16,
+          "tenor": 16,
+          "maturity_slot": 16,
+          "spot_code": 16,
+          "close": 16,
+          "settle": 16,
+          "oi": 16,
+          "dte_calendar": 16,
+          "ret_1d_pct": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "spot_close": 16,
+          "spot_request_id": 16,
+          "basis_points": 16,
+          "basis_pct": 16,
+          "annualized_basis_pct": 16,
+          "slot1_code": 16,
+          "spread_vs_slot1_points": 16,
+          "slot2_code": 16,
+          "spread_vs_slot2_points": 16,
+          "slot3_code": 16,
+          "spread_vs_slot3_points": 16,
+          "slot4_code": 16,
+          "spread_vs_slot4_points": 16,
+          "excess_vs_IF_pp": 16,
+          "excess_vs_IH_pp": 16,
+          "excess_vs_IC_pp": 16,
+          "excess_vs_IM_pp": 16
+        }
       }
     },
     "futures_intraday_30m": {
@@ -2091,6 +2247,28 @@
           "flow_60d_cny": 7,
           "flow_rank": 7
         }
+      },
+      "2026-12-03": {
+        "path": "analysis/etf_index_flows/trade_date=2026-12-03/part-a5b6dab5d943822381ac.parquet",
+        "rows": 7,
+        "sha256": "a5b6dab5d943822381ac574c0ef4908b8a0c476c7e2dcd966ee72e24757572da",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "index_code"
+        ],
+        "observed": {
+          "date": 7,
+          "usable_etfs": 7,
+          "queried_etfs": 7,
+          "estimated_net_creation_cny": 0,
+          "index_code": 7,
+          "flow_5d_cny": 0,
+          "flow_20d_cny": 0,
+          "flow_60d_cny": 0,
+          "flow_rank": 0
+        }
       }
     },
     "analysis/member_net_by_seat": {
@@ -2233,6 +2411,39 @@
           "top20_net_member_change": 28,
           "top20_list_net_change": 0
         }
+      },
+      "2026-12-03": {
+        "path": "analysis/member_concentration/trade_date=2026-12-03/part-d1786b5fd8651d0bdbfb.parquet",
+        "rows": 28,
+        "sha256": "d1786b5fd8651d0bdbfbee6a8edbaa43dfa65ec250679f8d1789d876efdf76e4",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code",
+          "board"
+        ],
+        "observed": {
+          "date": 28,
+          "wind_code": 28,
+          "board": 28,
+          "members": 28,
+          "top5_oi": 28,
+          "top5_change_reported": 28,
+          "top10_oi": 28,
+          "top10_change_reported": 28,
+          "top20_oi": 28,
+          "top20_change_reported": 28,
+          "oi": 28,
+          "ret_1d_pct": 0,
+          "oi_change": 0,
+          "top5_share_pct": 28,
+          "top10_share_pct": 28,
+          "top20_share_pct": 28,
+          "top20_long_minus_short": 28,
+          "top20_net_member_change": 28,
+          "top20_list_net_change": 0
+        }
       }
     }
   },
@@ -2245,7 +2456,7 @@
     "equity_screen": {
       "schema_version": 1,
       "path": "data/chat/radar_screen.json",
-      "sha256": "cb29c23fc8a91afc7bf44bac0337597ae484981dec1a3daa71ce5053e483632e"
+      "sha256": "d373a7316fa67058e2b8cedb16f40c1afb5b009b8f485233405a6d355899163f"
     }
   }
 }

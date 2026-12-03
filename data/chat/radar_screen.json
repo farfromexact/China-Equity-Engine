@@ -190,26 +190,31 @@
       ]
     },
     "etf_flow": {
-      "source_date": null,
-      "acquired_at_bjt": null,
+      "source_date": "2026-12-03",
+      "acquired_at_bjt": "2026-12-03T17:04:03+08:00",
       "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-      "status": "partial",
-      "reason": "Float value 1048686651.000000 was truncated converting to int64",
-      "source": null,
+      "status": "deferred",
+      "reason": "ETF份额或净值待按源日期确认",
+      "source": {
+        "module": "etf_flow",
+        "path": "data/etf_flow/trade_date=2026-12-03/part-8eb6c5b3383287b29def.parquet",
+        "sha256": "8eb6c5b3383287b29def99e2bc250f8cf258b7ad6ff8a1bb7c3ffcba0bb0ef56"
+      },
       "coverage": {
-        "partition_rows": 0,
-        "selected_rows": 0,
+        "partition_rows": 35,
+        "selected_rows": 35,
         "observed": {
-          "unit_total": 0,
-          "nav": 0,
+          "unit_total": 35,
+          "nav": 35,
           "estimated_net_creation_cny": 0
         },
-        "timestamp_rows": 0,
-        "nav_source_confirmed_rows": null
+        "timestamp_rows": 35,
+        "nav_source_confirmed_rows": 0
       },
       "gaps": [
-        "No effective partition for the requested trade date."
+        "estimated_net_creation_cny: 0/35 observed"
       ],
+      "checked_window_bjt": "2026-12-03/after_close",
       "previous_available": {
         "source_date": "2026-12-02",
         "acquired_at_bjt": "2026-12-03T17:02:22+08:00",
