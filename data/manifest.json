@@ -188,8 +188,50 @@
         }
       },
       "2026-12-07": {
-        "status": "partial",
-        "reason": "\"None of ['wind_code'] are in the columns\""
+        "path": "cffex_member_positions/trade_date=2026-12-07/part-47e9b728522195461577.parquet",
+        "rows": 560,
+        "sha256": "47e9b72852219546157783c5305dc3bc18f273ad12d2a54560b5d7e1232a89df",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code",
+          "board",
+          "ranks"
+        ],
+        "observed": {
+          "date": 560,
+          "ranks": 560,
+          "member_name": 560,
+          "long_position": 481,
+          "long_position_increase": 481,
+          "long_potion_rate": 481,
+          "short_position": 481,
+          "short_position_increase": 481,
+          "short_position_rate": 481,
+          "net_long_position": 275,
+          "net_long_position_increase": 275,
+          "net_short_position": 285,
+          "net_short_position_increase": 285,
+          "net_position_rate": 560,
+          "vol": 416,
+          "vol_increase": 416,
+          "vol_rate": 416,
+          "settle": 560,
+          "wind_code": 560,
+          "board": 560,
+          "request_id": 560,
+          "fetched_at_bjt": 560,
+          "member_net_reported_legs": 402,
+          "member_net_change_reported_legs": 402,
+          "ranked_long_oi": 481,
+          "ranked_long_change": 481,
+          "ranked_short_oi": 481,
+          "ranked_short_change": 481,
+          "both_top20": 560,
+          "matched_member_net_oi": 402,
+          "matched_member_net_change": 402
+        }
       }
     },
     "etf_flow": {
@@ -832,12 +874,12 @@
         }
       },
       "2026-12-05": {
-        "status": "partial",
-        "reason": "[('tdays', -40520007)]"
+        "status": "no_observations",
+        "reason": "本机 Wind 各源市场日历当日无交易日，EDB 无当日有效观测"
       },
       "2026-12-06": {
-        "status": "partial",
-        "reason": "[('tdays', -40520007)]"
+        "status": "no_observations",
+        "reason": "本机 Wind 各源市场日历当日无交易日，EDB 无当日有效观测"
       },
       "2026-12-07": {
         "path": "cross_asset/trade_date=2026-12-07/part-fc56f4b0717e9ce3d2d2.parquet",
@@ -2327,8 +2369,48 @@
         }
       },
       "2026-12-07": {
-        "status": "partial",
-        "reason": "Float value 137412521079.999985 was truncated converting to int64"
+        "path": "futures_daily/trade_date=2026-12-07/part-55df58ac6f17c5f256bb.parquet",
+        "rows": 16,
+        "sha256": "55df58ac6f17c5f256bbee0fd7a386048984bbadfbea2403e9445e5cac100950",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 16,
+          "high": 16,
+          "low": 16,
+          "close": 16,
+          "settle": 16,
+          "pre_settle": 16,
+          "pre_close": 16,
+          "volume": 16,
+          "amt": 16,
+          "oi": 16,
+          "date": 16,
+          "wind_code": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "product": 16,
+          "spot_code": 16,
+          "listed_date": 16,
+          "last_trade_date": 16,
+          "delivery_date": 16,
+          "directory_request_id": 16,
+          "delivery_month": 16,
+          "dte_calendar": 16,
+          "oi_change": 16,
+          "volume_change": 16,
+          "close_change": 16,
+          "ret_1d_pct": 16,
+          "price_oi_quadrant": 16,
+          "volume_oi_change_corr_20d": 12,
+          "maturity_slot": 16,
+          "tenor": 16,
+          "contract_type": 16
+        }
       }
     },
     "futures_basis_spread": {
@@ -2468,8 +2550,47 @@
         }
       },
       "2026-12-07": {
-        "status": "partial",
-        "reason": "Wind returned no validated observations"
+        "path": "futures_basis_spread/trade_date=2026-12-07/part-a80b54b5434bd56c5c3a.parquet",
+        "rows": 16,
+        "sha256": "a80b54b5434bd56c5c3aadfc83b7fbb44fa9e977a4ec781405f255b83708ccb9",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 16,
+          "product": 16,
+          "wind_code": 16,
+          "tenor": 16,
+          "maturity_slot": 16,
+          "spot_code": 16,
+          "close": 16,
+          "settle": 16,
+          "oi": 16,
+          "dte_calendar": 16,
+          "ret_1d_pct": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "spot_close": 16,
+          "spot_request_id": 16,
+          "basis_points": 16,
+          "basis_pct": 16,
+          "annualized_basis_pct": 16,
+          "slot1_code": 16,
+          "spread_vs_slot1_points": 16,
+          "slot2_code": 16,
+          "spread_vs_slot2_points": 16,
+          "slot3_code": 16,
+          "spread_vs_slot3_points": 16,
+          "slot4_code": 16,
+          "spread_vs_slot4_points": 16,
+          "excess_vs_IF_pp": 16,
+          "excess_vs_IH_pp": 16,
+          "excess_vs_IC_pp": 16,
+          "excess_vs_IM_pp": 16
+        }
       }
     },
     "futures_intraday_30m": {
@@ -4266,6 +4387,39 @@
           "top20_share_pct": 30,
           "top20_long_minus_short": 30,
           "top20_net_member_change": 30,
+          "top20_list_net_change": 0
+        }
+      },
+      "2026-12-07": {
+        "path": "analysis/member_concentration/trade_date=2026-12-07/part-0a2cf67f8a70f352d7c6.parquet",
+        "rows": 28,
+        "sha256": "0a2cf67f8a70f352d7c69ccd57de2746d7c1b44ba841822cba3ba24589550644",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code",
+          "board"
+        ],
+        "observed": {
+          "date": 28,
+          "wind_code": 28,
+          "board": 28,
+          "members": 28,
+          "top5_oi": 28,
+          "top5_change_reported": 28,
+          "top10_oi": 28,
+          "top10_change_reported": 28,
+          "top20_oi": 28,
+          "top20_change_reported": 28,
+          "oi": 28,
+          "ret_1d_pct": 0,
+          "oi_change": 0,
+          "top5_share_pct": 28,
+          "top10_share_pct": 28,
+          "top20_share_pct": 28,
+          "top20_long_minus_short": 28,
+          "top20_net_member_change": 28,
           "top20_list_net_change": 0
         }
       }
