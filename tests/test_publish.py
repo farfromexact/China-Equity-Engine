@@ -13,6 +13,7 @@ import pandas as pd
 import data
 from equity_publish import END, MAIN, START, git, oid
 from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST
+from equity_stock_screen import STOCK_OUTPUTS, STOCK_PATH
 from equity_store import Store
 
 
@@ -52,6 +53,13 @@ class Publish(unittest.TestCase):
                                      as_of=None, screen=dict(path=SCREEN_PATH, bytes=len(raw), sha256=digest),
                                      source_manifest=SOURCE_MANIFEST))
         self.assertEqual(native['artifacts']['equity_screen'], dict(path=SCREEN_PATH, sha256=digest, schema_version=1))
+        stock_raw = git(self.remote, 'show', f'{ref}:{STOCK_PATH}')
+        self.assertEqual(hashlib.sha256(stock_raw).hexdigest(), screen['stock_screen']['sha256'])
+        stock = json.loads(stock_raw)
+        self.assertEqual(stock['trade_date'], screen['as_of_trade_date'])
+        for part in stock['row_parts']:
+            raw = git(self.remote, 'show', ref + ':' + part['path'])
+            self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()), (part['bytes'], part['sha256']))
         for block in [screen['indices'], screen['breadth'], screen['style'], *screen['drilldown'].values()]:
             for entry in [block, block.get('previous_available', {})]:
                 source = entry.get('source')
@@ -110,7 +118,7 @@ class Publish(unittest.TestCase):
         row = manifest['modules']['index_daily']['2026-12-02']
         path = 'data/' + row['path']
         files = git(self.remote, 'ls-tree', '-r', '--name-only', 'main').decode().splitlines()
-        self.assertEqual(set(files), {'README.md', SOURCE_MANIFEST, RADAR_MANIFEST_PATH, SCREEN_PATH, path})
+        self.assertEqual(set(files), {'README.md', SOURCE_MANIFEST, RADAR_MANIFEST_PATH, SCREEN_PATH, path, *STOCK_OUTPUTS})
         screen = self.read_radar(first)
         self.assertEqual(screen['indices']['rows'][0]['close'], 100.0)
         self.assertEqual(screen['indices']['coverage']['observed']['turn'], 0)
@@ -147,6 +155,9 @@ class Publish(unittest.TestCase):
         remote_store.put('futures_daily','2026-12-02',contracts,['date','wind_code'])
         sectors = pd.DataFrame([dict(date='2026-12-02', level=1, wind_code='801010.SI', pct_chg=1.5)])
         remote_store.put('sector_rotation', '2026-12-02', sectors, ['date', 'level', 'wind_code'])
+        stocks = pd.DataFrame([dict(date='2026-12-02', wind_code='000001.SZ', trade_status='交易',
+                                    pct_chg=2., amt=1e8, mkt_cap_ard=1e9, sw_l1='801010.SI')])
+        remote_store.put('stock_daily','2026-12-02',stocks,['date','wind_code'])
         self.assertEqual(self.cli('publish',root=other),0)
         git(self.root, 'remote', 'set-url', '--push', 'origin', str(self.remote))
         self.assertEqual(self.cli('publish'), 0)
@@ -158,6 +169,9 @@ class Publish(unittest.TestCase):
         screen = self.read_radar(oid(self.remote, MAIN))
         self.assertEqual(screen['indices']['rows'][0]['close'], 100.0)
         self.assertEqual(screen['drilldown']['sector_rotation']['coverage']['observed']['pct_chg'], 1)
+        stock = json.loads(git(self.remote, 'show', 'main:'+screen['stock_screen']['path']))
+        self.assertEqual(stock['coverage']['valid_returns'],1)
+        self.assertEqual(stock['source']['sha256'],snapshot['stock_daily']['2026-12-02']['sha256'])
         merged = oid(self.remote, MAIN)
         self.assertEqual(self.cli('publish'), 0)
         self.assertEqual(oid(self.remote, MAIN), merged)

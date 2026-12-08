@@ -24,6 +24,9 @@
 | `breadth.row` | `ALL_A` 成员数、成交及有效涨跌样本数、上涨／下跌／平盘家数和成交额（元）。 |
 | `style.row` | 中证 1000 减沪深 300 的 1、5、20 日收益差（百分点），逐项与有效指数分区核对。 |
 | `drilldown` | `sector_rotation`、`etf_flow`、`margin_financing` 的覆盖、披露状态和原件位置。 |
+| `stock_screen` | [全 A 逐股筛选](data/chat/radar_stock_candidates.json)的路径、字节数和 SHA-256。包含实际有效样本、行业和市值可比覆盖、历史窗口、筛选门槛、正负异常线索及逐股文本分片。 |
+
+逐股筛选随现有手动发布离线生成。先核对筛选正文的 `trade_date`、`status`、`breadth_check` 和 `coverage`。按每条线索的 `csv_path`、`csv_line` 可直接读取并复算个股行值。全体证券（含停牌和缺行业者）按代码排列在 `row_parts` 登记的 UTF-8 CSV 中，第一行为字段名，空字段表示缺值。同日修订和多终端合并均重新计算。历史原件和各文本分片附带 SHA-256，旧提交可沿当批增量或基线清单读取 Parquet。公司公告及投资判断由读端独立研究。
 
 各块保留 `status`、`reason`、`coverage` 和 `gaps`。字段覆盖计数在 `coverage.observed`，对应分母在 `coverage.selected_rows`。原件使用 `source.path`（仓库根目录相对路径）及 `source.sha256`。当天缺失值使用 `null`。待披露或缺分区时，`previous_available` 可指向上期分区，携带上期源日期与状态。新日期、同日修订及多终端合并均由发布器按最终清单生成这对文件。可离线执行 `python -B data.py validate --full`，验证 Parquet 并从有效原件重建、比对摘要和两处登记。
 

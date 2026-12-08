@@ -10,6 +10,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from equity_collect import INDICES
+from equity_stock_screen import STOCK_OUTPUTS, STOCK_PATH, file_ref, stock_outputs
 from equity_store import BASE, ROOT
 
 
@@ -28,7 +29,7 @@ DRILLDOWN = {
     'etf_flow': ('fetched_at_bjt', ('unit_total', 'nav', 'estimated_net_creation_cny')),
     'margin_financing': ('latest_fetch_bjt', ('mrg_long_bal', 'margin_combined_cny')),
 }
-SCREEN_MODULES = {'index_daily', 'market_breadth', 'analysis/style_relative_performance', *DRILLDOWN}
+SCREEN_MODULES = {'index_daily', 'market_breadth', 'analysis/style_relative_performance', 'stock_daily', *DRILLDOWN}
 ONSHORE_MODULES = SCREEN_MODULES | {'stock_daily', 'futures_daily', 'options_surface', 'cffex_member_positions'}
 UNITS = {
     'close': 'index_points', 'pct_chg': 'percent', 'turn': 'percent',
@@ -57,10 +58,11 @@ def radar_manifest(payload):
 
 
 def outputs_for(state, read):
-    payload = build_screen(state, read)
+    stocks = {}
+    payload = build_screen(state, read, stocks)
     artifacts = {**state.get('artifacts', {}), 'equity_screen': registered(payload)}
     manifest = json.dumps({**state, 'artifacts': artifacts}, indent=2, ensure_ascii=False).encode('utf-8')
-    return {SCREEN_PATH: payload, RADAR_MANIFEST_PATH: radar_manifest(payload), SOURCE_MANIFEST: manifest}
+    return {**stocks, SCREEN_PATH: payload, RADAR_MANIFEST_PATH: radar_manifest(payload), SOURCE_MANIFEST: manifest}
 
 
 def working_reader(root):
@@ -76,9 +78,13 @@ def validate_screen(root, state):
     pointer = state.get('artifacts', {}).get('equity_screen')
     if pointer is None and read(SCREEN_PATH) is None and read(RADAR_MANIFEST_PATH) is None:
         return
-    expected = build_screen(state, read)
+    published = read(SCREEN_PATH)
+    has_stock = any((root / path).is_file() for path in STOCK_OUTPUTS)
+    stocks = {} if has_stock or (published and 'stock_screen' in json.loads(published)) else None
+    expected = build_screen(state, read, stocks)
     if (pointer != registered(expected) or read(SCREEN_PATH) != expected
-            or read(RADAR_MANIFEST_PATH) != radar_manifest(expected)):
+            or read(RADAR_MANIFEST_PATH) != radar_manifest(expected)
+            or any(read(path) != raw for path, raw in (stocks or {}).items())):
         raise ValueError('Radar summary, registration or public manifest differs from the effective partitions')
 
 
@@ -104,7 +110,7 @@ def baseline_entries(read, day):
     return {(r['module'], str(r['source_date'])): r for r in rows}
 
 
-def section_source(state, baseline, read, module, day):
+def section_source(state, baseline, read, module, day, columns=None):
     live = state['modules'].get(module, {}).get(day, {})
     entry = live if live.get('path') else baseline.get((module, day))
     block = {
@@ -124,7 +130,9 @@ def section_source(state, baseline, read, module, day):
         raise ValueError(f'Invalid Radar partition path: {relative}')
     path = ('data' if is_live else BASE_PATH) + '/' + relative
     data = verified_bytes(read, path, entry['sha256'])
-    table = pq.ParquetFile(pa.BufferReader(data), page_checksum_verification=True).read()
+    parquet = pq.ParquetFile(pa.BufferReader(data), page_checksum_verification=True)
+    selected = None if columns is None else [c for c in ('date', *columns) if c in parquet.schema_arrow.names]
+    table = parquet.read(columns=selected)
     if (table.num_rows != entry['rows'] or 'date' not in table.column_names
             or any(str(d) != day for d in pc.unique(table['date']).to_pylist())):
         raise ValueError(f'Incorrect row count or trade date for {path}')
@@ -168,7 +176,7 @@ def project(row, fields):
     return {f: observed_value(row, f) for f in fields}
 
 
-def build_screen(state, read):
+def build_screen(state, read, stock_files=None):
     """read(repo_relative_path) returns bytes from one revision, or None if absent."""
     dates = [day for module, days in state['modules'].items() if module in ONSHORE_MODULES
              for day, row in days.items() if row.get('path') and row.get('rows', 0) > 0]
@@ -230,9 +238,12 @@ def build_screen(state, read):
         style['gaps'].append('Incomplete source acquisition times for the derived partition.')
 
     drilldown = {}
+    sector_names = {}
     for module, (time_field, fields) in DRILLDOWN.items():
         block, rows = section_source(state, baseline, read, module, day)
         describe(block, rows, fields, time_field, len(rows))
+        if module == 'sector_rotation':
+            sector_names = {r['wind_code']: r.get('industry_name') for r in rows if r.get('level') == 1}
         if module == 'etf_flow':
             flags = [r['nav_source_confirmed'] for r in rows if r.get('nav_source_confirmed') is not None]
             block['coverage']['nav_source_confirmed_rows'] = sum(v is True for v in flags) if flags else None
@@ -256,5 +267,19 @@ def build_screen(state, read):
             if time_field is None:
                 prior['acquired_at_basis'] = 'No independent acquisition timestamp in this earlier derived partition.'
             block['previous_available'] = prior
-    return json_bytes({'schema_version': SCHEMA_VERSION, 'as_of_trade_date': day, 'units': UNITS,
-                       'indices': indices, 'breadth': breadth, 'style': style, 'drilldown': drilldown})
+    screen = {'schema_version': SCHEMA_VERSION, 'as_of_trade_date': day, 'units': UNITS,
+              'indices': indices, 'breadth': breadth, 'style': style, 'drilldown': drilldown}
+    if stock_files is not None:
+        sessions = {d for (module, d) in baseline if module in ('index_daily', 'stock_daily')}
+        sessions.update(state.get('calendar', []))
+        for module in ('index_daily', 'stock_daily'):
+            sessions.update(d for d, e in state['modules'].get(module, {}).items() if e.get('path'))
+        sessions.add(day)
+        window = sorted(d for d in sessions if d <= day)[-6:]
+
+        def load_stock(d, fields):
+            return section_source(state, baseline, read, 'stock_daily', d, fields)
+
+        stock_files.update(stock_outputs(day, window, load_stock, breadth['row'], sector_names, fetched_at))
+        screen['stock_screen'] = file_ref(STOCK_PATH, stock_files[STOCK_PATH])
+    return json_bytes(screen)

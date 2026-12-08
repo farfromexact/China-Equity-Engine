@@ -264,5 +264,10 @@
         ]
       }
     }
+  },
+  "stock_screen": {
+    "path": "data/chat/radar_stock_candidates.json",
+    "bytes": 13827,
+    "sha256": "6c6824b8c0ff7be48e9619c9d408ebabb7f96534ec703472da421ae87aa19b76"
   }
 }

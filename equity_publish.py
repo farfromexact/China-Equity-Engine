@@ -10,6 +10,7 @@ import pyarrow.parquet as pq
 
 from equity_store import Store, publication_lock
 from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST, outputs_for
+from equity_stock_screen import STOCK_OUTPUTS
 
 
 MAIN = 'refs/heads/main'
@@ -182,7 +183,7 @@ def merged_snapshot_tree(root, base, head, upstream):
     result = subprocess.run(['git','merge-tree','--write-tree','--name-only','--no-messages',
                              '-z',head,upstream], cwd=root, capture_output=True)
     tree, *conflicts = result.stdout.rstrip(b'\0').split(b'\0')
-    generated = {b'README.md', SOURCE_MANIFEST.encode(), SCREEN_PATH.encode(), RADAR_MANIFEST_PATH.encode()}
+    generated = {name.encode() for name in ('README.md', SOURCE_MANIFEST, SCREEN_PATH, RADAR_MANIFEST_PATH, *STOCK_OUTPUTS)}
     unexpected = set(conflicts) - generated - {b''}
     if result.returncode not in (0,1) or unexpected or not tree:
         raise GitError('远端合并有文件需要核对：' +
