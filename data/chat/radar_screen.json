@@ -191,14 +191,14 @@
     },
     "etf_flow": {
       "source_date": "2026-12-07",
-      "acquired_at_bjt": "2026-12-07T18:57:12+08:00",
+      "acquired_at_bjt": "2026-12-08T08:32:18+08:00",
       "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-      "status": "deferred",
-      "reason": "ETF份额或净值待按源日期确认",
+      "status": "complete",
+      "reason": "",
       "source": {
         "module": "etf_flow",
-        "path": "data/etf_flow/trade_date=2026-12-07/part-a578766bddec5e58e5a2.parquet",
-        "sha256": "a578766bddec5e58e5a27840e05bd63991b9d1a353f78d080fac5a7ce99fdc70"
+        "path": "data/etf_flow/trade_date=2026-12-07/part-0fc3af02e7eb4ec782a6.parquet",
+        "sha256": "0fc3af02e7eb4ec782a6c98db1f0cdb262b9dba6f1d4138755a0bf979ab372c7"
       },
       "coverage": {
         "partition_rows": 35,
@@ -206,64 +206,38 @@
         "observed": {
           "unit_total": 35,
           "nav": 35,
-          "estimated_net_creation_cny": 0
+          "estimated_net_creation_cny": 35
         },
         "timestamp_rows": 35,
-        "nav_source_confirmed_rows": 0
+        "nav_source_confirmed_rows": 35
       },
-      "gaps": [
-        "estimated_net_creation_cny: 0/35 observed"
-      ],
-      "checked_window_bjt": "2026-12-07/after_close",
-      "previous_available": {
-        "source_date": "2026-12-04",
-        "acquired_at_bjt": "2026-12-07T18:53:50+08:00",
-        "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-        "status": "complete",
-        "reason": "",
-        "source": {
-          "module": "etf_flow",
-          "path": "data/etf_flow/trade_date=2026-12-04/part-3f5266514b514135c386.parquet",
-          "sha256": "3f5266514b514135c386b3575be0d6e77311fb51d5b3648358d6f3e081a97723"
-        },
-        "coverage": {
-          "partition_rows": 35,
-          "selected_rows": 35,
-          "observed": {
-            "unit_total": 35,
-            "nav": 35,
-            "estimated_net_creation_cny": 35
-          },
-          "timestamp_rows": 35
-        },
-        "gaps": []
-      }
+      "gaps": []
     },
     "margin_financing": {
       "source_date": "2026-12-07",
-      "acquired_at_bjt": "2026-12-07T18:57:23+08:00",
+      "acquired_at_bjt": "2026-12-08T08:32:24+08:00",
       "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
       "status": "deferred",
       "reason": "逐股融资余额或市场两融总额尚未齐备",
       "source": {
         "module": "margin_financing",
-        "path": "data/margin_financing/trade_date=2026-12-07/part-b46fb56a9df7b2aa1158.parquet",
-        "sha256": "b46fb56a9df7b2aa115888af09e860b0f24bde0f10ed6654756ac5f13e9587a4"
+        "path": "data/margin_financing/trade_date=2026-12-07/part-4c708fb29ed9dd62c851.parquet",
+        "sha256": "4c708fb29ed9dd62c8511da9736cd39a1b0ad18db71c0b1cc8be78dab759455c"
       },
       "coverage": {
         "partition_rows": 10,
         "selected_rows": 10,
         "observed": {
-          "mrg_long_bal": 0,
+          "mrg_long_bal": 9,
           "margin_combined_cny": 0
         },
         "timestamp_rows": 10
       },
       "gaps": [
-        "mrg_long_bal: 0/10 observed",
+        "mrg_long_bal: 9/10 observed",
         "margin_combined_cny: 0/10 observed"
       ],
-      "checked_window_bjt": "2026-12-07/after_close",
+      "checked_window_bjt": "2026-12-08/before_close",
       "previous_available": {
         "source_date": "2026-12-04",
         "acquired_at_bjt": "2026-12-07T18:54:03+08:00",

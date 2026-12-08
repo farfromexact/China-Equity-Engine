@@ -412,11 +412,11 @@
         }
       },
       "2026-12-07": {
-        "path": "etf_flow/trade_date=2026-12-07/part-a578766bddec5e58e5a2.parquet",
+        "path": "etf_flow/trade_date=2026-12-07/part-0fc3af02e7eb4ec782a6.parquet",
         "rows": 35,
-        "sha256": "a578766bddec5e58e5a27840e05bd63991b9d1a353f78d080fac5a7ce99fdc70",
-        "status": "deferred",
-        "reason": "ETF份额或净值待按源日期确认",
+        "sha256": "0fc3af02e7eb4ec782a6c98db1f0cdb262b9dba6f1d4138755a0bf979ab372c7",
+        "status": "complete",
+        "reason": "",
         "keys": [
           "date",
           "wind_code"
@@ -437,18 +437,27 @@
           "index_code": 35,
           "name": 35,
           "selection_request_id": 35,
-          "estimated_aum_cny": 0,
-          "share_change_units": 0,
-          "estimated_net_creation_cny": 0,
+          "estimated_aum_cny": 35,
+          "share_change_units": 35,
+          "estimated_net_creation_cny": 35,
           "flow_event_flag": 35,
-          "flow_5d_cny": 0,
-          "flow_20d_cny": 0,
-          "flow_60d_cny": 0,
+          "flow_5d_cny": 35,
+          "flow_20d_cny": 35,
+          "flow_60d_cny": 35,
+          "unit_total_request_id": 35,
+          "unit_total_fetched_at_bjt": 35,
+          "nav_request_id": 35,
+          "nav_fetched_at_bjt": 35,
+          "nav_adj_request_id": 35,
+          "nav_adj_fetched_at_bjt": 35,
+          "netasset_total_request_id": 35,
+          "netasset_total_fetched_at_bjt": 35,
+          "legacy_request_id": 35,
+          "legacy_fetched_at_bjt": 35,
           "funding_request_id": 35,
           "nav_source_confirmed": 35,
           "flow_quality": 35
-        },
-        "checked_window_bjt": "2026-12-07/after_close"
+        }
       }
     },
     "margin_financing": {
@@ -685,9 +694,9 @@
         }
       },
       "2026-12-07": {
-        "path": "margin_financing/trade_date=2026-12-07/part-b46fb56a9df7b2aa1158.parquet",
+        "path": "margin_financing/trade_date=2026-12-07/part-4c708fb29ed9dd62c851.parquet",
         "rows": 10,
-        "sha256": "b46fb56a9df7b2aa115888af09e860b0f24bde0f10ed6654756ac5f13e9587a4",
+        "sha256": "4c708fb29ed9dd62c8511da9736cd39a1b0ad18db71c0b1cc8be78dab759455c",
         "status": "deferred",
         "reason": "逐股融资余额或市场两融总额尚未齐备",
         "keys": [
@@ -700,48 +709,48 @@
           "source": 10,
           "snapshot_members": 10,
           "latest_fetch_bjt": 10,
-          "mrg_long_bal": 0,
+          "mrg_long_bal": 9,
           "mrg_long_bal_observed": 10,
           "mrg_long_bal_queried": 0,
-          "mrg_short_bal": 0,
+          "mrg_short_bal": 9,
           "mrg_short_bal_observed": 10,
           "mrg_short_bal_queried": 0,
-          "mrg_long_amt": 0,
+          "mrg_long_amt": 9,
           "mrg_long_amt_observed": 10,
           "mrg_long_amt_queried": 0,
-          "mrg_long_repay": 0,
+          "mrg_long_repay": 9,
           "mrg_long_repay_observed": 10,
           "mrg_long_repay_queried": 0,
-          "mrg_short_vol": 0,
+          "mrg_short_vol": 9,
           "mrg_short_vol_observed": 10,
           "mrg_short_vol_queried": 0,
-          "mrg_short_vol_repay": 0,
+          "mrg_short_vol_repay": 9,
           "mrg_short_vol_repay_observed": 10,
           "mrg_short_vol_repay_queried": 0,
-          "margin_saletradingamount": 0,
+          "margin_saletradingamount": 9,
           "margin_saletradingamount_observed": 10,
           "margin_saletradingamount_queried": 0,
-          "margin_salerepayamount": 0,
+          "margin_salerepayamount": 9,
           "margin_salerepayamount_observed": 10,
           "margin_salerepayamount_queried": 0,
-          "top5_financing_share_pct": 0,
-          "top10_financing_share_pct": 0,
-          "top20_financing_share_pct": 0,
-          "net_financing_1d_cny": 0,
-          "net_financing_5d_cny": 0,
-          "net_financing_20d_cny": 0,
+          "top5_financing_share_pct": 9,
+          "top10_financing_share_pct": 9,
+          "top20_financing_share_pct": 9,
+          "net_financing_1d_cny": 9,
+          "net_financing_5d_cny": 5,
+          "net_financing_20d_cny": 3,
           "benchmark_code": 10,
           "index_return_pct": 10,
-          "net_financing_return_corr_20d": 0,
-          "balance_increase_on_index_decline": 0,
-          "financing_buy_minus_repay": 0,
+          "net_financing_return_corr_20d": 3,
+          "balance_increase_on_index_decline": 9,
+          "financing_buy_minus_repay": 9,
           "wind_edb_code": 0,
           "margin_combined_edb_raw": 0,
           "margin_combined_cny": 0,
           "amount_unit_multiplier_to_cny": 0,
           "request_id": 0
         },
-        "checked_window_bjt": "2026-12-07/after_close"
+        "checked_window_bjt": "2026-12-08/before_close"
       }
     },
     "cross_asset": {
@@ -882,37 +891,36 @@
         "reason": "本机 Wind 各源市场日历当日无交易日，EDB 无当日有效观测"
       },
       "2026-12-07": {
-        "path": "cross_asset/trade_date=2026-12-07/part-fc56f4b0717e9ce3d2d2.parquet",
-        "rows": 2,
-        "sha256": "fc56f4b0717e9ce3d2d2f7938e39427f07d775b9d3dc5c5af4559d23720acdb6",
-        "status": "deferred",
-        "reason": "overnight source-market closes available next China session",
+        "path": "cross_asset/trade_date=2026-12-07/part-1fdbfe1dc4d0b2aba2e0.parquet",
+        "rows": 25,
+        "sha256": "1fdbfe1dc4d0b2aba2e0ce4e08c96e9684ed1cc9201b9e1e2662cc2647280434",
+        "status": "complete",
+        "reason": "",
         "keys": [
           "date",
           "wind_code"
         ],
         "observed": {
-          "close": 2,
-          "date": 2,
-          "wind_code": 2,
-          "request_id": 2,
-          "fetched_at_bjt": 2,
-          "asset_name": 2,
-          "asset_type": 2,
-          "asof_alignment": 2,
-          "endpoint": 2,
-          "calendar": 2,
-          "ret_1d_pct": 2,
-          "change_1d_bp": 0,
-          "relative_rate_change_1d_pct": 0,
-          "ret_5d_pct": 2,
-          "change_5d_bp": 0,
-          "relative_rate_change_5d_pct": 0,
-          "ret_20d_pct": 2,
-          "change_20d_bp": 0,
-          "relative_rate_change_20d_pct": 0
-        },
-        "checked_window_bjt": "2026-12-07/after_close"
+          "close": 25,
+          "date": 25,
+          "wind_code": 25,
+          "request_id": 25,
+          "fetched_at_bjt": 25,
+          "asset_name": 25,
+          "asset_type": 25,
+          "asof_alignment": 25,
+          "endpoint": 25,
+          "calendar": 25,
+          "ret_1d_pct": 10,
+          "change_1d_bp": 15,
+          "relative_rate_change_1d_pct": 15,
+          "ret_5d_pct": 10,
+          "change_5d_bp": 15,
+          "relative_rate_change_5d_pct": 15,
+          "ret_20d_pct": 10,
+          "change_20d_bp": 15,
+          "relative_rate_change_20d_pct": 15
+        }
       }
     },
     "policy_news": {
@@ -933,8 +941,8 @@
         "reason": "Wind WND -40522015; no authority [('wnd', -40522015)]"
       },
       "2026-12-07": {
-        "status": "partial",
-        "reason": "NULL pointer access"
+        "status": "unavailable",
+        "reason": "Wind WND -40522015; no authority [('wnd', -40522015)]"
       }
     },
     "stock_daily": {
@@ -1227,9 +1235,9 @@
         }
       },
       "2026-12-07": {
-        "path": "stock_daily/trade_date=2026-12-07/part-ee79d45af94dd362a745.parquet",
+        "path": "stock_daily/trade_date=2026-12-07/part-e9c16b38f0aca3b36ee4.parquet",
         "rows": 5582,
-        "sha256": "ee79d45af94dd362a745911ab944a8cfaa19843ce6e346f414874743a47e770b",
+        "sha256": "e9c16b38f0aca3b36ee499ea1183bd450d30accefdccddefa98688445bfca260",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1240,14 +1248,14 @@
           "wind_code": 5582,
           "amt": 5582,
           "amt_request_id": 0,
-          "mrg_long_amt": 0,
-          "mrg_long_amt_request_id": 0,
-          "mrg_long_bal": 0,
-          "mrg_long_bal_request_id": 0,
-          "mrg_long_repay": 0,
-          "mrg_long_repay_request_id": 0,
-          "mrg_short_bal": 0,
-          "mrg_short_bal_request_id": 0,
+          "mrg_long_amt": 2037,
+          "mrg_long_amt_request_id": 2037,
+          "mrg_long_bal": 2037,
+          "mrg_long_bal_request_id": 2037,
+          "mrg_long_repay": 2037,
+          "mrg_long_repay_request_id": 2037,
+          "mrg_short_bal": 2037,
+          "mrg_short_bal_request_id": 2037,
           "pct_chg": 5582,
           "pct_chg_request_id": 0,
           "request_id": 5582,
@@ -1276,13 +1284,13 @@
           "mkt_cap_ard": 5582,
           "mkt_cap_ard_request_id": 0,
           "trade_status": 5582,
-          "mrg_short_vol": 0,
+          "mrg_short_vol": 2037,
           "sw_l1": 5222,
           "sw_l2": 5202,
           "sw_l2_request_id": 5582,
-          "mrg_short_vol_repay": 0,
-          "margin_saletradingamount": 0,
-          "margin_salerepayamount": 0,
+          "mrg_short_vol_repay": 2037,
+          "margin_saletradingamount": 2037,
+          "margin_salerepayamount": 2037,
           "universe_expected": 5582,
           "open": 5582,
           "pre_close": 5582,
@@ -1291,10 +1299,10 @@
           "turn": 5582,
           "wss_quote_request_id": 5582,
           "wss_quote_fetched_at_bjt": 5582,
-          "mrg_short_vol_request_id": 0,
-          "mrg_short_vol_repay_request_id": 0,
-          "margin_saletradingamount_request_id": 0,
-          "margin_salerepayamount_request_id": 0,
+          "mrg_short_vol_request_id": 2037,
+          "mrg_short_vol_repay_request_id": 2037,
+          "margin_saletradingamount_request_id": 2037,
+          "margin_salerepayamount_request_id": 2037,
           "margin_fetched_at_bjt": 5582
         }
       }
@@ -1385,9 +1393,9 @@
         }
       },
       "2026-12-07": {
-        "path": "analysis/cross_asset_rolling_corr/trade_date=2026-12-07/part-a0ce0dc01f7101e6712e.parquet",
+        "path": "analysis/cross_asset_rolling_corr/trade_date=2026-12-07/part-3a6aeb1bfa12e0c78b88.parquet",
         "rows": 25,
-        "sha256": "a0ce0dc01f7101e6712ecc2dae0390d84601a776ba25b0935199ff4b04375e3a",
+        "sha256": "3a6aeb1bfa12e0c78b88fef95ea41b558b6b7f25329ca66fafad1bccd29f48e6",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4113,9 +4121,9 @@
         }
       },
       "2026-12-07": {
-        "path": "analysis/etf_index_flows/trade_date=2026-12-07/part-afef188886a1f159838e.parquet",
+        "path": "analysis/etf_index_flows/trade_date=2026-12-07/part-10750a29368a6cf511f3.parquet",
         "rows": 7,
-        "sha256": "afef188886a1f159838e0155d29f6f694896df8143f8b95c03ea416a52ab7d64",
+        "sha256": "10750a29368a6cf511f385f5c90155330a10de27c561bdd0fd727f204a996ec2",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4126,12 +4134,12 @@
           "date": 7,
           "usable_etfs": 7,
           "queried_etfs": 7,
-          "estimated_net_creation_cny": 0,
+          "estimated_net_creation_cny": 7,
           "index_code": 7,
-          "flow_5d_cny": 0,
-          "flow_20d_cny": 0,
-          "flow_60d_cny": 0,
-          "flow_rank": 0
+          "flow_5d_cny": 7,
+          "flow_20d_cny": 7,
+          "flow_60d_cny": 7,
+          "flow_rank": 7
         }
       }
     },
@@ -4436,7 +4444,7 @@
     "equity_screen": {
       "schema_version": 1,
       "path": "data/chat/radar_screen.json",
-      "sha256": "834eb5c9a05b928f620de99daa81de4127192849397e0342442fafc450ace0f8"
+      "sha256": "fb0514de481e9d3e9fd7de0d5bc60d654586da7dcb9ba815dc2451a8fe8a01b9"
     }
   }
 }
