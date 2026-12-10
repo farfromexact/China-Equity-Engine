@@ -324,6 +324,10 @@
           "matched_member_net_oi": 410,
           "matched_member_net_change": 410
         }
+      },
+      "2026-12-10": {
+        "status": "partial",
+        "reason": "Wind returned no validated observations"
       }
     },
     "etf_flow": {
@@ -604,9 +608,61 @@
         }
       },
       "2026-12-09": {
-        "path": "etf_flow/trade_date=2026-12-09/part-f2f153f454713dfc56cc.parquet",
+        "path": "etf_flow/trade_date=2026-12-09/part-9c6e685fe2971eaffc4e.parquet",
         "rows": 35,
-        "sha256": "f2f153f454713dfc56cc2aa29ba0f9dabe2fb11832099fdfa366447a81038b41",
+        "sha256": "9c6e685fe2971eaffc4ea27f1f150e6671a138210de572283d04d569171fdad0",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "unit_total": 35,
+          "nav": 35,
+          "nav_adj": 35,
+          "netasset_total": 35,
+          "volume": 35,
+          "amt": 35,
+          "fund_splitratio": 0,
+          "close": 35,
+          "date": 35,
+          "wind_code": 35,
+          "request_id": 35,
+          "fetched_at_bjt": 35,
+          "index_code": 35,
+          "name": 35,
+          "selection_request_id": 35,
+          "estimated_aum_cny": 35,
+          "share_change_units": 35,
+          "estimated_net_creation_cny": 35,
+          "flow_event_flag": 35,
+          "flow_5d_cny": 35,
+          "flow_20d_cny": 35,
+          "flow_60d_cny": 35,
+          "unit_total_request_id": 35,
+          "unit_total_fetched_at_bjt": 35,
+          "nav_request_id": 35,
+          "nav_fetched_at_bjt": 35,
+          "nav_adj_request_id": 35,
+          "nav_adj_fetched_at_bjt": 35,
+          "netasset_total_request_id": 35,
+          "netasset_total_fetched_at_bjt": 35,
+          "funding_request_id": 35,
+          "nav_source_confirmed": 35,
+          "flow_quality": 35,
+          "volume_request_id": 35,
+          "volume_fetched_at_bjt": 35,
+          "amt_request_id": 35,
+          "amt_fetched_at_bjt": 35,
+          "close_request_id": 35,
+          "close_fetched_at_bjt": 35
+        }
+      },
+      "2026-12-10": {
+        "path": "etf_flow/trade_date=2026-12-10/part-c1856454bc3a7013b908.parquet",
+        "rows": 35,
+        "sha256": "c1856454bc3a7013b908cf660fdb6abf04f32d0352437b59e37c175af1581a3e",
         "status": "deferred",
         "reason": "ETF份额或净值待按源日期确认",
         "keys": [
@@ -654,7 +710,7 @@
           "nav_source_confirmed": 35,
           "flow_quality": 35
         },
-        "checked_window_bjt": "2026-12-09/after_close"
+        "checked_window_bjt": "2026-12-10/after_close"
       }
     },
     "margin_financing": {
@@ -1007,9 +1063,67 @@
         }
       },
       "2026-12-09": {
-        "path": "margin_financing/trade_date=2026-12-09/part-df40eea8ed490d7d4e89.parquet",
+        "path": "margin_financing/trade_date=2026-12-09/part-630478895f1cfd9cdf01.parquet",
+        "rows": 11,
+        "sha256": "630478895f1cfd9cdf01d8f3195d0523a20dcdc5a6b7ee95a275d6997902bf98",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "scope"
+        ],
+        "observed": {
+          "date": 11,
+          "scope": 11,
+          "source": 11,
+          "snapshot_members": 10,
+          "latest_fetch_bjt": 11,
+          "mrg_long_bal": 10,
+          "mrg_long_bal_observed": 10,
+          "mrg_long_bal_queried": 0,
+          "mrg_short_bal": 10,
+          "mrg_short_bal_observed": 10,
+          "mrg_short_bal_queried": 0,
+          "mrg_long_amt": 10,
+          "mrg_long_amt_observed": 10,
+          "mrg_long_amt_queried": 0,
+          "mrg_long_repay": 10,
+          "mrg_long_repay_observed": 10,
+          "mrg_long_repay_queried": 0,
+          "mrg_short_vol": 10,
+          "mrg_short_vol_observed": 10,
+          "mrg_short_vol_queried": 0,
+          "mrg_short_vol_repay": 10,
+          "mrg_short_vol_repay_observed": 10,
+          "mrg_short_vol_repay_queried": 0,
+          "margin_saletradingamount": 10,
+          "margin_saletradingamount_observed": 10,
+          "margin_saletradingamount_queried": 0,
+          "margin_salerepayamount": 10,
+          "margin_salerepayamount_observed": 10,
+          "margin_salerepayamount_queried": 0,
+          "top5_financing_share_pct": 10,
+          "top10_financing_share_pct": 10,
+          "top20_financing_share_pct": 10,
+          "net_financing_1d_cny": 10,
+          "net_financing_5d_cny": 10,
+          "net_financing_20d_cny": 1,
+          "benchmark_code": 11,
+          "index_return_pct": 10,
+          "net_financing_return_corr_20d": 1,
+          "balance_increase_on_index_decline": 10,
+          "financing_buy_minus_repay": 10,
+          "wind_edb_code": 1,
+          "margin_combined_edb_raw": 1,
+          "margin_combined_cny": 1,
+          "amount_unit_multiplier_to_cny": 1,
+          "request_id": 1
+        }
+      },
+      "2026-12-10": {
+        "path": "margin_financing/trade_date=2026-12-10/part-5e625f76015128b3e5c5.parquet",
         "rows": 10,
-        "sha256": "df40eea8ed490d7d4e89a04295efb4aa3cf9d3148c11ce62f8c750b9f43a254b",
+        "sha256": "5e625f76015128b3e5c57fc64aadf3fe6f4e9bff9f1a9b6886a52d2a4705f36c",
         "status": "deferred",
         "reason": "逐股融资余额或市场两融总额尚未齐备",
         "keys": [
@@ -1063,7 +1177,7 @@
           "amount_unit_multiplier_to_cny": 0,
           "request_id": 0
         },
-        "checked_window_bjt": "2026-12-09/after_close"
+        "checked_window_bjt": "2026-12-10/after_close"
       }
     },
     "cross_asset": {
@@ -1268,9 +1382,41 @@
         }
       },
       "2026-12-09": {
-        "path": "cross_asset/trade_date=2026-12-09/part-11173fc311888d8f04dd.parquet",
+        "path": "cross_asset/trade_date=2026-12-09/part-b24be64b07bc6b21d65b.parquet",
+        "rows": 25,
+        "sha256": "b24be64b07bc6b21d65bf3736fe9db682caadf9af0c896aaaabdfff15d6af0ad",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "close": 25,
+          "date": 25,
+          "wind_code": 25,
+          "request_id": 25,
+          "fetched_at_bjt": 25,
+          "asset_name": 25,
+          "asset_type": 25,
+          "asof_alignment": 25,
+          "endpoint": 25,
+          "calendar": 25,
+          "ret_1d_pct": 10,
+          "change_1d_bp": 15,
+          "relative_rate_change_1d_pct": 15,
+          "ret_5d_pct": 10,
+          "change_5d_bp": 15,
+          "relative_rate_change_5d_pct": 15,
+          "ret_20d_pct": 10,
+          "change_20d_bp": 15,
+          "relative_rate_change_20d_pct": 15
+        }
+      },
+      "2026-12-10": {
+        "path": "cross_asset/trade_date=2026-12-10/part-f308a03e522777eab84b.parquet",
         "rows": 2,
-        "sha256": "11173fc311888d8f04dd87c35ad31ed0f24ec57a512b7b6cb3209e12b1f1bf69",
+        "sha256": "f308a03e522777eab84b10eae4d7883e1ffeb512d617dad01bf1b53c47cfb481",
         "status": "deferred",
         "reason": "overnight source-market closes available next China session",
         "keys": [
@@ -1298,7 +1444,7 @@
           "change_20d_bp": 0,
           "relative_rate_change_20d_pct": 0
         },
-        "checked_window_bjt": "2026-12-09/after_close"
+        "checked_window_bjt": "2026-12-10/after_close"
       }
     },
     "policy_news": {
@@ -1327,6 +1473,10 @@
         "reason": "Wind WND -40522015; no authority [('wnd', -40522015)]"
       },
       "2026-12-09": {
+        "status": "unavailable",
+        "reason": "Wind WND -40522015; no authority [('wnd', -40522015)]"
+      },
+      "2026-12-10": {
         "status": "unavailable",
         "reason": "Wind WND -40522015; no authority [('wnd', -40522015)]"
       }
@@ -1765,9 +1915,81 @@
         }
       },
       "2026-12-09": {
-        "path": "stock_daily/trade_date=2026-12-09/part-b7391bbe002663ae82ad.parquet",
+        "path": "stock_daily/trade_date=2026-12-09/part-1c40504f6cb0a5351487.parquet",
         "rows": 5583,
-        "sha256": "b7391bbe002663ae82ad2a31d6cf48f0d15c1302b9f1c4972fa9c7fe9d629fca",
+        "sha256": "1c40504f6cb0a5351487967a7555227e075303eba6dc16e40199c2b14a82e6fd",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "wind_code": 5583,
+          "amt": 5583,
+          "amt_request_id": 0,
+          "mrg_long_amt": 3896,
+          "mrg_long_amt_request_id": 3896,
+          "mrg_long_bal": 3896,
+          "mrg_long_bal_request_id": 3896,
+          "mrg_long_repay": 3896,
+          "mrg_long_repay_request_id": 3896,
+          "mrg_short_bal": 3896,
+          "mrg_short_bal_request_id": 3896,
+          "pct_chg": 5583,
+          "pct_chg_request_id": 0,
+          "request_id": 5583,
+          "fetched_at_bjt": 5583,
+          "date": 5583,
+          "universe_count": 5583,
+          "universe_basis": 5583,
+          "quote_method": 5583,
+          "in_csi300": 5583,
+          "in_csi1000": 5583,
+          "in_sse_composite": 5583,
+          "in_sse50": 5583,
+          "in_csi500": 5583,
+          "in_star50": 5583,
+          "in_chinext": 5583,
+          "adjfactor": 5583,
+          "adjfactor_request_id": 0,
+          "close": 5583,
+          "close_request_id": 0,
+          "high": 5583,
+          "high_request_id": 0,
+          "low": 5583,
+          "low_request_id": 0,
+          "maxupordown": 5583,
+          "maxupordown_request_id": 0,
+          "mkt_cap_ard": 5583,
+          "mkt_cap_ard_request_id": 0,
+          "trade_status": 5583,
+          "mrg_short_vol": 3896,
+          "sw_l1": 5223,
+          "sw_l2": 5203,
+          "sw_l2_request_id": 5583,
+          "mrg_short_vol_repay": 3896,
+          "margin_saletradingamount": 3896,
+          "margin_salerepayamount": 3896,
+          "universe_expected": 5583,
+          "open": 5583,
+          "pre_close": 5583,
+          "vwap": 5580,
+          "volume": 5583,
+          "turn": 5583,
+          "wss_quote_request_id": 5583,
+          "wss_quote_fetched_at_bjt": 5583,
+          "mrg_short_vol_request_id": 3896,
+          "mrg_short_vol_repay_request_id": 3896,
+          "margin_saletradingamount_request_id": 3896,
+          "margin_salerepayamount_request_id": 3896,
+          "margin_fetched_at_bjt": 5583
+        }
+      },
+      "2026-12-10": {
+        "path": "stock_daily/trade_date=2026-12-10/part-cb055d91dbd41d0d6d92.parquet",
+        "rows": 5583,
+        "sha256": "cb055d91dbd41d0d6d92f1bf4408b8f081641a7d25a49e7b04c9e49417676cd7",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1809,7 +2031,7 @@
           "high_request_id": 0,
           "low": 5583,
           "low_request_id": 0,
-          "maxupordown": 5583,
+          "maxupordown": 0,
           "maxupordown_request_id": 0,
           "mkt_cap_ard": 5583,
           "mkt_cap_ard_request_id": 0,
@@ -1984,6 +2206,27 @@
           "rolling_corr_60_csi1000": 25,
           "rolling_corr_60_csi300": 25
         }
+      },
+      "2026-12-10": {
+        "path": "analysis/cross_asset_rolling_corr/trade_date=2026-12-10/part-2a1b369ebf94c430f6a1.parquet",
+        "rows": 25,
+        "sha256": "2a1b369ebf94c430f6a1e6783960f8a8b96339c9184a6f69056a842490030d93",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "a_date",
+          "wind_code"
+        ],
+        "observed": {
+          "a_date": 25,
+          "wind_code": 25,
+          "date": 25,
+          "first_source_date": 25,
+          "source_sessions": 25,
+          "move": 25,
+          "rolling_corr_60_csi1000": 25,
+          "rolling_corr_60_csi300": 25
+        }
       }
     },
     "analysis/cross_asset_risk_appetite": {
@@ -2105,6 +2348,25 @@
         "path": "analysis/cross_asset_risk_appetite/trade_date=2026-12-09/part-580cdc3528a226dbe596.parquet",
         "rows": 1,
         "sha256": "580cdc3528a226dbe59614eae8310f44371d7d3c089170ad47085d9b9ea2118a",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "a_date"
+        ],
+        "observed": {
+          "a_date": 1,
+          "SPX.GI": 1,
+          "NDX.GI": 1,
+          "HG.CMX": 1,
+          "VIX.GI": 1,
+          "observed_legs": 1,
+          "risk_appetite_equal_weight_z": 1
+        }
+      },
+      "2026-12-10": {
+        "path": "analysis/cross_asset_risk_appetite/trade_date=2026-12-10/part-12232c14d21f0edb1dfc.parquet",
+        "rows": 1,
+        "sha256": "12232c14d21f0edb1dfce00f8b3d739604f02bc712a303ac0c98bc548ad77d53",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -2510,6 +2772,80 @@
           "pct_chg_fetched_at_bjt": 7,
           "turn_request_id": 7,
           "turn_fetched_at_bjt": 7,
+          "swing_request_id": 7,
+          "swing_fetched_at_bjt": 7
+        }
+      },
+      "2026-12-10": {
+        "path": "index_daily/trade_date=2026-12-10/part-e317fad50c468efc0208.parquet",
+        "rows": 7,
+        "sha256": "e317fad50c468efc0208c896a4a8c9c6d4f691f9df2264efc1fb9c1de685a0d9",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 7,
+          "high": 7,
+          "low": 7,
+          "close": 7,
+          "pre_close": 7,
+          "volume": 7,
+          "amt": 7,
+          "pct_chg": 7,
+          "turn": 0,
+          "swing": 7,
+          "date": 7,
+          "wind_code": 7,
+          "request_id": 7,
+          "fetched_at_bjt": 7,
+          "ret_1d_pct": 7,
+          "ret_3d_pct": 7,
+          "ret_5d_pct": 7,
+          "ret_10d_pct": 7,
+          "ret_20d_pct": 7,
+          "ret_60d_pct": 7,
+          "ret_120d_pct": 7,
+          "ma_5": 7,
+          "ma_10": 7,
+          "ma_20": 7,
+          "ma_55": 7,
+          "ma_100": 7,
+          "ma_255": 7,
+          "ema_5": 7,
+          "ema_20": 7,
+          "ema_60": 7,
+          "atr_14_sma": 7,
+          "rv_20d_pct": 7,
+          "max_drawdown_20d_pct": 7,
+          "rv_60d_pct": 7,
+          "max_drawdown_60d_pct": 7,
+          "name": 7,
+          "excess_1d_pp": 7,
+          "excess_3d_pp": 7,
+          "excess_5d_pp": 7,
+          "excess_10d_pp": 7,
+          "excess_20d_pp": 7,
+          "excess_60d_pp": 7,
+          "excess_120d_pp": 7,
+          "open_request_id": 7,
+          "open_fetched_at_bjt": 7,
+          "high_request_id": 7,
+          "high_fetched_at_bjt": 7,
+          "low_request_id": 7,
+          "low_fetched_at_bjt": 7,
+          "close_request_id": 7,
+          "close_fetched_at_bjt": 7,
+          "pre_close_request_id": 7,
+          "pre_close_fetched_at_bjt": 7,
+          "volume_request_id": 7,
+          "volume_fetched_at_bjt": 7,
+          "amt_request_id": 7,
+          "amt_fetched_at_bjt": 7,
+          "pct_chg_request_id": 7,
+          "pct_chg_fetched_at_bjt": 7,
           "swing_request_id": 7,
           "swing_fetched_at_bjt": 7
         }
@@ -2953,6 +3289,79 @@
           "csi300_minus1000_up_share_pp": 10,
           "cap_large_minus_small_up_share_pp": 10
         }
+      },
+      "2026-12-10": {
+        "path": "market_breadth/trade_date=2026-12-10/part-41f348d64c13ba4dc766.parquet",
+        "rows": 10,
+        "sha256": "41f348d64c13ba4dc76659a6cedd027c329c588fd0e6d8d48e1d30b59f011d78",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "scope"
+        ],
+        "observed": {
+          "date": 10,
+          "scope": 10,
+          "member_count": 10,
+          "traded_count": 10,
+          "return_count": 10,
+          "up_count": 10,
+          "down_count": 10,
+          "flat_count": 10,
+          "median_return_pct": 10,
+          "median_turnover_cny": 10,
+          "turnover_cny": 10,
+          "turnover_with_return_cny": 10,
+          "up_amount_pct": 10,
+          "down_amount_pct": 10,
+          "net_advances_pct": 10,
+          "up_pct": 10,
+          "limit_status_count": 10,
+          "latest_fetch_bjt": 10,
+          "limit_up_count": 0,
+          "limit_down_count": 0,
+          "new_high_20_eligible": 10,
+          "new_high_20_count": 10,
+          "new_low_20_eligible": 10,
+          "new_low_20_count": 10,
+          "ma20_eligible": 10,
+          "above_ma20_pct": 10,
+          "ma20_from_daily_returns": 10,
+          "ma20_from_adjusted_close": 10,
+          "closing_high_20_count": 10,
+          "closing_high_20_eligible": 10,
+          "closing_low_20_count": 10,
+          "closing_low_20_eligible": 10,
+          "new_high_60_eligible": 10,
+          "new_high_60_count": 10,
+          "new_low_60_eligible": 10,
+          "new_low_60_count": 10,
+          "ma60_eligible": 10,
+          "above_ma60_pct": 10,
+          "ma60_from_daily_returns": 10,
+          "ma60_from_adjusted_close": 10,
+          "closing_high_60_count": 10,
+          "closing_high_60_eligible": 10,
+          "closing_low_60_count": 10,
+          "closing_low_60_eligible": 10,
+          "quote_method": 10,
+          "activity_basis": 10,
+          "return_codes_requested": 0,
+          "amount_codes_requested": 0,
+          "both_quote_fields_queried_for_group": 0,
+          "universe_basis": 10,
+          "universe_expected": 10,
+          "complete_membership": 10,
+          "benchmark_code": 10,
+          "index_1d_return_pct": 10,
+          "breadth_minus_index_pp": 10,
+          "index_up_majority_down": 10,
+          "up_count_amount_corr_20d": 1,
+          "index_up_majority_down_freq_20d_pct": 1,
+          "csi300_minus1000_up_share_pp": 10,
+          "cap_large_minus_small_up_share_pp": 10
+        }
       }
     },
     "sector_rotation": {
@@ -3212,6 +3621,49 @@
           "turnover_rank": 155,
           "top5_days_last5": 0,
           "entered_top5": 0
+        }
+      },
+      "2026-12-10": {
+        "path": "sector_rotation/trade_date=2026-12-10/part-9c6ca251726295bfe4f1.parquet",
+        "rows": 156,
+        "sha256": "9c6ca251726295bfe4f1bddc62b55e7f02be5b66ddff80b29674b00b92a44ef1",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "level",
+          "wind_code"
+        ],
+        "observed": {
+          "close": 156,
+          "pct_chg": 155,
+          "amt": 155,
+          "turn": 0,
+          "date": 156,
+          "wind_code": 156,
+          "request_id": 156,
+          "fetched_at_bjt": 156,
+          "level": 156,
+          "industry_name": 156,
+          "return_5d_pct": 156,
+          "bracketed_up_count": 0,
+          "bracketed_down_count": 0,
+          "bracketed_observed_members": 0,
+          "bracketed_member_turnover_cny": 0,
+          "classification_left_date": 0,
+          "classification_right_date": 0,
+          "up_count": 155,
+          "down_count": 155,
+          "observed_members": 155,
+          "member_turnover_cny": 155,
+          "relative_csi300_pp": 155,
+          "relative_csi1000_pp": 155,
+          "market_turnover_share_pct": 155,
+          "strength_rank": 155,
+          "weakness_rank": 155,
+          "turnover_rank": 155,
+          "top5_days_last5": 0,
+          "entered_top5": 155
         }
       }
     },
@@ -3539,6 +3991,70 @@
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
         }
+      },
+      "2026-12-10": {
+        "path": "futures_daily/trade_date=2026-12-10/part-1874862556efb2370b8a.parquet",
+        "rows": 16,
+        "sha256": "1874862556efb2370b8aceef87de81b3f5cb746e7d86d0a21a5c3119d0f4ddad",
+        "status": "partial",
+        "reason": "真实合约或期指日线字段覆盖不足",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 16,
+          "high": 16,
+          "low": 16,
+          "close": 16,
+          "settle": 12,
+          "pre_settle": 16,
+          "pre_close": 16,
+          "volume": 16,
+          "amt": 16,
+          "oi": 16,
+          "date": 16,
+          "wind_code": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "product": 16,
+          "spot_code": 16,
+          "listed_date": 16,
+          "last_trade_date": 16,
+          "delivery_date": 16,
+          "directory_request_id": 16,
+          "delivery_month": 16,
+          "dte_calendar": 16,
+          "oi_change": 16,
+          "volume_change": 16,
+          "close_change": 16,
+          "ret_1d_pct": 16,
+          "price_oi_quadrant": 16,
+          "volume_oi_change_corr_20d": 12,
+          "maturity_slot": 16,
+          "tenor": 16,
+          "contract_type": 16,
+          "open_request_id": 16,
+          "open_fetched_at_bjt": 16,
+          "high_request_id": 16,
+          "high_fetched_at_bjt": 16,
+          "low_request_id": 16,
+          "low_fetched_at_bjt": 16,
+          "close_request_id": 16,
+          "close_fetched_at_bjt": 16,
+          "settle_request_id": 12,
+          "settle_fetched_at_bjt": 12,
+          "pre_settle_request_id": 16,
+          "pre_settle_fetched_at_bjt": 16,
+          "pre_close_request_id": 16,
+          "pre_close_fetched_at_bjt": 16,
+          "volume_request_id": 16,
+          "volume_fetched_at_bjt": 16,
+          "amt_request_id": 16,
+          "amt_fetched_at_bjt": 16,
+          "oi_request_id": 16,
+          "oi_fetched_at_bjt": 16
+        }
       }
     },
     "futures_basis_spread": {
@@ -3817,6 +4333,55 @@
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
         }
+      },
+      "2026-12-10": {
+        "path": "futures_basis_spread/trade_date=2026-12-10/part-7fa36a46ed492de2a03e.parquet",
+        "rows": 16,
+        "sha256": "7fa36a46ed492de2a03e32bf856b58e6fb34e4386f060f6973c0eca9801dc82c",
+        "status": "partial",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 16,
+          "product": 16,
+          "wind_code": 16,
+          "tenor": 16,
+          "maturity_slot": 16,
+          "spot_code": 16,
+          "close": 16,
+          "settle": 12,
+          "oi": 16,
+          "dte_calendar": 16,
+          "ret_1d_pct": 16,
+          "request_id": 16,
+          "fetched_at_bjt": 16,
+          "spot_close": 16,
+          "spot_request_id": 16,
+          "basis_points": 16,
+          "basis_pct": 16,
+          "annualized_basis_pct": 16,
+          "slot1_code": 16,
+          "spread_vs_slot1_points": 16,
+          "slot2_code": 16,
+          "spread_vs_slot2_points": 16,
+          "slot3_code": 16,
+          "spread_vs_slot3_points": 16,
+          "slot4_code": 16,
+          "spread_vs_slot4_points": 16,
+          "excess_vs_IF_pp": 16,
+          "excess_vs_IH_pp": 16,
+          "excess_vs_IC_pp": 16,
+          "excess_vs_IM_pp": 16,
+          "close_request_id": 16,
+          "close_fetched_at_bjt": 16,
+          "settle_request_id": 12,
+          "settle_fetched_at_bjt": 12,
+          "oi_request_id": 16,
+          "oi_fetched_at_bjt": 16
+        }
       }
     },
     "futures_intraday_30m": {
@@ -3955,6 +4520,32 @@
         "path": "futures_intraday_30m/trade_date=2026-12-09/part-c7f5471656c94d9cf036.parquet",
         "rows": 128,
         "sha256": "c7f5471656c94d9cf036face45997e85afc013429f0928eb9adcc541aa3f27d7",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "timestamp_bjt",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 128,
+          "high": 128,
+          "low": 128,
+          "close": 128,
+          "volume": 128,
+          "amount": 128,
+          "position": 128,
+          "date": 128,
+          "wind_code": 128,
+          "request_id": 128,
+          "fetched_at_bjt": 128,
+          "timestamp_bjt": 128,
+          "product": 128
+        }
+      },
+      "2026-12-10": {
+        "path": "futures_intraday_30m/trade_date=2026-12-10/part-edc7bb0ae2089ce740e5.parquet",
+        "rows": 128,
+        "sha256": "edc7bb0ae2089ce740e54f900cf7b467f31f3617a704b2725a8a8a0e7212fce7",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4135,6 +4726,32 @@
           "timestamp_bjt": 768,
           "product": 768
         }
+      },
+      "2026-12-10": {
+        "path": "futures_intraday_5m/trade_date=2026-12-10/part-899eddf99b6be869161a.parquet",
+        "rows": 768,
+        "sha256": "899eddf99b6be869161ade5fb4a91eda6e77b1ffc1441095727a5643a7074369",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "timestamp_bjt",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 768,
+          "high": 768,
+          "low": 768,
+          "close": 768,
+          "volume": 768,
+          "amount": 768,
+          "position": 768,
+          "date": 768,
+          "wind_code": 768,
+          "request_id": 768,
+          "fetched_at_bjt": 768,
+          "timestamp_bjt": 768,
+          "product": 768
+        }
       }
     },
     "analysis/index_intraday_30m": {
@@ -4281,6 +4898,30 @@
           "fetched_at_bjt": 56,
           "timestamp_bjt": 56
         }
+      },
+      "2026-12-10": {
+        "path": "analysis/index_intraday_30m/trade_date=2026-12-10/part-9738445c1fbe7a40ff05.parquet",
+        "rows": 56,
+        "sha256": "9738445c1fbe7a40ff0567bf4dc5303a409e9df51d0265704ce8aee65874fc03",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "timestamp_bjt",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 56,
+          "high": 56,
+          "low": 56,
+          "close": 56,
+          "volume": 56,
+          "amount": 56,
+          "date": 56,
+          "wind_code": 56,
+          "request_id": 56,
+          "fetched_at_bjt": 56,
+          "timestamp_bjt": 56
+        }
       }
     },
     "analysis/index_intraday_5m": {
@@ -4408,6 +5049,30 @@
         "path": "analysis/index_intraday_5m/trade_date=2026-12-09/part-f0b0a3bebb4db1817bb2.parquet",
         "rows": 336,
         "sha256": "f0b0a3bebb4db1817bb2e518f8b554580c2b8ccba5ab43808cc4102023ec6007",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "timestamp_bjt",
+          "wind_code"
+        ],
+        "observed": {
+          "open": 336,
+          "high": 336,
+          "low": 336,
+          "close": 336,
+          "volume": 336,
+          "amount": 336,
+          "date": 336,
+          "wind_code": 336,
+          "request_id": 336,
+          "fetched_at_bjt": 336,
+          "timestamp_bjt": 336
+        }
+      },
+      "2026-12-10": {
+        "path": "analysis/index_intraday_5m/trade_date=2026-12-10/part-a8b21bae17eb061505ce.parquet",
+        "rows": 336,
+        "sha256": "a8b21bae17eb061505ce6d133fc0cff081b3428297a1a47763a5ab3edc0dc3b6",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4669,6 +5334,46 @@
           "put25_strike": 47,
           "put25_iv_pct": 47
         }
+      },
+      "2026-12-10": {
+        "path": "analysis/option_expiries/trade_date=2026-12-10/part-b0fb0305fbaecb29eef2.parquet",
+        "rows": 54,
+        "sha256": "b0fb0305fbaecb29eef2292d81a2103cb6c1e481b1ef186da78738784faaaf0e",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "underlying",
+          "expiry"
+        ],
+        "observed": {
+          "date": 54,
+          "underlying": 54,
+          "expiry": 54,
+          "directory_contracts": 54,
+          "price_count": 54,
+          "iv_count": 54,
+          "oi_count": 54,
+          "volume_count": 54,
+          "gamma_count": 54,
+          "rv20_pct": 54,
+          "gross_gamma_observed_cny": 0,
+          "call_long_put_short_scenario_cny": 0,
+          "pcr_volume": 54,
+          "pcr_oi": 54,
+          "atm_strike": 0,
+          "atm_iv_pct": 0,
+          "call25_delta": 0,
+          "call25_strike": 0,
+          "call25_iv_pct": 0,
+          "rr25_call_minus_put_pp": 0,
+          "put_minus_call_skew_pp": 0,
+          "bf25_pp": 0,
+          "atm_iv_minus_rv_pp": 0,
+          "put25_delta": 0,
+          "put25_strike": 0,
+          "put25_iv_pct": 0
+        }
       }
     },
     "analysis/option_strike_oi_gamma": {
@@ -4833,6 +5538,33 @@
           "signed_scenario_cny": 2180,
           "gamma_concentration_rank": 2180
         }
+      },
+      "2026-12-10": {
+        "path": "analysis/option_strike_oi_gamma/trade_date=2026-12-10/part-424f925c5dab1043ce7f.parquet",
+        "rows": 2180,
+        "sha256": "424f925c5dab1043ce7f928af72a57f6d635d1abd1b077ba1b683befc40f86eb",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "underlying",
+          "expiry",
+          "strike_price",
+          "call_put"
+        ],
+        "observed": {
+          "date": 2180,
+          "underlying": 2180,
+          "expiry": 2180,
+          "strike_price": 2180,
+          "call_put": 2180,
+          "contracts": 2180,
+          "oi_observations": 2180,
+          "oi": 2180,
+          "gross_gamma_cny": 0,
+          "signed_scenario_cny": 0,
+          "gamma_concentration_rank": 0
+        }
       }
     },
     "analysis/gamma_scenario_by_strike": {
@@ -4990,6 +5722,32 @@
           "complete_scenario_cny": 1090,
           "scenario_sign": 1090,
           "gross_rank_in_expiry": 1090
+        }
+      },
+      "2026-12-10": {
+        "path": "analysis/gamma_scenario_by_strike/trade_date=2026-12-10/part-5ad49754316977c9a9cd.parquet",
+        "rows": 1090,
+        "sha256": "5ad49754316977c9a9cdc592dabd2cdb72b1eec6c8002bdb4167cae460ea0763",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "underlying",
+          "expiry",
+          "strike_price"
+        ],
+        "observed": {
+          "date": 1090,
+          "underlying": 1090,
+          "expiry": 1090,
+          "strike_price": 1090,
+          "gross_gamma_cny_per_1pct": 0,
+          "call_long_put_short_scenario_cny": 0,
+          "gamma_available": 1090,
+          "listed_contracts": 1090,
+          "complete_scenario_cny": 0,
+          "scenario_sign": 1090,
+          "gross_rank_in_expiry": 0
         }
       }
     },
@@ -5341,6 +6099,64 @@
           "gross_gamma_cny_per_1pct": 2188,
           "call_long_put_short_scenario_cny": 2188
         }
+      },
+      "2026-12-10": {
+        "path": "options_surface/trade_date=2026-12-10/part-6a7c8dab98ac3c7ee42d.parquet",
+        "rows": 2188,
+        "sha256": "6a7c8dab98ac3c7ee42dec7a6800a0fe016012f3f24d781dc9a6d2a87239883a",
+        "status": "complete",
+        "reason": "[('wst', -40520010)]",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 2188,
+          "wind_code": 2188,
+          "underlying": 2188,
+          "expiry": 2188,
+          "us_code": 2188,
+          "us_name": 2188,
+          "option_var": 2188,
+          "option_code": 2188,
+          "option_name": 2188,
+          "exe_type": 2188,
+          "strike_price": 2188,
+          "month": 2188,
+          "call_put": 2188,
+          "first_tradedate": 2188,
+          "last_tradedate": 2188,
+          "expiredate": 2188,
+          "settle_method": 2188,
+          "multiplier": 2188,
+          "directory_source_date": 2188,
+          "directory_basis": 2188,
+          "directory_request_id": 2188,
+          "directory_fetched_at_bjt": 2188,
+          "close": 2127,
+          "volume": 2188,
+          "oi": 2188,
+          "us_impliedvol": 0,
+          "delta": 0,
+          "gamma": 0,
+          "vega": 0,
+          "theta": 0,
+          "request_id": 2188,
+          "fetched_at_bjt": 2188,
+          "quote_method": 2188,
+          "spot_close": 2188,
+          "rv20_pct": 2188,
+          "bid1": 14,
+          "ask1": 14,
+          "book_timestamp_bjt": 14,
+          "book_request_id": 14,
+          "field_receipts": 0,
+          "iv_pct": 0,
+          "iv_minus_rv_pp": 0,
+          "greeks_source": 2188,
+          "gross_gamma_cny_per_1pct": 0,
+          "call_long_put_short_scenario_cny": 0
+        }
       }
     },
     "analysis/index_forward_labels": {
@@ -5465,9 +6281,9 @@
         }
       },
       "2026-12-03": {
-        "path": "analysis/index_forward_labels/trade_date=2026-12-03/part-1f0705984f76ef2ad896.parquet",
+        "path": "analysis/index_forward_labels/trade_date=2026-12-03/part-05a9cd0c64d1d7554819.parquet",
         "rows": 7,
-        "sha256": "1f0705984f76ef2ad896d1bbb5e569fbfe747eefd9ec0e9175e99b8288551d5b",
+        "sha256": "05a9cd0c64d1d755481946257f9b6c57f29615e0ec9f5478b4226e5f132be90c",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5482,8 +6298,8 @@
           "forward_return_1d_pct": 7,
           "target_end_3d": 7,
           "forward_return_3d_pct": 7,
-          "target_end_5d": 0,
-          "forward_return_5d_pct": 0,
+          "target_end_5d": 7,
+          "forward_return_5d_pct": 7,
           "target_end_20d": 0,
           "forward_return_20d_pct": 0
         }
@@ -5609,9 +6425,9 @@
         }
       },
       "2026-12-07": {
-        "path": "analysis/index_forward_labels/trade_date=2026-12-07/part-9fc3025bd92c7a63bf54.parquet",
+        "path": "analysis/index_forward_labels/trade_date=2026-12-07/part-29f32609bbaf7a55fe6c.parquet",
         "rows": 7,
-        "sha256": "9fc3025bd92c7a63bf544c3a10bf604a7c7a03658244221088f607b618c7ad2c",
+        "sha256": "29f32609bbaf7a55fe6c761f0c44a0d1d984b344cbc18b47eaf42d13ae1d84d4",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5624,8 +6440,8 @@
           "close": 7,
           "target_end_1d": 7,
           "forward_return_1d_pct": 7,
-          "target_end_3d": 0,
-          "forward_return_3d_pct": 0,
+          "target_end_3d": 7,
+          "forward_return_3d_pct": 7,
           "target_end_5d": 0,
           "forward_return_5d_pct": 0,
           "target_end_20d": 0,
@@ -5705,9 +6521,57 @@
         }
       },
       "2026-12-09": {
-        "path": "analysis/index_forward_labels/trade_date=2026-12-09/part-8ab5dad3b6969e830111.parquet",
+        "path": "analysis/index_forward_labels/trade_date=2026-12-09/part-04bb2ec93421657d4dfa.parquet",
         "rows": 7,
-        "sha256": "8ab5dad3b6969e830111852670245cdfc780a3322df758405771b03f65737dce",
+        "sha256": "04bb2ec93421657d4dfab578942c19ee9d4ef10bda6a804802e0139faab09511",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 7,
+          "wind_code": 7,
+          "close": 7,
+          "target_end_1d": 7,
+          "forward_return_1d_pct": 7,
+          "target_end_3d": 0,
+          "forward_return_3d_pct": 0,
+          "target_end_5d": 0,
+          "forward_return_5d_pct": 0,
+          "target_end_20d": 0,
+          "forward_return_20d_pct": 0
+        }
+      },
+      "2026-11-11": {
+        "path": "analysis/index_forward_labels/trade_date=2026-11-11/part-4f6d762ba56b62758b3e.parquet",
+        "rows": 7,
+        "sha256": "4f6d762ba56b62758b3e0b211985d8d4eeb85935a2165e4287908731f6f24415",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "wind_code"
+        ],
+        "observed": {
+          "date": 7,
+          "wind_code": 7,
+          "close": 7,
+          "target_end_1d": 7,
+          "forward_return_1d_pct": 7,
+          "target_end_3d": 7,
+          "forward_return_3d_pct": 7,
+          "target_end_5d": 7,
+          "forward_return_5d_pct": 7,
+          "target_end_20d": 7,
+          "forward_return_20d_pct": 7
+        }
+      },
+      "2026-12-10": {
+        "path": "analysis/index_forward_labels/trade_date=2026-12-10/part-9fc6b4de2006f7b3b1de.parquet",
+        "rows": 7,
+        "sha256": "9fc6b4de2006f7b3b1def4db223a48df6d7851a27d4b91087078c5656211cc21",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5728,10 +6592,10 @@
           "forward_return_20d_pct": 0
         }
       },
-      "2026-11-11": {
-        "path": "analysis/index_forward_labels/trade_date=2026-11-11/part-4f6d762ba56b62758b3e.parquet",
+      "2026-11-12": {
+        "path": "analysis/index_forward_labels/trade_date=2026-11-12/part-50ca4954c0de8818c691.parquet",
         "rows": 7,
-        "sha256": "4f6d762ba56b62758b3e0b211985d8d4eeb85935a2165e4287908731f6f24415",
+        "sha256": "50ca4954c0de8818c6913da101b2bc9f019c68be50910683bfcfc252606dcd35",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5891,6 +6755,29 @@
           "all_a_advancers": 1,
           "all_a_decliners": 1
         }
+      },
+      "2026-12-10": {
+        "path": "analysis/style_relative_performance/trade_date=2026-12-10/part-d4e9bca6df4b2fe65416.parquet",
+        "rows": 1,
+        "sha256": "d4e9bca6df4b2fe654166cf8268ef89d15dd7bd395d2fff54987833c4b593088",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date"
+        ],
+        "observed": {
+          "date": 1,
+          "small_minus_large_1d_pp": 1,
+          "small_minus_large_5d_pp": 1,
+          "small_minus_large_20d_pp": 1,
+          "relative_leader_change_5d": 1,
+          "cap_large_minus_small_up_share_pp": 1,
+          "csi300_minus1000_up_share_pp": 1,
+          "000300.SH_return_pct": 1,
+          "000852.SH_return_pct": 1,
+          "all_a_advancers": 1,
+          "all_a_decliners": 1
+        }
       }
     },
     "analysis/etf_index_flows": {
@@ -6027,9 +6914,31 @@
         }
       },
       "2026-12-09": {
-        "path": "analysis/etf_index_flows/trade_date=2026-12-09/part-90725560a4900bec031c.parquet",
+        "path": "analysis/etf_index_flows/trade_date=2026-12-09/part-a8bec4096e392afa5f51.parquet",
         "rows": 7,
-        "sha256": "90725560a4900bec031cad2aa3c2ad4f699d8bca90d799a289f787ad6bcc3629",
+        "sha256": "a8bec4096e392afa5f51e2d64e7c049271a9794374d9d633d586bb99c7990ab1",
+        "status": "complete",
+        "reason": "",
+        "keys": [
+          "date",
+          "index_code"
+        ],
+        "observed": {
+          "date": 7,
+          "usable_etfs": 7,
+          "queried_etfs": 7,
+          "estimated_net_creation_cny": 7,
+          "index_code": 7,
+          "flow_5d_cny": 7,
+          "flow_20d_cny": 7,
+          "flow_60d_cny": 7,
+          "flow_rank": 7
+        }
+      },
+      "2026-12-10": {
+        "path": "analysis/etf_index_flows/trade_date=2026-12-10/part-8e515d13c2699e6286bf.parquet",
+        "rows": 7,
+        "sha256": "8e515d13c2699e6286bf425d3539e70e975d46dbf9f2222f5654653cb6b90809",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -6459,14 +7368,15 @@
     "2026-12-04",
     "2026-12-07",
     "2026-12-08",
-    "2026-12-09"
+    "2026-12-09",
+    "2026-12-10"
   ],
-  "calendar_checked_through": "2026-12-09",
+  "calendar_checked_through": "2026-12-10",
   "artifacts": {
     "equity_screen": {
       "schema_version": 1,
       "path": "data/chat/radar_screen.json",
-      "sha256": "c5bd8b0ad32a5d127657ad94656b5ff204a9d1e094cf99c0d3d949e3bc27ceb5"
+      "sha256": "a1f550cd2780360e2057862fe2b78a13348b14261e5e079593d2e4f7f3ccf65c"
     }
   }
 }
