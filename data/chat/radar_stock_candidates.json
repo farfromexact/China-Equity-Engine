@@ -4,12 +4,12 @@
   "status": "computed",
   "source": {
     "module": "stock_daily",
-    "path": "data/stock_daily/trade_date=2026-12-11/part-13707f4bb00f6ea0f982.parquet",
-    "sha256": "13707f4bb00f6ea0f98286a8275de744e012b46307333f466cc5b62a67abf802"
+    "path": "data/stock_daily/trade_date=2026-12-11/part-4019cb2d7dd95e9414ac.parquet",
+    "sha256": "4019cb2d7dd95e9414ace4d13df657d6373583661ffc2f1de290920b95d67f1f"
   },
   "source_status": "complete",
   "reason": "",
-  "latest_quote_fetch_bjt": "2026-12-11T15:31:55+08:00",
+  "latest_quote_fetch_bjt": "2026-12-12T10:36:57+08:00",
   "coverage": {
     "source_rows": 5583,
     "traded_rows": 5579,
@@ -399,8 +399,8 @@
       "status": "complete",
       "source": {
         "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-08/part-69d8cdffe69ed16f05da.parquet",
-        "sha256": "69d8cdffe69ed16f05daa034a1b88957cf93bd219a12791a0114de1f5acbf67f"
+        "path": "data/stock_daily/trade_date=2026-12-08/part-454bc7f8dddc91d65c65.parquet",
+        "sha256": "454bc7f8dddc91d65c65a5c7d0955fbc73bebaf9e48bdb26c7bb2fe5530839ca"
       }
     },
     {
@@ -417,8 +417,8 @@
       "status": "complete",
       "source": {
         "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-10/part-51ed9fec1591bec64d54.parquet",
-        "sha256": "51ed9fec1591bec64d543f8cecbb4bcd8a2b420d32913d65dd506d1960128c06"
+        "path": "data/stock_daily/trade_date=2026-12-10/part-53176c8a2d10c8201d0d.parquet",
+        "sha256": "53176c8a2d10c8201d0dadc82b01d7b5a6323aed430c1659f78c6682e54bcb84"
       }
     },
     {
@@ -426,8 +426,8 @@
       "status": "complete",
       "source": {
         "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-11/part-13707f4bb00f6ea0f982.parquet",
-        "sha256": "13707f4bb00f6ea0f98286a8275de744e012b46307333f466cc5b62a67abf802"
+        "path": "data/stock_daily/trade_date=2026-12-11/part-4019cb2d7dd95e9414ac.parquet",
+        "sha256": "4019cb2d7dd95e9414ace4d13df657d6373583661ffc2f1de290920b95d67f1f"
       }
     }
   ],

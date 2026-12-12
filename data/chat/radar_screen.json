@@ -19,7 +19,7 @@
   "indices": {
     "source_date": "2026-12-11",
     "acquired_at_bjt": "2026-12-11T15:31:07+08:00",
-    "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+    "acquired_at_basis": "max(fetched_at_bjt, close_fetched_at_bjt, pct_chg_fetched_at_bjt) over selected rows with a source timestamp",
     "status": "complete",
     "reason": "",
     "source": {
@@ -97,14 +97,14 @@
   },
   "breadth": {
     "source_date": "2026-12-11",
-    "acquired_at_bjt": "2026-12-11T15:31:16+08:00",
+    "acquired_at_bjt": "2026-12-12T10:36:57+08:00",
     "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
     "status": "complete",
     "reason": "",
     "source": {
       "module": "market_breadth",
-      "path": "data/market_breadth/trade_date=2026-12-11/part-1b0111398b051f1ad094.parquet",
-      "sha256": "1b0111398b051f1ad094bf5c46f934aec4421553ef30d0aec2877354fadd35b8"
+      "path": "data/market_breadth/trade_date=2026-12-11/part-28aa17c408dab3471f7b.parquet",
+      "sha256": "28aa17c408dab3471f7b9fabb98103299060f0160df0598bac07af1c25983620"
     },
     "coverage": {
       "partition_rows": 10,
@@ -138,7 +138,7 @@
   },
   "style": {
     "source_date": "2026-12-11",
-    "acquired_at_bjt": "2026-12-11T15:31:16+08:00",
+    "acquired_at_bjt": "2026-12-12T10:36:57+08:00",
     "acquired_at_basis": "Latest source acquisition among the two index inputs and ALL_A breadth used by the style partition. The derived partition has no separate timestamp.",
     "status": "complete",
     "reason": "",
@@ -166,41 +166,41 @@
   "drilldown": {
     "sector_rotation": {
       "source_date": "2026-12-11",
-      "acquired_at_bjt": "2026-12-11T15:32:01+08:00",
-      "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
+      "acquired_at_bjt": "2026-12-12T10:36:58+08:00",
+      "acquired_at_basis": "max(fetched_at_bjt, turn_fetched_at_bjt) over selected rows with a source timestamp",
       "status": "complete",
       "reason": "",
       "source": {
         "module": "sector_rotation",
-        "path": "data/sector_rotation/trade_date=2026-12-11/part-07801c2b84985b03bc15.parquet",
-        "sha256": "07801c2b84985b03bc154872599c723ca61bb60005ebab49fa7b22032a959cc5"
+        "path": "data/sector_rotation/trade_date=2026-12-11/part-ee857c33d304c63cd304.parquet",
+        "sha256": "ee857c33d304c63cd30407cb11800e809c8defaa00bb28b7768c26a9e04c4cd2"
       },
       "coverage": {
         "partition_rows": 156,
         "selected_rows": 156,
         "observed": {
           "pct_chg": 155,
-          "turn": 0,
+          "turn": 155,
           "amt": 155
         },
         "timestamp_rows": 156
       },
       "gaps": [
         "pct_chg: 155/156 observed",
-        "turn: 0/156 observed",
+        "turn: 155/156 observed",
         "amt: 155/156 observed"
       ]
     },
     "etf_flow": {
       "source_date": "2026-12-11",
-      "acquired_at_bjt": "2026-12-11T15:32:52+08:00",
-      "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-      "status": "deferred",
-      "reason": "ETF份额或净值待按源日期确认",
+      "acquired_at_bjt": "2026-12-12T10:37:15+08:00",
+      "acquired_at_basis": "max(fetched_at_bjt, unit_total_fetched_at_bjt, nav_fetched_at_bjt) over selected rows with a source timestamp",
+      "status": "complete",
+      "reason": "",
       "source": {
         "module": "etf_flow",
-        "path": "data/etf_flow/trade_date=2026-12-11/part-6f301ea463020b247476.parquet",
-        "sha256": "6f301ea463020b247476e33eb6eefacdb9391c2933ef7e74bce72a101bdc8e3f"
+        "path": "data/etf_flow/trade_date=2026-12-11/part-dd74cf1c6f3b165f36f3.parquet",
+        "sha256": "dd74cf1c6f3b165f36f34323e1b3f66345f9b0661c6311f4e955fe70123c901b"
       },
       "coverage": {
         "partition_rows": 35,
@@ -208,64 +208,38 @@
         "observed": {
           "unit_total": 35,
           "nav": 35,
-          "estimated_net_creation_cny": 0
+          "estimated_net_creation_cny": 35
         },
         "timestamp_rows": 35,
-        "nav_source_confirmed_rows": 0
+        "nav_source_confirmed_rows": 35
       },
-      "gaps": [
-        "estimated_net_creation_cny: 0/35 observed"
-      ],
-      "checked_window_bjt": "2026-12-11/after_close",
-      "previous_available": {
-        "source_date": "2026-12-10",
-        "acquired_at_bjt": "2026-12-11T15:30:39+08:00",
-        "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-        "status": "complete",
-        "reason": "",
-        "source": {
-          "module": "etf_flow",
-          "path": "data/etf_flow/trade_date=2026-12-10/part-c1f342987e91011d44f7.parquet",
-          "sha256": "c1f342987e91011d44f7ec53ae650fa01b5c751eea109147cc2dc3ded5e1662f"
-        },
-        "coverage": {
-          "partition_rows": 35,
-          "selected_rows": 35,
-          "observed": {
-            "unit_total": 35,
-            "nav": 35,
-            "estimated_net_creation_cny": 35
-          },
-          "timestamp_rows": 35
-        },
-        "gaps": []
-      }
+      "gaps": []
     },
     "margin_financing": {
       "source_date": "2026-12-11",
-      "acquired_at_bjt": "2026-12-11T15:32:59+08:00",
+      "acquired_at_bjt": "2026-12-12T10:37:20+08:00",
       "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
       "status": "deferred",
       "reason": "逐股融资余额或市场两融总额尚未齐备",
       "source": {
         "module": "margin_financing",
-        "path": "data/margin_financing/trade_date=2026-12-11/part-b6c44402220d8d27a3a8.parquet",
-        "sha256": "b6c44402220d8d27a3a83322b186f82dbb37f2bcf846040be3e41fcf00839f29"
+        "path": "data/margin_financing/trade_date=2026-12-11/part-a6820776dff6888ac8f7.parquet",
+        "sha256": "a6820776dff6888ac8f753592c98d2edf5ed28bfb898ebbf0a427c97a429afce"
       },
       "coverage": {
         "partition_rows": 10,
         "selected_rows": 10,
         "observed": {
-          "mrg_long_bal": 0,
+          "mrg_long_bal": 9,
           "margin_combined_cny": 0
         },
         "timestamp_rows": 10
       },
       "gaps": [
-        "mrg_long_bal: 0/10 observed",
+        "mrg_long_bal: 9/10 observed",
         "margin_combined_cny: 0/10 observed"
       ],
-      "checked_window_bjt": "2026-12-11/after_close",
+      "checked_window_bjt": "2026-12-12/before_close",
       "previous_available": {
         "source_date": "2026-12-10",
         "acquired_at_bjt": "2026-12-11T15:30:46+08:00",
@@ -274,8 +248,8 @@
         "reason": "",
         "source": {
           "module": "margin_financing",
-          "path": "data/margin_financing/trade_date=2026-12-10/part-7ebd1d1969c86c550555.parquet",
-          "sha256": "7ebd1d1969c86c5505553a27ea8e7519078784ed1fdc6f756683f17e283e96ea"
+          "path": "data/margin_financing/trade_date=2026-12-10/part-083c7ec6ee0ba30cb2f7.parquet",
+          "sha256": "083c7ec6ee0ba30cb2f7e0de1dc14c8b66ae89254244a829a7b7ccc4c363b635"
         },
         "coverage": {
           "partition_rows": 11,
@@ -296,6 +270,6 @@
   "stock_screen": {
     "path": "data/chat/radar_stock_candidates.json",
     "bytes": 13761,
-    "sha256": "ade9282a29f381e25eb39348f3170e589b37098021bb98cfcc30bb662641f2f2"
+    "sha256": "a51b1f207e84442e1dcc663b2c7a7aae1b3045125986f01207ec1f6ef3502a05"
   }
 }

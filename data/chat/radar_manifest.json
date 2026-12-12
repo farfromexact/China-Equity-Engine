@@ -5,8 +5,8 @@
   "as_of": null,
   "screen": {
     "path": "data/chat/radar_screen.json",
-    "bytes": 9259,
-    "sha256": "c7db479a2eb402f21e324e247de2eed3b12dd8e17cb9ec88c784106bca219803"
+    "bytes": 8427,
+    "sha256": "786d4fda9cba172947ebda588f2f55532e6a5a2ea8a5be07600d0d20f015655a"
   },
   "source_manifest": "data/manifest.json"
 }
