@@ -4640,6 +4640,14 @@
           "maturity_slot": 16,
           "tenor": 16,
           "contract_type": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-03",
+          "next_sha256": "4fec1db5ae17a81610ff07b15ac884bdc6bfb25f58c3af010d5345c2c942bd03",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-03": {
@@ -4684,6 +4692,14 @@
           "maturity_slot": 16,
           "tenor": 16,
           "contract_type": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-04",
+          "next_sha256": "a7523ba1302d3d4af738ac50c3113e7e4253d93c33c5188e32823988875aa9eb",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-04": {
@@ -4748,6 +4764,14 @@
           "amt_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-07",
+          "next_sha256": "55df58ac6f17c5f256bbee0fd7a386048984bbadfbea2403e9445e5cac100950",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-07": {
@@ -4792,12 +4816,20 @@
           "maturity_slot": 16,
           "tenor": 16,
           "contract_type": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-08",
+          "next_sha256": "62a8fbc9fc7256fc122f1064baae9e0adec6d6699aa2d58ffc3d4da5f47bd268",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-08": {
-        "path": "futures_daily/trade_date=2026-12-08/part-1dfe2b3a1720c3f232fa.parquet",
+        "path": "futures_daily/trade_date=2026-12-08/part-62a8fbc9fc7256fc122f.parquet",
         "rows": 16,
-        "sha256": "1dfe2b3a1720c3f232faf14277fe6b8c588eb5c0b8a7eb648c79549827ecdfd5",
+        "sha256": "62a8fbc9fc7256fc122f1064baae9e0adec6d6699aa2d58ffc3d4da5f47bd268",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4836,6 +4868,13 @@
           "maturity_slot": 16,
           "tenor": 16,
           "contract_type": 16,
+          "settle_request_id": 16,
+          "settle_fetched_at_bjt": 16,
+          "settle_original": 12,
+          "settle_original_request_id": 12,
+          "settle_original_fetched_at_bjt": 12,
+          "settle_verified_next_date": 12,
+          "settle_verified_pre_settle": 12,
           "open_request_id": 16,
           "open_fetched_at_bjt": 16,
           "high_request_id": 16,
@@ -4844,8 +4883,6 @@
           "low_fetched_at_bjt": 16,
           "close_request_id": 16,
           "close_fetched_at_bjt": 16,
-          "settle_request_id": 16,
-          "settle_fetched_at_bjt": 16,
           "pre_settle_request_id": 16,
           "pre_settle_fetched_at_bjt": 16,
           "pre_close_request_id": 16,
@@ -4856,6 +4893,14 @@
           "amt_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-09",
+          "next_sha256": "3910d764813358ab4ac894ce8d2038a2cd3909649fdaf97c232df5b2c3baf6c8",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-09": {
@@ -4920,12 +4965,20 @@
           "amt_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-10",
+          "next_sha256": "b88d9cadf0fa8f61fbf4c3b12b9fd61def27025d6dac2be163c774b2d28eda8d",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-10": {
-        "path": "futures_daily/trade_date=2026-12-10/part-e20c1d6e6dd14afe9e30.parquet",
+        "path": "futures_daily/trade_date=2026-12-10/part-b88d9cadf0fa8f61fbf4.parquet",
         "rows": 16,
-        "sha256": "e20c1d6e6dd14afe9e30e43a33dddfcef736833774e1ce877b8d3aa54ee77fd6",
+        "sha256": "b88d9cadf0fa8f61fbf4c3b12b9fd61def27025d6dac2be163c774b2d28eda8d",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -4964,6 +5017,13 @@
           "maturity_slot": 16,
           "tenor": 16,
           "contract_type": 16,
+          "settle_request_id": 16,
+          "settle_fetched_at_bjt": 16,
+          "settle_original": 12,
+          "settle_original_request_id": 12,
+          "settle_original_fetched_at_bjt": 12,
+          "settle_verified_next_date": 12,
+          "settle_verified_pre_settle": 12,
           "open_request_id": 16,
           "open_fetched_at_bjt": 16,
           "high_request_id": 16,
@@ -4972,8 +5032,6 @@
           "low_fetched_at_bjt": 16,
           "close_request_id": 16,
           "close_fetched_at_bjt": 16,
-          "settle_request_id": 16,
-          "settle_fetched_at_bjt": 16,
           "pre_settle_request_id": 16,
           "pre_settle_fetched_at_bjt": 16,
           "pre_close_request_id": 16,
@@ -4984,6 +5042,14 @@
           "amt_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
+        },
+        "settlement_check": {
+          "status": "compared",
+          "next_date": "2026-12-11",
+          "next_sha256": "7396d07b24354bebdabc2d012723ca4364f32ddb0264fb74dbf1346dacd603fc",
+          "valid_settle": true,
+          "compared": 16,
+          "pending": []
         }
       },
       "2026-12-11": {
@@ -5048,6 +5114,9 @@
           "amt_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
+        },
+        "settlement_check": {
+          "status": "awaiting_next_session"
         }
       }
     },
@@ -5231,9 +5300,9 @@
         }
       },
       "2026-12-08": {
-        "path": "futures_basis_spread/trade_date=2026-12-08/part-f6ac24f7c86f79eb1e5c.parquet",
+        "path": "futures_basis_spread/trade_date=2026-12-08/part-8e199af5e38ff813236f.parquet",
         "rows": 16,
-        "sha256": "f6ac24f7c86f79eb1e5c914d5b8362ddc3aad2c279d7fbfc54351f950cf70419",
+        "sha256": "8e199af5e38ff813236fc57a0fb13fa4dbfa0c1062ce5bbcd072a3ec0e4861f0",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5271,10 +5340,10 @@
           "excess_vs_IH_pp": 16,
           "excess_vs_IC_pp": 16,
           "excess_vs_IM_pp": 16,
-          "close_request_id": 16,
-          "close_fetched_at_bjt": 16,
           "settle_request_id": 16,
           "settle_fetched_at_bjt": 16,
+          "close_request_id": 16,
+          "close_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
         }
@@ -5329,9 +5398,9 @@
         }
       },
       "2026-12-10": {
-        "path": "futures_basis_spread/trade_date=2026-12-10/part-7fd79e33029d5534963f.parquet",
+        "path": "futures_basis_spread/trade_date=2026-12-10/part-97ad2baf46ce08c5e198.parquet",
         "rows": 16,
-        "sha256": "7fd79e33029d5534963f14fde41da6ead38c66e9c2f43be7f12394fcfe1c18d0",
+        "sha256": "97ad2baf46ce08c5e198c416453bd271d0f0a155d2b5a53089d017510d07d8bb",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -5369,10 +5438,10 @@
           "excess_vs_IH_pp": 16,
           "excess_vs_IC_pp": 16,
           "excess_vs_IM_pp": 16,
-          "close_request_id": 16,
-          "close_fetched_at_bjt": 16,
           "settle_request_id": 16,
           "settle_fetched_at_bjt": 16,
+          "close_request_id": 16,
+          "close_fetched_at_bjt": 16,
           "oi_request_id": 16,
           "oi_fetched_at_bjt": 16
         }
