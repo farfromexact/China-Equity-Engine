@@ -12,6 +12,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from equity_minutes import FUTURES_MINUTES, check_positions, normalize_positions
+
 ROOT = Path(__file__).resolve().parent
 PACK = ROOT/'wind_market_pack_20261201'
 BASE = PACK/'parquet'
@@ -72,14 +74,36 @@ class Store:
         self.reload()
 
     def reload(self):
+        if getattr(self, '_batch', False):
+            return
         self.state = read_json(self.state_file,{'version':1,'base_cutoff':self.cutoff,'modules':{},'calendar':[]})
 
     def save(self):
+        if getattr(self, '_batch', False):
+            return
         self.live.mkdir(parents=True,exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w',dir=self.live,delete=False,suffix='.part',encoding='utf-8') as out:
             json.dump(self.state,out,indent=2,ensure_ascii=False)
             tmp = Path(out.name)
         tmp.replace(self.state_file)
+
+    @contextmanager
+    def batch(self):
+        """Point readers to repaired sources and their derived partitions together."""
+        original = self.state_file.read_bytes() if self.state_file.exists() else None
+        self.reload()
+        self._batch = True
+        try:
+            yield
+            with publication_lock(self.live/'_local'):
+                current = self.state_file.read_bytes() if self.state_file.exists() else None
+                if current != original:
+                    raise ValueError('Incremental manifest changed during collection')
+                self._batch = False
+                self.save()
+        finally:
+            self._batch = False
+            self.reload()
 
     def calendar(self, days=()):
         if days:
@@ -107,7 +131,13 @@ class Store:
             return pd.DataFrame(columns=columns)
         file = pq.ParquetFile(path)
         selected = [c for c in columns if c in file.schema_arrow.names] if columns else None
+        if module in FUTURES_MINUTES and columns and ('position' in columns or 'oi' in columns):
+            selected.extend(c for c in ('position', 'oi') if c in file.schema_arrow.names and c not in selected)
         frame = normalized(file.read(columns=selected))
+        if module in FUTURES_MINUTES:
+            frame = normalize_positions(frame)
+            if columns and 'oi' in columns and 'position' in frame:
+                frame['oi'] = frame['position']
         return frame.reindex(columns=columns) if columns else frame
 
     def history(self,module,day,n,columns=None):
@@ -122,9 +152,12 @@ class Store:
             slot.update(status=status,reason=reason)
             if checked_window is not None:
                 slot['checked_window_bjt']=checked_window
+            else:
+                slot.pop('checked_window_bjt', None)
             self.save()
 
-    def put(self,module,day,frame,keys,*,status='complete',reason='',replace_rows=False,checked_window=None):
+    def put(self,module,day,frame,keys,*,status='complete',reason='',replace_rows=False,checked_window=None,
+            expected_entry=None):
         if frame.empty:
             self.mark(module,day,status,reason,checked_window=checked_window)
             return 0
@@ -136,7 +169,14 @@ class Store:
             raise ValueError(f'Wrong source date in {module} {day}')
         with publication_lock(self.live/'_local'):
             self.reload()
+            if expected_entry is not None and self.status(module,day) != expected_entry:
+                raise ValueError(f'Partition changed during repair: {module} {day}')
             old=self.frame(module,day)
+            if module in FUTURES_MINUTES:
+                frame = normalize_positions(frame)
+                if 'position' in frame and 'position' in old:
+                    check_positions(frame.set_index(keys)['position'], old.set_index(keys)['position'],
+                                    f'{module} {day}')
             if len(old) and not replace_rows:
                 # Patch only observed cells. Corrections retain the rest of each already verified row.
                 frame=frame.set_index(keys).combine_first(old.set_index(keys)).reset_index()

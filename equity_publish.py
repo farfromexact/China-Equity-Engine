@@ -1,4 +1,5 @@
 """Publish a verified data snapshot to origin/main, preserving other local work."""
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 import json
@@ -11,6 +12,7 @@ import pyarrow.parquet as pq
 from equity_store import Store, publication_lock
 from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST, outputs_for
 from equity_stock_screen import STOCK_OUTPUTS
+from equity_validate import active_partitions
 
 
 MAIN = 'refs/heads/main'
@@ -24,11 +26,12 @@ class GitError(RuntimeError):
     pass
 
 
-def git(root, *args, content=None, index=None):
+def git(root, *args, content=None, index=None, auto_maintenance=True):
     env = os.environ.copy()
     if index is not None:
         env['GIT_INDEX_FILE'] = str(index)
-    cmd = ['git', *args]
+    config = [] if auto_maintenance else ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0']
+    cmd = ['git', *config, *args]
     result = subprocess.run(cmd, cwd=root, env=env, input=content, capture_output=True)
     if result.returncode:
         message = (result.stderr or result.stdout).decode('utf-8', errors='replace').strip()
@@ -40,6 +43,40 @@ def oid(root, ref):
     return git(root, 'rev-parse', '--verify', ref).decode('ascii').strip()
 
 
+@contextmanager
+def tree_reader(root, tree):
+    """Read candidate blobs through one Git process."""
+    with subprocess.Popen(['git', 'cat-file', '--batch'], cwd=root, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as process:
+        def read(path):
+            if '\n' in path or '\r' in path:
+                raise ValueError(f'Invalid Git blob path: {path!r}')
+            process.stdin.write(f'{tree}:{path}\n'.encode('utf-8'))
+            process.stdin.flush()
+            header = process.stdout.readline().split()
+            if header and header[-1] == b'missing':
+                return None
+            if len(header) != 3 or header[1] != b'blob':
+                raise GitError(f'无法读取候选提交中的 {path}')
+            size = int(header[2])
+            raw = process.stdout.read(size)
+            if len(raw) != size or process.stdout.read(1) != b'\n':
+                raise GitError(f'候选提交中的 {path} 读取不完整')
+            return raw
+        yield read
+
+
+def data_blobs(root, tree):
+    entries = git(root, 'ls-tree', '-r', '-z', tree, '--', 'data').split(b'\0')
+    blobs = {}
+    for entry in filter(None, entries):
+        meta, path = entry.split(b'\t', 1)
+        mode, kind, blob = meta.split()
+        if mode in (b'100644', b'100755') and kind == b'blob':
+            blobs[path.decode('utf-8')] = blob.decode('ascii')
+    return blobs
+
+
 def check_main(root):
     if git(root, 'branch', '--show-current').strip() != b'main':
         raise GitError('增量发布的目标是 origin/main，请从本仓库 main 工作区运行。')
@@ -48,14 +85,14 @@ def check_main(root):
         raise GitError('工作区有待解决的 Git 合并冲突。')
 
 
-def sync_main(root, validate=None):
+def sync_main(root, validation, *, auto_maintenance=True):
     """Reuse upstream work and recognize only our own unpushed data commits."""
     check_main(root)
-    git(root, 'fetch', '--no-tags', 'origin', f'{MAIN}:{UPSTREAM}')
+    git(root, 'fetch', '--no-tags', 'origin', f'{MAIN}:{UPSTREAM}', auto_maintenance=auto_maintenance)
     head, upstream = oid(root, 'HEAD'), oid(root, UPSTREAM)
     if git(root, 'ls-tree', upstream, '--', 'data/manifest.json'):
         state = json.loads(git(root,'show',upstream+':data/manifest.json'))
-        info = readme_status(state).decode().replace('**','')
+        info = readme_status(state).decode().splitlines()[0].replace('**','')
     else:
         info = '远端已有历史基线，暂无增量清单。'
     print(f'远端 origin/main {upstream[:12]}。{info}',flush=True)
@@ -64,7 +101,7 @@ def sync_main(root, validate=None):
     base = git(root, 'merge-base', head, upstream).decode('ascii').strip()
     # A previous process may have finished writing its verified files before committing.
     manifest = root/'data'/'manifest.json'
-    if (base == head and validate is not None and manifest.is_file()
+    if (base == head and manifest.is_file()
             and git(root,'diff','--name-only',head,upstream,'--','data/manifest.json')):
         before = git(root,'ls-tree',head,'--','data/manifest.json').split()
         current = git(root,'hash-object','--path=data/manifest.json',str(manifest)).strip()
@@ -72,31 +109,103 @@ def sync_main(root, validate=None):
             store = Store(manifest.parent)
             with publication_lock(store.live/'_local'):
                 store.reload()
-                validate(store)
-                head = commit_snapshot(root,store)
+                head = commit_snapshot(root, store, validation)
     if base == head:
-        git(root, 'merge', '--ff-only', upstream)
+        git(root, 'merge', '--ff-only', upstream, auto_maintenance=False)
         return
     if git(root, 'for-each-ref', '--format=%(objectname)', PENDING).strip() != head.encode():
         raise GitError('本地 main 含有本流程之外的未发布提交，需先核对这些提交。')
     if base != upstream:
-        tree = merged_snapshot_tree(root, base, head, upstream)
+        tree = merged_snapshot_tree(root, base, head, upstream, validation)
         merged = git(root, 'commit-tree', tree, '-p', head, '-p', upstream,
                      '-m', 'Merge upstream updates into the verified data snapshot').decode().strip()
-        git(root, 'merge', '--ff-only', merged)
+        git(root, 'merge', '--ff-only', merged, auto_maintenance=False)
         git(root, 'update-ref', PENDING, merged, head)
 
 
 def readme_status(state):
-    rows = [row for days in state['modules'].values() for row in days.values()]
+    modules = state['modules']
+    rows = [row for days in modules.values() for row in days.values()]
     active = sum(bool(row.get('path')) for row in rows)
-    dates = [day for day,row in state['modules'].get('index_daily', {}).items() if row.get('path')]
+    dates = [day for day,row in modules.get('index_daily', {}).items() if row.get('path')]
     asof = max([state['base_cutoff'], *dates])
     counts = [sum(row.get('status') == flag for row in rows)
               for flag in ('partial', 'deferred', 'unavailable')]
-    return (f'指数日线最近交易日 **{asof}**。增量清单含 **{active}** 个有效分区。'
-            f'按模块和源日期计，部分取得 {counts[0]} 项，待披露或待收盘 {counts[1]} 项，'
-            f'无权限或不可用 {counts[2]} 项。').encode('utf-8')
+    lines = [f'指数日线最近交易日 **{asof}**。增量清单含 **{active}** 个有效分区。'
+             f'按模块和源日期计，部分取得 {counts[0]} 项，待披露或待收盘 {counts[1]} 项，'
+             f'无权限或不可用 {counts[2]} 项。']
+
+    tables = (
+        (('个股市值', 'stock_daily', 'mkt_cap_ard'),
+         ('涨跌停标记', 'stock_daily', 'maxupordown'),
+         ('行业涨跌幅', 'sector_rotation', 'pct_chg'),
+         ('行业成交额', 'sector_rotation', 'amt'),
+         ('行业换手率', 'sector_rotation', 'turn')),
+        (('期权 IV', 'options_surface', 'iv_pct'),
+         ('Gamma', 'options_surface', 'gamma'),
+         ('ATM IV', 'analysis/option_expiries', 'atm_iv_pct'),
+         ('期指结算', 'futures_daily', 'settle'),
+         ('5 分持仓', 'futures_intraday_5m', 'position'),
+         ('30 分持仓', 'futures_intraday_30m', 'position')),
+    )
+
+    def coverage(day, module, field):
+        entry = modules.get(module, {}).get(day, {})
+        total = entry.get('rows')
+        if not entry.get('path') or not total:
+            return '—'
+        observed = entry.get('observed') or {}
+        count = observed.get(field)
+        if count is None:
+            count = '—'
+        cell = f'{count}/{total}'
+        if field == 'position' and observed.get('oi'):
+            cell += f"（oi {observed['oi']}/{total}）"
+        return cell
+
+    field_days = {day for table in tables for _, module, _ in table
+                  for day, entry in modules.get(module, {}).items() if entry.get('path')}
+    sessions = set(state.get('calendar', [])) | set(dates) | field_days
+    recent = sorted(sessions, reverse=True)[:20]
+    if field_days.intersection(recent):
+        lines.extend(['', '<details>', '<summary>最近 20 个交易日的增量字段覆盖</summary>', '',
+                      '各列为字段非空行数 / 当日对应分区总行数。ATM IV 按标的和到期日分组。'
+                      '期指分钟持仓取 position，旧字段 oi 单独列示。— 表示无增量分区或清单未登记计数。'])
+        for table in tables:
+            records = []
+            for day in recent:
+                cells = [coverage(day, module, field) for _, module, field in table]
+                if any(cell != '—' for cell in cells):
+                    records.append(f'| {day} | ' + ' | '.join(cells) + ' |')
+            if not records:
+                continue
+            lines.extend(['', '| 交易日 | ' + ' | '.join(title for title, _, _ in table) + ' |',
+                          '| --- |' + ' ---: |' * len(table), *records])
+        lines.extend(['', '</details>'])
+
+    pending = {}
+    unavailable = []
+    for module, entries in sorted(modules.items()):
+        blocked = 0
+        for day, entry in entries.items():
+            status = entry.get('status')
+            if status in ('partial', 'deferred'):
+                pending.setdefault(day, {}).setdefault(status, []).append(module)
+            elif status == 'unavailable':
+                blocked += 1
+        if blocked:
+            unavailable.append(f'{module}（{blocked} 个源日期）')
+    if pending:
+        lines.extend(['', '<details>', '<summary>各源日期待补模块</summary>', '',
+                      '| 源日期 | 部分取得 | 待披露或待收盘 |', '| --- | --- | --- |'])
+        for day, statuses in sorted(pending.items(), reverse=True):
+            partial = '、'.join(statuses.get('partial', [])) or '—'
+            deferred = '、'.join(statuses.get('deferred', [])) or '—'
+            lines.append(f'| {day} | {partial} | {deferred} |')
+        lines.extend(['', '</details>'])
+    if unavailable:
+        lines.extend(['', '无权限或不可用的模块包括 ' + '、'.join(unavailable) + '。'])
+    return '\n'.join(lines).encode('utf-8')
 
 
 def render_readme(original, status):
@@ -105,6 +214,7 @@ def render_readme(original, status):
     if not start or not end:
         raise ValueError('README.md 缺少完整的 data-go-status 区段。')
     newline = b'\r\n' if b'\r\n' in old else b'\n'
+    status = status.replace(b'\r\n', b'\n').replace(b'\n', newline)
     return before + start + newline*2 + status + newline*2 + end + after
 
 
@@ -113,18 +223,11 @@ def index_file(root, path, data, index=None):
     git(root, 'update-index', '--add', '--cacheinfo', f'100644,{blob},{path}', index=index)
 
 
-def stage_screen(root, index, state):
-    """Resolve immutable inputs from the candidate Git tree, including a three-way merge."""
-    tree = git(root, 'write-tree', index=index).decode().strip()
-
-    def read(path):
-        if git(root, 'ls-tree', tree, '--', path):
-            return git(root, 'cat-file', 'blob', f'{tree}:{path}')
-        return None
-
-    outputs = outputs_for(state, read)
-    for path, raw in outputs.items():
-        index_file(root, path, raw, index)
+def stage_screen(root, index, state, read, validation):
+    with validation.timing.stage('radar_validation'):
+        outputs = outputs_for(state, read)
+        for path, raw in outputs.items():
+            index_file(root, path, raw, index)
     return outputs
 
 
@@ -178,7 +281,7 @@ def merge_entry(root, base, local, remote, head, upstream, label):
     return three_way(base, local, remote, label)
 
 
-def merged_snapshot_tree(root, base, head, upstream):
+def merged_snapshot_tree(root, base, head, upstream, validation):
     # Resolve raw entries before rebuilding the generated files from the combined tree.
     result = subprocess.run(['git','merge-tree','--write-tree','--name-only','--no-messages',
                              '-z',head,upstream], cwd=root, capture_output=True)
@@ -221,22 +324,55 @@ def merged_snapshot_tree(root, base, head, upstream):
             (folder/name).write_bytes(doc)
         doc = git(root, 'merge-file', '-p', str(folder/'local'), str(folder/'base'), str(folder/'remote'))
         index = folder/'index'
-        git(root, 'read-tree', tree.decode(), index=index)
-        stage_screen(root, index, state)
+        candidate = tree.decode()
+        git(root, 'read-tree', candidate, index=index)
+        with tree_reader(root, candidate) as read:
+            stage_screen(root, index, state, read, validation)
         index_file(root,'README.md',render_readme(doc,readme_status(state)),index)
-        return git(root, 'write-tree', index=index).decode().strip()
+        merged = git(root, 'write-tree', index=index).decode().strip()
+        validation.artifact_trees.add(merged)
+        return merged
 
 
-def commit_snapshot(root, store):
+def commit_snapshot(root, store, validation, upstream=None):
     """Build the manifest, Radar summary and README status against the same source tree."""
     head = oid(root, 'HEAD')
-    tracked = set(git(root, 'ls-tree', '-r', '--name-only', '-z', head, '--', 'data').split(b'\0'))
-    paths = {('data/' + row['path']).encode('utf-8')
-             for days in store.state['modules'].values() for row in days.values() if row.get('path')}
-    paths -= tracked  # Previously published content-addressed data is immutable.
-    if store.state_file.exists():
-        paths.add(b'data/manifest.json')
-    specs = b''.join(path + b'\0' for path in sorted(paths))
+    tracked = data_blobs(root, head)
+    saved = json.loads(git(root, 'cat-file', 'blob', tracked[SOURCE_MANIFEST])) if SOURCE_MANIFEST in tracked else None
+    if saved is not None and not store.state_file.is_file():
+        raise FileNotFoundError(store.state_file)
+    edited = set(git(root, 'diff', '--name-only', '--no-renames', '-z', head, '--', 'data').decode('utf-8').split('\0'))
+    referenced = {'data/' + row['path'] for days in store.state['modules'].values()
+                  for row in days.values() if row.get('path')}
+    if edited & referenced:
+        raise ValueError('已发布分区在本地被修改：' + ', '.join(sorted(edited & referenced)))
+    saved_manifest = store.state == saved if store.state_file.is_file() else saved is None
+    radar_paths = {SCREEN_PATH, RADAR_MANIFEST_PATH, *STOCK_OUTPUTS}
+    managed_edit = bool(edited & radar_paths)
+    if saved_manifest and not managed_edit and head == upstream:
+        print('本地数据与已同步的远端一致，无待发布批次。', flush=True)
+        return head
+
+    partitions = list(active_partitions(store))
+    head_tree = oid(root, head+'^{tree}')
+    if saved_manifest and not managed_edit and radar_paths <= tracked.keys():
+        with tree_reader(root, head_tree) as read:
+            validation.verify(store, partitions, tracked, read)
+            if head_tree not in validation.artifact_trees:
+                with validation.timing.stage('radar_validation'):
+                    outputs = outputs_for(store.state, read)
+                    if any(outputs[name] != read(name) for name in radar_paths):
+                        raise ValueError('待发布提交的 Radar 与有效原件不一致。')
+                    if json.loads(outputs[SOURCE_MANIFEST]) != store.state:
+                        raise ValueError('待发布提交的 Radar 登记不一致。')
+                validation.artifact_trees.add(head_tree)
+        return head
+
+    paths = sorted(referenced - tracked.keys())
+    for path in paths:
+        if not (root/path).is_file():
+            raise FileNotFoundError(root/path)
+    specs = b''.join(path.encode('utf-8') + b'\0' for path in paths)
     status = readme_status(store.state)
     readme = git(root, 'show', head + ':README.md')
     published_readme = render_readme(readme, status)
@@ -246,11 +382,15 @@ def commit_snapshot(root, store):
         git(root, 'read-tree', head, index=index)
         if specs:
             git(root, 'add', '--force', '--pathspec-from-file=-', '--pathspec-file-nul', content=specs, index=index)
-        outputs = stage_screen(root, index, store.state) if store.state_file.exists() else {}
+        candidate = git(root, 'write-tree', index=index).decode().strip()
+        with tree_reader(root, candidate) as read:
+            validation.verify(store, partitions, data_blobs(root, candidate), read)
+            outputs = stage_screen(root, index, store.state, read, validation) if store.state_file.exists() else {}
         index_file(root, 'README.md', published_readme, index)
         tree = git(root, 'write-tree', index=index).decode().strip()
+        validation.artifact_trees.add(tree)
     materialize_generated(root, outputs)
-    if tree == oid(root, head + '^{tree}'):
+    if tree == head_tree:
         return head
 
     date_label = max(store.dates('index_daily'), default=store.cutoff)
@@ -259,7 +399,7 @@ def commit_snapshot(root, store):
     # Advance both refs together. A failed push can retry this exact commit.
     changes = f'update {MAIN} {commit} {head}\nupdate {PENDING} {commit}\n'
     git(root, 'update-ref', '-m', title, '--stdin', content=changes.encode())
-    restore = specs + b''.join(name.encode() + b'\0' for name in outputs if name != SOURCE_MANIFEST)
+    restore = specs + b''.join(name.encode() + b'\0' for name in outputs)
     if restore:
         git(root, 'restore', '--staged', '--source=' + commit, '--pathspec-from-file=-',
             '--pathspec-file-nul', content=restore)
@@ -277,25 +417,32 @@ def commit_snapshot(root, store):
     return commit
 
 
-def publish(root, store, validate):
+def publish(root, store, validation):
     """Validate a coherent snapshot, push without force, then verify the remote ref."""
     for attempt in range(2):
-        with publication_lock(store.live/'_local'):
-            store.reload()
-            validate(store)
-            commit = commit_snapshot(root, store)
+        with validation.timing.stage('prepare_publication'):
+            with publication_lock(store.live/'_local'):
+                store.reload()
+                upstream = oid(root, UPSTREAM)
+                commit = commit_snapshot(root, store, validation, upstream)
+        if commit == upstream:
+            return
         try:
-            if commit != oid(root, UPSTREAM):
+            with validation.timing.stage('git_push'):
                 git(root, 'push', 'origin', f'{commit}:{MAIN}')
         except GitError:
             if attempt:
                 raise
-            sync_main(root,validate)
+            with validation.timing.stage('sync_retry'):
+                sync_main(root, validation, auto_maintenance=False)
             store = Store(store.live)
             continue
-        tip = git(root, 'ls-remote', '--exit-code', 'origin', MAIN).split()[0].decode()
+        with validation.timing.stage('remote_readback'):
+            tip = git(root, 'ls-remote', '--exit-code', 'origin', MAIN).split()[0].decode()
         if tip != commit:
-            sync_main(root,validate)
+            with validation.timing.stage('sync_after_push'):
+                sync_main(root, validation, auto_maintenance=False)
             git(root, 'merge-base', '--is-ancestor', commit, UPSTREAM)
+            tip = oid(root, UPSTREAM)
         print(f'已核验远端 origin/main，数据提交 {commit}，远端最新提交 {tip}', flush=True)
         return

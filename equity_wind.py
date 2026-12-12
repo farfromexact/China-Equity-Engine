@@ -15,7 +15,8 @@ from fetch_wind_market_pack import clean, now, receipt
 
 
 class Wind:
-    def __init__(self):
+    def __init__(self, timing=None):
+        self.timing = timing
         wind_dir=os.environ.get('WIND_PYTHON_DIR')
         if not wind_dir:
             path=Path.home()/'Wind'/'Wind.NET.Client'/'WindNET'/'x64'
@@ -51,12 +52,21 @@ class Wind:
     def call(self,method,*args):
         identifier=receipt(method,args)
         if identifier in self.cached:
+            if self.timing is not None:
+                self.timing.wind[method]['cache_hits'] += 1
             return self.cached[identifier]
         if method in self.denied:
+            if self.timing is not None:
+                self.timing.wind[method]['suppressed'] += 1
             return dict(error=self.denied[method],codes=[],times=[],fields=[],data=[],id=None,finished=None)
         for attempt in (1,2):
             started=now()
-            result=getattr(self.w,method)(*args)
+            request = getattr(self.w, method)
+            if self.timing is None:
+                result = request(*args)
+            else:
+                with self.timing.sdk_call(method):
+                    result = request(*args)
             row=dict(method=method,args=args,started=started,finished=now(),error=int(result.ErrorCode),
                 fields=[str(f).lower() for f in (result.Fields or [])],native_fields=list(result.Fields or []),
                 codes=[str(c).upper() for c in (result.Codes or [])],times=clean(result.Times or []),data=clean(result.Data or []))

@@ -68,15 +68,44 @@ class Publish(unittest.TestCase):
                                      source['sha256'])
         return screen
 
-    def cli(self, *args, root=None):
+    def cli(self, *args, root=None, wind=None):
         root = root or self.root
+        wind = wind or AssertionError('unexpected Wind call')
         with patch.object(data, 'ROOT', root), \
              patch.object(data, 'Store', side_effect=lambda: Store(root/'data')), \
              patch.object(data, 'datetime', wraps=datetime) as clock, \
-             patch.object(data, 'Wind', side_effect=AssertionError('unexpected Wind call')), \
+             patch.object(data, 'Wind', side_effect=wind), \
              patch.object(sys, 'argv', ['data.py', *args]):
             clock.now.return_value = datetime(2026,12,2,17,tzinfo=data.TZ)
             return data.main()
+
+    def timing(self, root=None):
+        log = (root or self.root)/'data'/'_local'/'timings.jsonl'
+        return json.loads(log.read_text(encoding='utf-8').splitlines()[-1])
+
+    def test_go_measures_mock_collection_through_verified_publication(self):
+        day = '2026-12-02'
+        self.store.mark('index_daily', day, 'partial', 'missing index quotes')
+
+        def make_wind(timing):
+            class SimulatedWind:
+                def call(self, method, code, fields, start, end, options):
+                    with timing.sdk_call(method):
+                        assert method == 'wsd' and start == end == day
+                        names = fields.split(',')
+                        return dict(error=0, codes=[code], fields=names, times=[day],
+                                    data=[[100] for field in names], id=code,
+                                    finished=day+'T17:01:00+08:00')
+            return SimulatedWind()
+
+        self.assertEqual(self.cli('go', '--date', day, '--modules', 'index_daily', wind=make_wind), 0)
+        timing = self.timing()
+        stages = {row['stage'] for row in timing['stages']}
+        self.assertTrue({'sync','wind_connect','module','derived','collection','publication_validation',
+                         'radar_validation','git_push','remote_readback'} <= stages)
+        self.assertEqual(timing['wind']['wsd']['sdk_calls'], 7)
+        snapshot = self.read_radar(oid(self.remote, MAIN))
+        self.assertEqual(len(snapshot['indices']['rows']), 7)
 
     def test_second_terminal_uses_new_remote_data_before_planning(self):
         other = self.root.parent/'second-terminal'
@@ -88,8 +117,16 @@ class Publish(unittest.TestCase):
         self.store.mark('policy_news',day,'unavailable','no WND authority')
         self.assertEqual(self.cli('publish'),0)
         first = oid(self.remote,MAIN)
-        self.assertEqual(self.cli('go','--date',day,'--modules','index_daily,etf_flow,policy_news',
-                                  root=other),0)
+        with patch('equity_publish.git', wraps=git) as commands:
+            self.assertEqual(self.cli('go','--date',day,'--modules','index_daily,etf_flow,policy_news',
+                                      root=other),0)
+        used = [call.args[1] for call in commands.call_args_list]
+        self.assertEqual(used.count('fetch'), 1)
+        self.assertTrue({'write-tree','push','ls-remote'}.isdisjoint(used))
+        timing = self.timing(other)
+        self.assertEqual(timing['wind'], {})
+        self.assertTrue({'collection','publication_validation','radar_validation','remote_readback'}.isdisjoint(
+            row['stage'] for row in timing['stages']))
         self.assertEqual(oid(other,'HEAD'),first)
         self.assertEqual(oid(self.remote,MAIN),first)
         synced = Store(other/'data')
@@ -207,6 +244,50 @@ class Publish(unittest.TestCase):
         self.assertEqual(self.cli('publish'), 0)
         self.assertEqual(oid(self.remote, MAIN), pending)
         self.read_radar(pending)
+        timing = self.timing()
+        gate = next(row for row in timing['stages'] if row['stage'] == 'publication_validation')
+        self.assertEqual((gate['checked'],gate['reused']), (0,1))
+        self.assertIn('remote_readback', [row['stage'] for row in timing['stages']])
+
+    def test_publication_checks_new_derived_partition_and_reuses_verified_blob(self):
+        self.assertEqual(self.cli('publish'), 0)
+        day = '2026-12-02'
+        frame = pd.DataFrame([dict(date=day, wind_code='000300.SH', close=100.0)])
+        self.store.put('analysis/index_forward_labels', day, frame, ['date','wind_code'])
+        self.assertEqual(self.cli('publish'), 0)
+        event = next(row for row in self.timing()['stages'] if row['stage'] == 'publication_validation')
+        self.assertEqual((event['checked'],event['reused']), (1,1))
+        previous = oid(self.remote, MAIN)
+        self.store.reload()
+        self.store.status('index_daily', day)['observed']['close'] = 0
+        self.store.save()
+        with self.assertRaisesRegex(ValueError, 'coverage'):
+            self.cli('publish')
+        self.assertEqual(oid(self.remote, MAIN), previous)
+
+    def test_validation_checks_the_bytes_that_were_actually_staged(self):
+        before = oid(self.remote, MAIN)
+        path = self.store.path('index_daily','2026-12-02')
+
+        def changed_before_stage(root, *args, **options):
+            if args[0]=='add' and options.get('index') is not None:
+                path.write_bytes(b'changed before staging')
+            return git(root, *args, **options)
+
+        with patch('equity_publish.git', side_effect=changed_before_stage):
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                self.cli('publish')
+        self.assertEqual(oid(self.remote, MAIN), before)
+        self.assertEqual(oid(self.root, 'HEAD'), before)
+
+    def test_same_manifest_with_corrupt_tracked_partition_does_not_skip(self):
+        self.assertEqual(self.cli('publish'), 0)
+        before = oid(self.remote, MAIN)
+        path = self.store.path('index_daily','2026-12-02')
+        path.write_bytes(b'changed active partition')
+        with self.assertRaisesRegex(ValueError, '本地被修改'):
+            self.cli('go','--through', self.store.cutoff, '--modules', 'index_daily')
+        self.assertEqual(oid(self.remote, MAIN), before)
 
     def test_conflicting_revisions_keep_remote_screen_and_local_pending_commit(self):
         self.assertEqual(self.cli('publish'), 0)

@@ -12,8 +12,9 @@ STOCK_PATH = 'data/chat/radar_stock_candidates.json'
 ROW_PATHS = tuple(f'data/chat/stock_rows/{i:02d}.csv' for i in range(1, 9))
 STOCK_OUTPUTS = (STOCK_PATH, *ROW_PATHS)
 HISTORY_FIELDS = ('wind_code', 'trade_status', 'pct_chg', 'amt')
-STOCK_FIELDS = (*HISTORY_FIELDS, 'close', 'mkt_cap_ard', 'sw_l1', 'universe_expected',
-                'fetched_at_bjt', 'wss_quote_fetched_at_bjt')
+QUOTE_TIMES = ('fetched_at_bjt', 'wss_quote_fetched_at_bjt', 'mkt_cap_ard_fetched_at_bjt',
+               'maxupordown_fetched_at_bjt')
+STOCK_FIELDS = (*HISTORY_FIELDS, 'close', 'mkt_cap_ard', 'sw_l1', 'universe_expected', *QUOTE_TIMES)
 MIN_TURNOVER = 100_000_000
 MIN_EXCESS = 5
 
@@ -145,7 +146,7 @@ def stock_outputs(day, sessions, load, breadth, sector_names, fetched_at):
                 examples.append({'direction': direction, **example, 'industry_name': sector_names.get(example['sw_l1']),
                                  'csv_path': path, 'csv_line': ix - start + 2})
     examples.sort(key=lambda row: row['direction'] != 'positive')
-    known_times = [t for c in ('fetched_at_bjt', 'wss_quote_fetched_at_bjt')
+    known_times = [t for c in QUOTE_TIMES
                    for value in f[c].dropna().unique() if (t := fetched_at(value)) is not None]
     peer_groups = {}
     for label, groups in [('industry', sector), ('size', size)]:

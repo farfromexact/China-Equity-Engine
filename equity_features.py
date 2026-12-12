@@ -77,10 +77,15 @@ def breadth(store,d,stocks):
             f[f'closing_{key}_{n}']=pd.Series(np.isclose(levels.iloc[-1],getattr(levels,extreme)(),rtol=1e-10,atol=1e-13),index=levels.columns).astype(float).reindex(f.index)
     idx=store.frame('index_daily',d)
     bench=idx.set_index('wind_code').ret_1d_pct.to_dict() if len(idx) else {}
-    old=store.history('market_breadth',d,19,['scope','up_count','turnover_cny','index_up_majority_down'])
     result=[]
     for key,group in stock_groups(f).items():
         row=breadth_row(group,d,key)
+        for field in ('mkt_cap_ard_fetched_at_bjt', 'maxupordown_fetched_at_bjt'):
+            if field in group:
+                times = group[field].dropna()
+                if len(times):
+                    original = row['latest_fetch_bjt']
+                    row['latest_fetch_bjt'] = max(original, times.max()) if pd.notna(original) else times.max()
         cash='000300.SH' if key in ('ALL_A','CAP_TOP300') else '000852.SH' if key=='CAP_BOTTOM1000' else key
         row['benchmark_code']=cash;row['index_1d_return_pct']=bench.get(cash,np.nan)
         row['breadth_minus_index_pp']=row['median_return_pct']-row['index_1d_return_pct']
@@ -89,15 +94,24 @@ def breadth(store,d,stocks):
         row['quote_method']='WSS';row['activity_basis']='交易状态与正成交额'
         row['universe_expected']=group.universe_expected.max() if key=='ALL_A' else len(group)
         row['complete_membership']=len(group)==row['universe_expected']
-        z=pd.concat([old[old.scope.eq(key)],pd.DataFrame([row])]).tail(20)
-        if len(z)==20:
-            row['up_count_amount_corr_20d']=z.up_count.corr(z.turnover_cny)
-            row['index_up_majority_down_freq_20d_pct']=z.index_up_majority_down.mean(skipna=False)*100
         result.append(row)
     out=pd.DataFrame(result);rates=out.set_index('scope').up_pct
     out['cap_large_minus_small_up_share_pp']=rates.get('CAP_TOP300',np.nan)-rates.get('CAP_BOTTOM1000',np.nan)
     out['csi300_minus1000_up_share_pp']=rates.get('000300.SH',np.nan)-rates.get('000852.SH',np.nan)
-    return out
+    return breadth_rolling(store, d, out)
+
+
+def breadth_rolling(store, day, groups):
+    columns = ['scope', 'up_count', 'turnover_cny', 'index_up_majority_down']
+    previous = store.history('market_breadth', day, 19, columns)
+    result = groups.copy()
+    for ix, row in groups.iterrows():
+        past = previous[previous.scope.eq(row.scope)]
+        window = pd.concat([past, groups.loc[[ix], columns]], ignore_index=True).tail(20)
+        if len(window) == 20:
+            result.loc[ix, 'up_count_amount_corr_20d'] = window.up_count.corr(window.turnover_cny)
+            result.loc[ix, 'index_up_majority_down_freq_20d_pct'] = window.index_up_majority_down.mean(skipna=False)*100
+    return result
 
 
 def sector(store,d,frame,stocks):
@@ -116,6 +130,10 @@ def sector(store,d,frame,stocks):
             if c not in active:continue
             z=active.groupby(c).agg(up_count=('up_count','sum'),down_count=('down_count','sum'),observed_members=('wind_code','count'),member_turnover_cny=('amt','sum'))
             for f in z:frame.loc[frame.level.eq(level),f]=frame.loc[frame.level.eq(level),'wind_code'].map(z[f])
+    return sector_rolling(store, d, frame)
+
+
+def sector_rolling(store, d, frame):
     past=store.history('sector_rotation',d,5,['date','wind_code','close','strength_rank'])
     h=pd.concat([past,frame],ignore_index=True).sort_values(['wind_code','date'])
     g=h.groupby('wind_code');h['return_5d_pct']=g.close.pct_change(5,fill_method=None)*100
@@ -143,8 +161,16 @@ def futures(store,d,frame):
 def basis(store,d,f):
     spot=store.frame('index_daily',d)
     if spot.empty:return pd.DataFrame()
-    b=f[['date','product','wind_code','tenor','maturity_slot','spot_code','close','settle','oi','dte_calendar','ret_1d_pct','request_id','fetched_at_bjt']].copy()
-    lookup=spot.set_index('wind_code');b['spot_close']=b.spot_code.map(lookup.close);b['spot_request_id']=b.spot_code.map(lookup.request_id)
+    lineage = [field+suffix for field in ('close','settle','oi','legacy') for suffix in ('_request_id','_fetched_at_bjt')
+               if field+suffix in f]
+    b=f[['date','product','wind_code','tenor','maturity_slot','spot_code','close','settle','oi','dte_calendar',
+         'ret_1d_pct','request_id','fetched_at_bjt',*lineage]].copy()
+    lookup=spot.set_index('wind_code');b['spot_close']=b.spot_code.map(lookup.close)
+    spot_receipts = lookup.request_id
+    for field in ('legacy_request_id', 'close_request_id'):
+        if field in lookup:
+            spot_receipts = lookup[field].combine_first(spot_receipts)
+    b['spot_request_id'] = b.spot_code.map(spot_receipts)
     b['basis_points']=b.close-b.spot_close;b['basis_pct']=div(b.basis_points,b.spot_close)*100
     b['annualized_basis_pct']=div(b.basis_pct*365,b.dte_calendar.where(b.dte_calendar>0))
     for n in (1,2,3,4):
@@ -160,7 +186,8 @@ def etf(store,d,new):
     prevshares=new.wind_code.map(prev.unit_total);prevnav=new.wind_code.map(prev.nav);prevadj=new.wind_code.map(prev.nav_adj)
     new['share_change_units']=new.unit_total-prevshares
     navjump=((new.nav/prevnav)/(new.nav_adj/prevadj)-1).abs().gt(.03)
-    split=new.fund_splitratio.gt(0)&new.fund_splitratio.ne(1);guard=split|navjump|~new.nav_source_confirmed|new.unit_total.le(0)|prevshares.le(0)|new.nav.le(0)
+    ratio = pd.to_numeric(new.fund_splitratio, errors='coerce')
+    split=ratio.gt(0)&ratio.ne(1);guard=split|navjump|~new.nav_source_confirmed|new.unit_total.le(0)|prevshares.le(0)|new.nav.le(0)
     new['estimated_net_creation_cny']=(new.share_change_units*new.nav).where(~guard)
     new['estimated_aum_cny']=(new.unit_total*new.nav).where(new.nav_source_confirmed)
     new.loc[~new.nav_source_confirmed,'share_change_units']=np.nan
@@ -198,6 +225,21 @@ def margins(store,d,stocks,total):
         valid=grp[['net_financing_1d_cny','index_return_pct']].dropna().tail(20)
         if len(valid)==20:h.loc[grp.index[-1],'net_financing_return_corr_20d']=valid.iloc[:,0].corr(valid.iloc[:,1])
     return h[h.date.eq(d)]
+
+
+def rebuild_margins(store, day):
+    """Recompute group membership and rolling changes, retaining the dated EDB row."""
+    entry = store.status('margin_financing', day)
+    original = store.frame('margin_financing', day)
+    stocks = store.frame('stock_daily', day)
+    if original.empty or stocks.empty:
+        return
+    groups = margins(store, day, stocks, None)
+    external = original[~original.scope.isin(groups.scope)]
+    result = pd.concat([groups, external], ignore_index=True)
+    store.put('margin_financing', day, result, ['date', 'scope'], replace_rows=True,
+              status=entry.get('status', 'complete'), reason=entry.get('reason', ''),
+              checked_window=entry.get('checked_window_bjt'))
 
 
 def member_features(store,d,frame):

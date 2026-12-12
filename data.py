@@ -2,19 +2,22 @@
 import argparse
 from datetime import date, datetime, timedelta, timezone
 import json
-from pathlib import Path
 import sys
 
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 
-from equity_store import BASE, PACK, ROOT, Store, digest, publication_lock, read_json
-from equity_collect import Source, INDICES, OPT_FIELDS
+from equity_store import PACK, ROOT, Store, publication_lock, read_json
+from equity_collect import Source, ETF_QUOTE_FIELDS, FUT_FIELDS, INDICES, INDEX_FIELDS, OPT_FIELDS
 from equity_wind import Wind
 import equity_features as features
 from equity_publish import GitError, publish, sync_main
 from equity_screen import validate_screen
+from equity_timing import RunTiming
+from equity_validate import PublicationValidation, validate
+from equity_minutes import FUTURES_MINUTES, needs_position_repair, repair_positions
+from equity_option_repair import OPTION_REPAIR_COLUMNS, option_gaps
+from equity_stock_repair import stock_gaps, sector_gaps, repair_quotes
 
 TZ=timezone(timedelta(hours=8))
 MODS=('index_daily','stock_daily','market_breadth','sector_rotation','futures_daily','futures_basis_spread',
@@ -22,6 +25,13 @@ MODS=('index_daily','stock_daily','market_breadth','sector_rotation','futures_da
       'cffex_member_positions','etf_flow','margin_financing','options_surface','cross_asset','policy_news')
 LATE={'cffex_member_positions','etf_flow','margin_financing','cross_asset','policy_news'}
 TWO=['date','wind_code']
+LOOKBACK = 20
+LOCAL_POSITIONS = '本地合并期指分钟持仓别名'
+FIELD_AUDITS = {
+    'stock_daily': (stock_gaps, ['wind_code', 'pct_chg', 'amt', 'mkt_cap_ard', 'maxupordown']),
+    'sector_rotation': (sector_gaps, ['wind_code', 'observed_members', 'close', 'pct_chg', 'amt', 'turn']),
+    'options_surface': (option_gaps, list(OPTION_REPAIR_COLUMNS)),
+}
 
 
 def read_days(api,start,end):
@@ -36,16 +46,53 @@ def disclosure_window(stamp):
     return f'{stamp.date().isoformat()}/{phase}'
 
 
+def gap_reason(gaps):
+    return '待补字段 ' + '、'.join(f'{field}({len(codes)})' for field, codes in gaps.items())
+
+
+def audit_day(store, day, selected, add, today):
+    """Inspect effective cells, including immutable baseline dates and legacy complete entries."""
+    for module, (inspect, columns) in FIELD_AUDITS.items():
+        if module not in selected or not store.path(module, day):
+            continue
+        frame = store.frame(module, day, columns)
+        if module == 'options_surface':
+            confirmed = store.status(module, day).get('untraded_close_checked_bjt')
+            gaps = inspect(frame, confirm_closes=day < today and not confirmed)
+        else:
+            gaps = inspect(frame)
+        if gaps:
+            add(day, module, gap_reason(gaps))
+    for module in FUTURES_MINUTES:
+        if module not in selected or not store.path(module, day):
+            continue
+        entry = store.status(module, day)
+        if entry.get('observed', {}).get('position') == entry.get('rows', -1):
+            continue
+        positions = store.frame(module, day, ['position']).position
+        if positions.isna().any():
+            add(day, module, '期指分钟持仓缺失')
+        elif needs_position_repair(module, entry) and entry.get('status') == 'complete':
+            add(day, module, LOCAL_POSITIONS)
+    if 'futures_daily' in selected and store.path('futures_daily', day):
+        settle = store.frame('futures_daily', day, ['settle']).settle
+        if not settle.gt(0).fillna(False).all():
+            add(day, 'futures_daily', '期指结算价缺失或无效')
+
+
 def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=False):
     selected=set(only or MODS)
     work={}
+    recent = [one_day] if one_day else sorted({day for day in days if day <= through})[-LOOKBACK:]
     def add(day,module,why):
         if module in selected and day<=through and (not one_day or one_day==day):
             state=store.status(module,day)
+            if day not in recent and state.get('reason','').startswith('待补字段 '):
+                return
             if window and not retry_pending:
                 if state.get('status')=='unavailable':
                     return
-                if state.get('status')=='deferred' and state.get('checked_window_bjt')==window:
+                if state.get('status') in ('deferred','partial') and state.get('checked_window_bjt')==window:
                     return
             work.setdefault(day,{})[module]=why
     for day in sorted(set(days)):
@@ -66,6 +113,9 @@ def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=F
     for module,entries in store.state['modules'].items():
         for day,st in entries.items():
             if st.get('status') in ('partial','deferred','unavailable'):add(day,module,st['status'])
+    for day in recent:
+        if day <= through:
+            audit_day(store, day, selected, add, window[:10] if window else through)
     return {day:{m:row[m] for m in MODS if m in row} for day,row in sorted(work.items())}
 
 
@@ -76,9 +126,11 @@ def append(old,new,keys):
     return new.set_index(keys).combine_first(old.set_index(keys)).reset_index()
 
 
-def run_module(module,src):
+def run_module(module,src,timing=None):
+    timing = timing or RunTiming()
     store,d=src.store,src.d
     old=store.frame(module,d)
+    previous = store.status(module, d)
     keys=TWO
     reason=''
     status='complete'
@@ -86,13 +138,21 @@ def run_module(module,src):
     if module=='index_daily':
         f=src.indices()
         f=append(old,f,TWO)
-        if len(f):f=features.idx_daily(store,d,f)
-        if len(f)!=len(INDICES):status='partial'
+        if len(f):
+            with timing.stage('derived', day=d, module=module):
+                f=features.idx_daily(store,d,f)
+        required = [field for field in INDEX_FIELDS.split(',') if field != 'turn']
+        if len(f)!=len(INDICES) or f.reindex(columns=required).isna().any().any():
+            status='partial';reason='指数代码或日线字段覆盖不足'
     elif module=='stock_daily':
-        full_universe = len(old) and store.status(module,d).get('status')=='complete'
-        f = pd.DataFrame() if full_universe else src.stock()
+        # Missing delayed fields do not invalidate the daily security directory.
+        full_universe = len(old) and (previous.get('status') == 'complete'
+                                     or ('universe_expected' in old and len(old) == old.universe_expected.max()))
+        f = repair_quotes(src, module, old)
+        if not full_universe:
+            f = append(f, src.stock(), TWO)
         current = append(old,f,TWO)
-        if len(current) and len(current)<current.universe_expected.max():
+        if len(current) and 'universe_expected' in current and len(current)<current.universe_expected.max():
             status='partial'
         extension = store.meta['modules'][module].get('wss_quote_extension')
         if len(current) and d>store.cutoff and extension:
@@ -104,43 +164,92 @@ def run_module(module,src):
                 if len(patch)<len(needed):
                     status='partial'
                     reason=f'逐股行情补列已取得 {len(patch)}/{len(needed)} 个待补证券'
+        current = append(old, f, TWO)
+        gaps = stock_gaps(current)
+        if gaps and status == 'complete':
+            status, reason = 'deferred', gap_reason(gaps)
+        if f.empty and len(old):
+            if src.failures:
+                reason = (reason+' '+str(sorted(set(src.failures),key=str))).strip()
+            store.mark(module, d, status, reason)
+            return 0
     elif module=='market_breadth':
-        stocks=store.frame('stock_daily',d);f=features.breadth(store,d,stocks) if len(stocks) else pd.DataFrame();keys=['date','scope']
-        if store.status('stock_daily',d).get('status')=='partial':status='partial'
+        with timing.stage('derived', day=d, module=module):
+            stocks=store.frame('stock_daily',d);f=features.breadth(store,d,stocks) if len(stocks) else pd.DataFrame();keys=['date','scope']
+        stock_status = store.status('stock_daily',d)
+        if stock_status.get('status') in ('partial', 'deferred'):
+            status, reason = stock_status['status'], stock_status.get('reason', '')
+        replace = True
     elif module=='sector_rotation':
-        f=src.sectors()
-        if len(f):f=features.sector(store,d,f,store.frame('stock_daily',d))
         keys=['date','level','wind_code']
+        if old.empty:
+            f = src.sectors()
+        else:
+            patch = repair_quotes(src, module, old)
+            f = append(old, patch, keys)
+        if len(f):
+            if old.empty or {'pct_chg','amt'} & set(patch):
+                with timing.stage('derived', day=d, module=module):
+                    f=features.sector(store,d,f,store.frame('stock_daily',d))
+            gaps = sector_gaps(f)
+            if gaps:
+                status, reason = 'deferred', gap_reason(gaps)
+            if not old.empty and patch.empty:
+                if src.failures:
+                    reason = (reason+' '+str(sorted(set(src.failures),key=str))).strip()
+                store.mark(module, d, status, reason)
+                return 0
+            replace = True
     elif module=='futures_daily':
         f=src.futures()
         f=append(old,f,TWO)
-        if len(f):f=features.futures(store,d,f)
-        if len(f)!=len(src.contracts()) or len(f)<16:status='partial'
+        if len(f):
+            with timing.stage('derived', day=d, module=module):
+                f=features.futures(store,d,f)
+        if (len(f)!=len(src.contracts()) or len(f)<16 or f.reindex(columns=FUT_FIELDS.split(',')).isna().any().any()
+                or f.settle.le(0).any()):
+            status='partial';reason='真实合约或期指日线字段覆盖不足'
     elif module=='futures_basis_spread':
-        fut=store.frame('futures_daily',d);f=features.basis(store,d,fut) if len(fut) else pd.DataFrame()
+        with timing.stage('derived', day=d, module=module):
+            fut=store.frame('futures_daily',d);f=features.basis(store,d,fut) if len(fut) else pd.DataFrame()
         if len(f) and (f.spot_close.isna().any() or store.status('futures_daily',d).get('status')=='partial'):status='partial'
     elif 'intraday' in module:
+        if needs_position_repair(module, previous):
+            repaired = repair_positions(store, module, d)
+            if previous['status'] == 'complete' and old.position.notna().all():
+                return repaired
         cash=module.startswith('analysis/');size=30 if module.endswith('30m') else 5
         keys=['timestamp_bjt','wind_code'];f=src.minutes(size,cash)
         current=append(old,f,keys)
         expected=(len(INDICES) if cash else len(src.contracts()))*(240//size)
         if len(current)<expected:status='partial';reason=f'{len(current)} of {expected} source bars'
-        if not len(f) and expected and len(current)==expected:store.mark(module,d,'complete');return 0
+        if not cash and len(current) and current.reindex(columns=['position']).position.isna().any():
+            status, reason = 'partial', '期指分钟持仓缺失'
+        if not len(f) and expected and len(current)==expected:
+            store.mark(module,d,status,reason)
+            return 0
     elif module=='cffex_member_positions':
         keys=['date','wind_code','board','ranks'];f=src.members()
-        if len(f):f=features.member_features(store,d,append(old,f,keys));replace=True
+        if len(f):
+            with timing.stage('derived', day=d, module=module):
+                f=features.member_features(store,d,append(old,f,keys));replace=True
         # Some non-reportable contracts have no board. Failed API calls remain retryable.
         if any(err!=-40520007 for _,err in src.failures):status='partial'
     elif module=='etf_flow':
         f=src.etfs()
         if len(f):
-            for c in ('unit_total','nav','nav_adj','fund_splitratio'):
-                if c not in f:f[c]=np.nan
-            f=features.etf(store,d,f)
-            if d>=src.today or f.nav.isna().any() or f.unit_total.isna().any():
+            with timing.stage('derived', day=d, module=module):
+                for c in ('unit_total','nav','nav_adj','fund_splitratio'):
+                    if c not in f:f[c]=np.nan
+                f=features.etf(store,d,f)
+            if (d>=src.today or len(f)<getattr(src,'etf_expected_quotes',len(f))
+                    or not f.nav_source_confirmed.all() or f.nav.isna().any() or f.unit_total.isna().any()):
                 status='deferred'
                 reason='ETF份额或净值待按源日期确认'
-        elif len(old) and old.estimated_net_creation_cny.notna().all():
+            elif f.reindex(columns=ETF_QUOTE_FIELDS).isna().any().any():
+                status='partial'
+                reason='ETF日线行情覆盖不足'
+        elif len(old) and not getattr(src,'etf_expected_quotes',0) and old.estimated_net_creation_cny.notna().all():
             store.mark(module,d,'complete');return 0
         elif len(old) and d==src.today:
             store.mark(module,d,'deferred','ETF口径在后续手动启动时按已结束的披露日确认');return 0
@@ -152,8 +261,11 @@ def run_module(module,src):
             store.mark(module,d,'complete' if has_total and has_stocks else 'deferred','no new dated balance in this run')
             return 0
         if len(patch):
-            store.put('stock_daily',d,patch,TWO,status=store.status('stock_daily',d).get('status','complete'))
-        f=features.margins(store,d,store.frame('stock_daily',d),edb);keys=['date','scope']
+            stock_entry = store.status('stock_daily',d)
+            store.put('stock_daily',d,patch,TWO,status=stock_entry.get('status','complete'),
+                      reason=stock_entry.get('reason',''),checked_window=stock_entry.get('checked_window_bjt'))
+        with timing.stage('derived', day=d, module=module):
+            f=features.margins(store,d,store.frame('stock_daily',d),edb);keys=['date','scope']
         main=f[f.scope.eq('ALL_A')] if 'scope' in f else pd.DataFrame()
         has_edb=bool(edb) or (len(old) and 'margin_combined_cny' in old and old.loc[old.scope.eq('EDB_M0075992'),'margin_combined_cny'].notna().any())
         if not len(main) or pd.isna(main.iloc[0].get('mrg_long_bal')) or not has_edb:
@@ -162,25 +274,43 @@ def run_module(module,src):
     elif module=='options_surface':
         from enhanced_build import option_analytics
         f=src.options()
+        current = append(old, f, TWO)
+        gaps = option_gaps(current)
+        if gaps:
+            status, reason = 'deferred', gap_reason(gaps)
+        if len(current) and ('close' not in current or current.close.isna().all() or
+                set(read_json(PACK/'process/option_underlyings.json',[])) - src.option_scopes):
+            status = 'partial'
+            reason = reason or '期权目录或收盘价覆盖不足'
         if len(f):
-            f=append(old,f,TWO)
-            for c in [*OPT_FIELDS.split(','),'bid1','ask1','rv20_pct','spot_close']:
-                if c not in f:f[c]=np.nan
-            hist=store.history('options_surface',d,20,['date','underlying','spot_close'])
-            h=pd.concat([hist,f[['date','underlying','spot_close']]],ignore_index=True).dropna().drop_duplicates(['date','underlying']).sort_values(['underlying','date'])
-            h['rv']=h.groupby('underlying').spot_close.transform(lambda s:np.log(s/s.shift()).rolling(20).std()*np.sqrt(252)*100)
-            f['rv20_pct']=f.underlying.map(h[h.date.eq(d)].set_index('underlying').rv)
-            keys_by={'option_expiries':['date','underlying','expiry'],'option_strike_oi_gamma':['date','underlying','expiry','strike_price','call_put'],'gamma_scenario_by_strike':['date','underlying','expiry','strike_price']}
-            def save(name,frame,sorting=None):
-                if name in keys_by:store.put('analysis/'+name,d,frame,keys_by[name],replace_rows=True)
-                return frame
-            f=option_analytics(f,save);replace=True
-            if f.close.isna().all() or len(src.option_scopes)<len(read_json(PACK/'process/option_underlyings.json',[])):status='partial'
-        elif len(old) and not src.failures:
-            store.mark(module,d,'complete');return 0
+            with timing.stage('derived', day=d, module=module):
+                f=current
+                for c in [*OPT_FIELDS.split(','),'bid1','ask1','rv20_pct','spot_close']:
+                    if c not in f:f[c]=np.nan
+                hist=store.history('options_surface',d,20,['date','underlying','spot_close'])
+                h=pd.concat([hist,f[['date','underlying','spot_close']]],ignore_index=True).dropna().drop_duplicates(['date','underlying']).sort_values(['underlying','date'])
+                h['rv']=h.groupby('underlying').spot_close.transform(lambda s:np.log(s/s.shift()).rolling(20).std()*np.sqrt(252)*100)
+                f['rv20_pct']=f.underlying.map(h[h.date.eq(d)].set_index('underlying').rv)
+                keys_by={'option_expiries':['date','underlying','expiry'],'option_strike_oi_gamma':['date','underlying','expiry','strike_price','call_put'],'gamma_scenario_by_strike':['date','underlying','expiry','strike_price']}
+                def save(name,frame,sorting=None):
+                    if name in keys_by:
+                        store.put('analysis/'+name,d,frame,keys_by[name],status=status,
+                                  reason=reason,replace_rows=True)
+                    return frame
+                f=option_analytics(f,save);replace=True
+        elif len(old):
+            if src.failures:
+                reason = (reason+' '+str(sorted(set(src.failures),key=str))).strip()
+            store.mark(module, d, status, reason)
+            for name in ('option_expiries','option_strike_oi_gamma','gamma_scenario_by_strike'):
+                if store.status('analysis/'+name, d).get('path'):
+                    store.mark('analysis/'+name,d,status,reason)
+            return 0
     elif module=='cross_asset':
         f=src.cross()
-        if len(f):f=features.cross_features(store,d,f)
+        if len(f):
+            with timing.stage('derived', day=d, module=module):
+                f=features.cross_features(store,d,f)
         if d>=src.today:status='deferred';reason='overnight source-market closes available next China session'
         elif src.failures:status='partial'
         elif f.empty and len(old):
@@ -194,96 +324,126 @@ def run_module(module,src):
     if not len(f) and status=='complete':status='partial';reason='Wind returned no validated observations'
     if src.failures:reason=(reason+' '+str(sorted(set(src.failures),key=str))).strip()
     n=store.put(module,d,f,keys,status=status,reason=reason,replace_rows=replace)
-    if module=='etf_flow' and n:features.etf_groups(store,d)
+    if module=='etf_flow' and n:
+        with timing.stage('derived', day=d, module='analysis/etf_index_flows'):
+            features.etf_groups(store,d)
     return n
 
 
-def run(store,api,work,asof,*,window=None):
+def run(store,api,work,asof,*,window=None,timing=None):
+    with store.batch():
+        return collect_modules(store, api, work, asof, window, timing)
+
+
+def collect_modules(store, api, work, asof, window, timing):
+    timing = timing or RunTiming()
     errors=[]
     funding_changes={'etf_flow':set(),'margin_financing':set()}
-    for day,modules in work.items():
+    cap_changes = set()
+    rank_changes = set()
+    for day in sorted(work):
+        modules = dict(work[day])
+        # A targeted source correction also refreshes its local projections.
+        if 'stock_daily' in modules and store.path('market_breadth', day):
+            modules.setdefault('market_breadth', '重算市场广度')
+        if 'futures_daily' in modules and store.path('futures_basis_spread', day):
+            modules.setdefault('futures_basis_spread', '重算期指基差')
         src=Source(api,store,day,asof)
-        for module in modules:
+        for module in MODS:
+            if module not in modules:
+                continue
             src.failures=[]
-            try:
-                count=run_module(module,src)
-                entry=store.status(module,day)
-                if window and entry.get('status')=='deferred' and not src.failures:
-                    store.mark(module,day,'deferred',entry.get('reason',''),checked_window=window)
-                if count and module in funding_changes:funding_changes[module].add(day)
-                print(day,module,store.status(module,day).get('status'),count,flush=True)
-            except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
-                store.mark(module,day,'partial',str(exc))
-                errors.append((day,module,str(exc)))
-                print(day,module,'partial',str(exc),flush=True)
+            previous = store.status(module, day)
+            before = previous.get('observed', {})
+            with timing.stage('module', day=day, module=module) as event:
+                try:
+                    count=run_module(module,src,timing)
+                    entry=store.status(module,day)
+                    # An optional WST book failure does not invalidate the dated WSS check.
+                    failed = any(method != 'wst' for method, _ in src.failures)
+                    if module == 'options_surface':
+                        checked = previous.get('untraded_close_checked_bjt')
+                        if getattr(src, 'confirm_closes', False) and not failed:
+                            checked = asof
+                        if checked:
+                            entry['untraded_close_checked_bjt'] = checked
+                    if window and entry.get('status') in ('deferred', 'partial') and not failed:
+                        store.mark(module,day,entry['status'],entry.get('reason',''),checked_window=window)
+                    if count and module in funding_changes:funding_changes[module].add(day)
+                    if count and (previous.get('path') or day <= store.cutoff):
+                        observed = entry['observed']
+                        if module == 'stock_daily' and observed.get('mkt_cap_ard', 0) > before.get('mkt_cap_ard',0):
+                            cap_changes.add(day)
+                        if module == 'sector_rotation' and observed.get('pct_chg', 0) > before.get('pct_chg',0):
+                            rank_changes.add(day)
+                    event.update(status=store.status(module,day).get('status'), rows=count)
+                    print(day,module,event['status'],count,flush=True)
+                except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
+                    if module in FIELD_AUDITS or module in ('market_breadth', 'futures_basis_spread'):
+                        raise
+                    store.mark(module,day,'partial',str(exc))
+                    errors.append((day,module,str(exc)))
+                    event.update(status='partial', rows=0)
+                    print(day,module,'partial',str(exc),flush=True)
         try:
             if 'index_daily' in modules and store.path('index_daily',day):
-                features.matured_labels(store,day)
+                with timing.stage('derived', day=day, module='analysis/index_forward_labels'):
+                    features.matured_labels(store,day)
             if {'index_daily','market_breadth'}&set(modules) and store.path('index_daily',day):
-                features.style(store,day)
+                with timing.stage('derived', day=day, module='analysis/style_relative_performance'):
+                    features.style(store,day)
             if 'cross_asset' in modules and store.status('cross_asset',day).get('path'):
-                features.aligned_cross(store,day)
+                with timing.stage('derived', day=day, module='analysis/cross_asset_aligned'):
+                    features.aligned_cross(store,day)
         except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
-            errors.append((day,'derived',str(exc)))
+            raise RuntimeError(f'{day} 派生指标重算失败') from exc
+
+    for day in sorted(cap_changes):
+        if day not in funding_changes['margin_financing'] and store.path('margin_financing', day):
+            features.rebuild_margins(store, day)
+            funding_changes['margin_financing'].add(day)
+
+    for module, changed, horizon, calculate in (
+        ('sector_rotation', rank_changes, 4, features.sector_rolling),
+        ('market_breadth', cap_changes, 19, features.breadth_rolling),
+    ):
+        if not changed:
+            continue
+        dates = store.dates(module)
+        affected = {d for start in changed for d in [t for t in dates if t > start][:horizon]}
+        for day in sorted(affected - changed):
+            with timing.stage('derived', day=day, module=module, operation='rolling'):
+                entry = store.status(module, day)
+                frame = calculate(store, day, store.frame(module, day))
+                keys = ['date','level','wind_code'] if module == 'sector_rotation' else ['date','scope']
+                store.put(module, day, frame, keys, replace_rows=True,
+                          status=entry.get('status','complete'), reason=entry.get('reason',''),
+                          checked_window=entry.get('checked_window_bjt'))
     # Late fund disclosures can change windows already published on later dates.
     for module,changed in funding_changes.items():
         if not changed:continue
         dates=store.dates(module);affected=set()
         for day in changed:affected.update([x for x in dates if x>day][:(60 if module=='etf_flow' else 20)])
-        for day in sorted(affected-changed):
+        for day in sorted(affected if module=='margin_financing' else affected-changed):
             try:
-                f=store.frame(module,day)
-                prior_state=store.status(module,day)
-                metadata=dict(status=prior_state.get('status','complete'),reason=prior_state.get('reason',''),
-                              checked_window=prior_state.get('checked_window_bjt'),replace_rows=True)
-                if module=='etf_flow':
-                    f['nav_source_confirmed']=f.get('nav_source_confirmed',pd.Series(day<asof,index=f.index)).fillna(day<asof)
-                    f=features.etf(store,day,f)
-                    store.put(module,day,f,TWO,**metadata)
-                    features.etf_groups(store,day)
-                else:
-                    h=store.history(module,day,20,['date','scope','mrg_long_bal'])
-                    z=pd.concat([h,f],ignore_index=True).sort_values(['scope','date'])
-                    for n in (1,5,20):z[f'net_financing_{n}d_cny']=z.groupby('scope').mrg_long_bal.diff(n)
-                    store.put(module,day,z[z.date.eq(day)],['date','scope'],**metadata)
+                with timing.stage('derived', day=day, module=module, operation='rolling'):
+                    f=store.frame(module,day)
+                    prior_state=store.status(module,day)
+                    metadata=dict(status=prior_state.get('status','complete'),reason=prior_state.get('reason',''),
+                                  checked_window=prior_state.get('checked_window_bjt'),replace_rows=True)
+                    if module=='etf_flow':
+                        f['nav_source_confirmed']=f.get('nav_source_confirmed',pd.Series(day<asof,index=f.index)).fillna(day<asof)
+                        f=features.etf(store,day,f)
+                        store.put(module,day,f,TWO,**metadata)
+                        features.etf_groups(store,day)
+                    else:
+                        features.rebuild_margins(store, day)
             except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
-                errors.append((day,module+' rolling',str(exc)))
+                raise RuntimeError(f'{module} {day} 滚动指标重算失败') from exc
     return errors
 
 
-def validate(store,full=False):
-    meta=store.meta
-    if store.state_file.resolve()!=store.live.resolve()/'manifest.json':
-        raise ValueError('Invalid incremental manifest path')
-    for key in ('inventory','field_coverage'):
-        item=meta[key]
-        if digest(BASE/item['file'])!=item['sha256']:raise ValueError(item['file'])
-    inventory=pq.ParquetFile(BASE/meta['inventory']['file']).read().to_pylist()
-    if full:
-        for row in inventory:
-            path=BASE/row['path']
-            if digest(path)!=row['sha256'] or pq.ParquetFile(path).metadata.num_rows!=row['rows']:raise ValueError(str(path))
-    live=0
-    for module,days in store.state['modules'].items():
-        for day,row in days.items():
-            if not row.get('path'):continue
-            signature=row['sha256']
-            expected=f'{module}/trade_date={day}/part-{signature[:20]}.parquet'
-            path=store.live/expected
-            if (module not in meta['modules'] or date.fromisoformat(day).isoformat()!=day or
-                    row['path']!=expected or path.resolve()!=store.live.resolve()/expected):
-                raise ValueError(f'Invalid incremental partition path: {module} {day}')
-            table=pq.ParquetFile(path,page_checksum_verification=True).read()
-            keys=table.select(row['keys']).to_pandas()
-            observed={c:len(table)-table[c].null_count for c in table.column_names}
-            if (digest(path)!=signature or len(table)!=row['rows'] or keys.isna().any().any()
-                    or keys.duplicated().any() or row.get('observed',observed)!=observed):
-                raise ValueError(str(path))
-            live+=1
-    print('Verified',len(inventory),'baseline inventory records;',live,'active incremental partitions',flush=True)
-
-
-def collect_or_plan(store,args,parser):
+def collect_or_plan(store,args,parser,timing):
     stamp=datetime.now(TZ);today=stamp.date()
     end=today if stamp.hour>=15 else today-timedelta(days=1)
     through=min(end,args.through or end,args.date or end).isoformat()
@@ -294,33 +454,41 @@ def collect_or_plan(store,args,parser):
     calendar=store.calendar();api=None
     known_end=store.state.get('calendar_checked_through',max(calendar))
     if through>known_end:
-        api=Wind()
+        with timing.stage('wind_connect'):
+            api=Wind(timing)
         start=(date.fromisoformat(known_end)+timedelta(days=1)).isoformat()
-        extra=read_days(api,start,through)
+        with timing.stage('wind_calendar', day=through):
+            extra=read_days(api,start,through)
         calendar=sorted(set(calendar)|set(extra))
         if args.command=='go':
             with publication_lock(store.live/'_local'):
                 store.reload();store.state['calendar']=sorted(set(store.state['calendar'])|set(extra))
                 store.state['calendar_checked_through']=through;store.save()
-    window=disclosure_window(stamp)
-    work=plan(store,calendar,through,chosen,single,window=window,retry_pending=args.retry_pending)
-    # Foreign markets may trade on Chinese holidays; inspect their own source dates too.
-    if through>store.cutoff and (not chosen or 'cross_asset' in chosen):
-        start=max(date.fromisoformat(store.cutoff)+timedelta(days=1),args.date or date.min)
-        for dt in pd.date_range(start,through):
-            d=dt.date().isoformat()
-            entry=store.status('cross_asset',d)
-            checked=(entry.get('status')=='deferred' and entry.get('checked_window_bjt')==window)
-            if (d not in calendar and entry.get('status') not in ('complete','no_observations')
-                    and (not checked or args.retry_pending)):
-                work.setdefault(d,{})['cross_asset']='source-market calendars'
-        work=dict(sorted(work.items()))
+    with timing.stage('plan', through=through):
+        window=disclosure_window(stamp)
+        work=plan(store,calendar,through,chosen,single,window=window,retry_pending=args.retry_pending)
+        # Foreign markets may trade on Chinese holidays; inspect their own source dates too.
+        if through>store.cutoff and (not chosen or 'cross_asset' in chosen):
+            start=max(date.fromisoformat(store.cutoff)+timedelta(days=1),args.date or date.min)
+            for dt in pd.date_range(start,through):
+                d=dt.date().isoformat()
+                entry=store.status('cross_asset',d)
+                checked=(entry.get('status') in ('partial','deferred') and entry.get('checked_window_bjt')==window)
+                if (d not in calendar and entry.get('status') not in ('complete','no_observations')
+                        and (not checked or args.retry_pending)):
+                    work.setdefault(d,{})['cross_asset']='source-market calendars'
+            work=dict(sorted(work.items()))
     print(json.dumps(work,ensure_ascii=False,indent=2))
     if not work:
         print(f'截至 {through}，当前清单已覆盖本轮可更新项，行情取数 0 项。',flush=True)
     if args.command=='plan' or not work:return 0
-    api=api or Wind()
-    errors=run(store,api,work,today.isoformat(),window=window)
+    needs_wind = any(module not in ('market_breadth', 'futures_basis_spread') and why != LOCAL_POSITIONS
+                     for modules in work.values() for module, why in modules.items())
+    if api is None and needs_wind:
+        with timing.stage('wind_connect'):
+            api=Wind(timing)
+    with timing.stage('collection'):
+        errors=run(store,api,work,today.isoformat(),window=window,timing=timing)
     return 2 if errors else 0
 
 
@@ -334,23 +502,34 @@ def main():
                         help='Recheck previously probed disclosures or changed Wind entitlements.')
     parser.add_argument('--full',action='store_true',help='Verify every historical partition checksum.')
     args=parser.parse_args()
-    if args.command=='validate':
-        store = Store()
-        validate(store, args.full)
-        validate_screen(store.live.parent, store.state)
-        return 0
+    timing = RunTiming()
     if args.command=='plan':
-        return collect_or_plan(Store(),args,parser)
+        return collect_or_plan(Store(),args,parser,timing)
+    live = ROOT/'data'
+    result = 1
     try:
-        with publication_lock(ROOT/'data'/'_local'/'run'):
-            sync_main(ROOT,validate)
+        if args.command=='validate':
             store=Store()
-            result=collect_or_plan(store,args,parser) if args.command=='go' else 0
-            publish(ROOT,store,validate)
+            with timing.stage('audit', full=args.full):
+                validate(store, args.full)
+                validate_screen(store.live.parent, store.state)
+            result=0
+            return result
+        with publication_lock(live/'_local'/'run'):
+            validation = PublicationValidation(live, timing)
+            with timing.stage('sync'):
+                sync_main(ROOT,validation)
+            store=Store()
+            collected=collect_or_plan(store,args,parser,timing) if args.command=='go' else 0
+            with timing.stage('publication'):
+                publish(ROOT,store,validation)
+            result=collected
             return result
     except GitError as exc:
         print(f'远端发布未确认：{exc}',file=sys.stderr,flush=True)
         return 1
+    finally:
+        timing.report(args.command, live/'_local'/'timings.jsonl', result)
 
 
 if __name__=='__main__':sys.exit(main())

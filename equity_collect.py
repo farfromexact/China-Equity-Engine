@@ -1,5 +1,6 @@
 """Dated native requests for the forward A-share collector."""
-from datetime import date, timedelta
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
 import math
 import re
 
@@ -7,8 +8,10 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+from equity_minutes import normalize_positions
 from equity_store import BASE, PACK, read_json
 from equity_wind import now
+from equity_option_repair import repair_options
 from market_build import BLANK, FUT, FUT_FIELDS, INDICES, OPT_FIELDS, STOCK_CORE, STYLE, SID_A
 from market_extra import KEYWORDS, chunks, records, srows
 
@@ -16,6 +19,21 @@ INDEX_FIELDS='open,high,low,close,pre_close,volume,amt,pct_chg,turn,swing'
 STOCK_FIELDS=STOCK_CORE.split(',')+['mkt_cap_ard']
 MARGIN_FIELDS=['mrg_long_bal','mrg_short_bal','mrg_long_amt','mrg_long_repay','mrg_short_vol','mrg_short_vol_repay','margin_saletradingamount','margin_salerepayamount']
 ETF_FIELDS=['unit_total','nav','nav_adj','netasset_total','volume','amt','fund_splitratio','close']
+ETF_QUOTE_FIELDS = ('close', 'volume', 'amt')
+ETF_DISCLOSURE_FIELDS = ('unit_total', 'nav', 'nav_adj', 'netasset_total', 'fund_splitratio')
+WSD_BATCH_SIZE = 200
+
+
+def normalize_whole_fields(row, fields):
+    """Remove one floating-point step of noise from whole-unit Wind fields."""
+    for field in fields:
+        value = row.get(field)
+        if not isinstance(value, float) or not math.isfinite(value):
+            continue
+        nearest = round(value)
+        gap = abs(value - nearest)
+        if gap <= math.ulp(value) and gap < 0.5:
+            row[field] = nearest
 
 
 def checked(frame):
@@ -50,6 +68,12 @@ class Source:
 
     def daily(self,code,fields,options=BLANK,method='wsd'):
         raw=self.call(method,code,fields,self.d,self.d,options) if method=='wsd' else self.call('edb',code,self.d,self.d,'')
+        if method == 'wsd':
+            columns = self.dated_wsd(raw, [code], fields.split(','), 1)
+            values = {field: col[0] for field, col in zip(raw['fields'], columns)} if columns else {}
+            if not any(value is not None for value in values.values()):
+                return {}
+            return dict(date=self.d, wind_code=code, request_id=raw['id'], fetched_at_bjt=raw['finished'], **values)
         if raw['error'] or raw['codes']!=[code] or len(raw['fields'])!=len(raw['data']):
             return {}
         positions=[i for i,t in enumerate(raw['times']) if str(t)[:10]==self.d]
@@ -60,6 +84,65 @@ class Source:
         if not any(v is not None for v in values.values()):
             return {}
         return dict(date=self.d,wind_code=code,request_id=raw['id'],fetched_at_bjt=raw['finished'],**values)
+
+    def dated_wsd(self, raw, codes, fields, width):
+        if raw['error'] or (not raw['times'] and not any(raw['data'])):
+            return []
+        data = raw['data']
+        if (raw['codes'] != codes or raw['fields'] != fields or len(raw['times']) != 1
+                or str(raw['times'][0])[:10] != self.d or len(data) != len(fields)
+                or any(not isinstance(col, list) or len(col) != width for col in data)):
+            self.failures.append(('wsd', 'source date, code, field or response shape mismatch'))
+            return []
+        return data
+
+    def daily_quotes(self, requests, previous, fields):
+        """Use the cheaper of one code/many fields and one field/many codes."""
+        requests = {code: missing for code, missing in sorted(requests.items()) if missing}
+        by_field = defaultdict(list)
+        for code, missing in requests.items():
+            for field in missing:
+                by_field[field].append(code)
+        batch_calls = sum(math.ceil(len(codes) / WSD_BATCH_SIZE) for codes in by_field.values())
+        quotes = {}
+
+        def add(code, field, value, request_id, fetched_at):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                return
+            row = quotes.setdefault(code, dict(date=self.d, wind_code=code))
+            row[field] = value
+            if request_id is not None:
+                row[field+'_request_id'] = request_id
+                row[field+'_fetched_at_bjt'] = fetched_at
+                if (fetched_at or '') >= (row.get('fetched_at_bjt') or ''):
+                    row.update(request_id=request_id, fetched_at_bjt=fetched_at)
+
+        if batch_calls < len(requests):
+            for field, codes in by_field.items():
+                for batch in chunks(codes, WSD_BATCH_SIZE):
+                    raw = self.call('wsd', ','.join(batch), field, self.d, self.d, BLANK)
+                    columns = self.dated_wsd(raw, batch, [field], len(batch))
+                    if columns:
+                        for code, value in zip(batch, columns[0]):
+                            add(code, field, value, raw['id'], raw['finished'])
+        else:
+            for code, missing in requests.items():
+                row = self.daily(code, ','.join(missing))
+                for field in missing:
+                    add(code, field, row.get(field), row.get('request_id'), row.get('fetched_at_bjt'))
+
+        # Keep older row-level evidence for retained values without inferring
+        # which fields were in that receipt.
+        for code, row in quotes.items():
+            if code not in previous.index:
+                continue
+            old = previous.loc[code]
+            retained_legacy = any(field not in row and pd.notna(old.get(field))
+                                  and pd.isna(old.get(field+'_request_id')) for field in fields)
+            if retained_legacy and pd.isna(old.get('legacy_request_id')) and pd.notna(old.get('request_id')):
+                row['legacy_request_id'] = old['request_id']
+                row['legacy_fetched_at_bjt'] = old.get('fetched_at_bjt')
+        return quotes
 
     def wss(self,codes,fields,options=''):
         items=[]
@@ -91,14 +174,14 @@ class Source:
             old=self.store.frame(module,self.d)
             self.previous_values[module]=old.set_index('wind_code') if len(old) else old
         known=self.previous_values[module]
-        return [f for f in fields if code not in known.index or f not in known or pd.isna(known.at[code,f])]
+        return [f for f in fields if code not in known.index or f not in known
+                or pd.isna(known.at[code,f]) or (f == 'settle' and known.at[code,f] <= 0)]
 
     def indices(self):
-        items=[]
-        for c in INDICES:
-            fields=self.missing_daily('index_daily',c,INDEX_FIELDS.split(','))
-            if fields and (q:=self.daily(c,','.join(fields))):items.append(q)
-        return checked(pd.DataFrame(items))
+        fields = INDEX_FIELDS.split(',')
+        requests = {code: self.missing_daily('index_daily', code, fields) for code in INDICES}
+        quotes = self.daily_quotes(requests, self.previous_values['index_daily'], fields)
+        return checked(pd.DataFrame(quotes.values()))
 
     def stock(self):
         old=self.store.frame('stock_daily',self.d)
@@ -167,33 +250,101 @@ class Source:
         return result
 
     def futures(self):
-        items=[]
-        for c in self.contracts():
-            fields=self.missing_daily('futures_daily',c['wind_code'],FUT_FIELDS.split(','))
-            q=self.daily(c['wind_code'],','.join(fields)) if fields else {}
-            if q:items.append(dict(c)|q)
+        contracts = {row['wind_code']: row for row in self.contracts()}
+        if not contracts:
+            return pd.DataFrame()
+        fields = FUT_FIELDS.split(',')
+        requests = {code: self.missing_daily('futures_daily', code, fields) for code in contracts}
+        quotes = self.daily_quotes(requests, self.previous_values['futures_daily'], fields)
+        items = []
+        for code, quote in quotes.items():
+            normalize_whole_fields(quote, ('amt',))
+            items.append(contracts[code] | quote)
         return checked(pd.DataFrame(items))
 
-    def minutes(self,size,cash=False):
-        codes=list(INDICES) if cash else [r['wind_code'] for r in self.contracts()]
-        name=('analysis/index' if cash else 'futures')+'_intraday_'+str(size)+'m'
-        old=self.store.frame(name,self.d)
-        known=old.groupby('wind_code').size().to_dict() if len(old) else {}
-        items=[]
+    def minutes(self, size, cash=False):
+        codes = list(INDICES) if cash else [r['wind_code'] for r in self.contracts()]
+        name = ('analysis/index' if cash else 'futures') + f'_intraday_{size}m'
+        old = self.store.frame(name, self.d)
+        if not cash:
+            old = normalize_positions(old)
+        bjt = timezone(timedelta(hours=8))
+        slots = {f'{self.d}T{minute//60:02d}:{minute%60:02d}:00+08:00'
+                 for start in (570, 780) for minute in range(start + size, start + 121, size)}
+
+        def bar_time(stamp):
+            try:
+                value = datetime.fromisoformat(str(stamp))
+            except ValueError:
+                return None
+            if value.tzinfo is None:
+                value = value.replace(tzinfo=bjt)
+            return value.astimezone(bjt).isoformat()
+
+        def valid_quantity(value):
+            return (isinstance(value, (int, float)) and not isinstance(value, bool)
+                    and math.isfinite(value) and value >= 0)
+
+        # Match equivalent time formats, but retain the original stored key for patches.
+        known = defaultdict(dict)
+        for bar in old.itertuples(index=False):
+            stamp = bar_time(bar.timestamp_bjt)
+            if stamp not in slots or stamp in known[bar.wind_code]:
+                raise ValueError(f'Invalid or duplicate {name} timestamp for {bar.wind_code} {self.d}')
+            known[bar.wind_code][stamp] = bar
+
+        items = []
         for code in codes:
-            if known.get(code,0)>=240//size:continue
-            fields='open,high,low,close,volume,amt'+('' if cash else ',oi')
-            raw=self.call('wsi',code,fields,self.d+' 09:30:00',self.d+' 15:00:00',f'BarSize={size};Fill=Blank')
-            if raw['error'] or raw['codes']!=[code] or len(raw['fields'])!=len(raw['data']):continue
-            for i,stamp in enumerate(raw['times']):
-                t=str(stamp);hour=int(t[11:13])*60+int(t[14:16])
-                if t[:10]!=self.d or not (570<hour<=690 or 780<hour<=900) or (hour-570 if hour<=690 else hour-780)%size:continue
-                row={f:col[i] for f,col in zip(raw['fields'],raw['data'])}
-                if not row.get('close'):continue
-                row.update(date=self.d,wind_code=code,timestamp_bjt=t[:19]+'+08:00',request_id=raw['id'],fetched_at_bjt=raw['finished'])
-                if not cash:row['product']=code[:2]
+            previous = known[code]
+            full = len(previous) == len(slots)
+            if full and (cash or all(pd.notna(getattr(bar, 'position', None)) for bar in previous.values())):
+                continue
+            fields = 'open,high,low,close,volume,amt'
+            if not cash:
+                fields = 'oi' if full else fields + ',oi'
+            raw = self.call('wsi', code, fields, self.d + ' 09:30:00', self.d + ' 15:00:00',
+                            f'BarSize={size};Fill=Blank')
+            if raw['error']:
+                continue
+            names, columns, stamps = raw['fields'], raw['data'], raw['times']
+            if (raw['codes'] != [code] or len(names) != len(columns) or len(set(names)) != len(names)
+                    or any(not isinstance(col, list) or len(col) != len(stamps) for col in columns)):
+                self.failures.append(('wsi', 'code or response shape mismatch'))
+                continue
+            seen = set()
+            for i, stamp in enumerate(stamps):
+                key = bar_time(stamp)
+                if key not in slots:
+                    continue
+                if key in seen:
+                    raise ValueError(f'Duplicate WSI timestamp for {code} {key}')
+                seen.add(key)
+                values = {field: col[i] for field, col in zip(names, columns)}
+                if not cash:
+                    for field in ('position', 'oi'):
+                        if field in values and not valid_quantity(values[field]):
+                            values[field] = None
+                bar = previous.get(key)
+                if bar is not None:
+                    if cash or pd.notna(getattr(bar, 'position', None)):
+                        continue
+                    row = {f: values[f] for f in ('position', 'oi') if f in values}
+                    row.update(timestamp_bjt=bar.timestamp_bjt)
+                else:
+                    if not valid_quantity(values.get('close')) or values['close'] == 0:
+                        continue
+                    row = dict(values, timestamp_bjt=key, request_id=raw['id'], fetched_at_bjt=raw['finished'])
+                    if not cash:
+                        row['product'] = code[:2]
+                row.update(date=self.d, wind_code=code)
+                if not cash:
+                    if row.get('position') is not None or row.get('oi') is not None:
+                        row.update(position_request_id=raw['id'], position_fetched_at_bjt=raw['finished'])
+                    elif bar is not None:
+                        continue
                 items.append(row)
-        return checked(pd.DataFrame(items))
+        result = checked(pd.DataFrame(items))
+        return result if cash else normalize_positions(result)
 
     def members(self):
         prev=self.store.frame('cffex_member_positions',self.d)
@@ -211,8 +362,6 @@ class Source:
 
     def etfs(self):
         old=self.store.frame('etf_flow',self.d)
-        if self.d==self.today and len(old) and old[['close','volume','amt']].notna().all().all():
-            return pd.DataFrame()
         last=self.store.history('etf_flow',self.d,1,['date','wind_code','name','index_code','selection_request_id'])
         lookup=last.drop_duplicates('wind_code').set_index('wind_code')
         if len(last) and last.date.max()[:7]!=self.d[:7] and old.empty:
@@ -233,19 +382,38 @@ class Source:
                         lookup=pd.concat([saved,selected.set_index('wind_code')[['name','index_code','selection_request_id']]])
         lookup=lookup[['name','index_code','selection_request_id']]
         if len(old):lookup=old.set_index('wind_code')[['name','index_code','selection_request_id']].combine_first(lookup)
-        items=[]
-        for code,meta in lookup.iterrows():
-            if len(old) and code in set(old.dropna(subset=['estimated_net_creation_cny']).wind_code):continue
-            fields=ETF_FIELDS if old.empty or code not in set(old.wind_code) else ETF_FIELDS[:4]+['fund_splitratio']
-            q=self.daily(code,','.join(fields))
-            if not q:continue
-            # Wind can return integer share counts one floating-point step from the whole share.
-            for field in ('unit_total','volume'):
-                value=q.get(field)
-                if isinstance(value,float) and abs(value-round(value))<=math.ulp(value):
-                    q[field]=round(value)
-            q.update(meta.to_dict());q['funding_request_id']=q['request_id']
-            q['nav_source_confirmed']=self.d<self.today
+        prior = old.set_index('wind_code') if len(old) else old
+        confirmed = set()
+        if len(old):
+            marked = old.get('nav_source_confirmed', pd.Series(False, index=old.index)).eq(True)
+            estimated = old.estimated_net_creation_cny.notna()
+            confirmed = set(old.loc[(marked | estimated) & old[['unit_total','nav']].notna().all(axis=1), 'wind_code'])
+        requests = {}
+        for code in lookup.index:
+            if code not in prior.index:
+                requests[code] = ETF_FIELDS
+                continue
+            known = prior.loc[code]
+            missing = [field for field in ETF_QUOTE_FIELDS if pd.isna(known.get(field))]
+            if self.d < self.today and code not in confirmed:
+                missing.extend(ETF_DISCLOSURE_FIELDS)
+            if missing:
+                requests[code] = missing
+        self.etf_expected_quotes = len(requests)
+        quotes = self.daily_quotes(requests, prior, ETF_FIELDS)
+        items = []
+        for code, q in quotes.items():
+            normalize_whole_fields(q, ('unit_total', 'volume', 'amt'))
+            disclosed = code in confirmed or {'nav', 'unit_total'} <= q.keys()
+            funding_receipt = q.get('nav_request_id') or q.get('unit_total_request_id')
+            if code in prior.index:
+                known = prior.loc[code]
+                for field in ETF_FIELDS:
+                    q.setdefault(field, known.get(field))
+            q.update(lookup.loc[code].to_dict())
+            if funding_receipt:
+                q['funding_request_id'] = funding_receipt
+            q['nav_source_confirmed'] = self.d < self.today and disclosed
             items.append(q)
         return checked(pd.DataFrame(items))
 
@@ -275,10 +443,15 @@ class Source:
     def options(self):
         under=read_json(PACK/'process'/'option_underlyings.json',[])
         old=self.store.frame('options_surface',self.d)
-        filled=set(old.dropna(subset=['close','oi'],how='all').wind_code) if len(old) else set()
+        # A dated chain can already have every contract and still lack its risk fields.
+        checked_at = self.store.status('options_surface', self.d).get('untraded_close_checked_bjt')
+        self.confirm_closes = bool(len(old) and self.d < self.today and not checked_at)
+        patch = repair_options(self, old, confirm_closes=self.confirm_closes)
+        self.option_scopes = set(old.underlying.dropna()) if len(old) else set()
         result=[]
-        self.option_scopes=set()
         for u in under:
+            if u in self.option_scopes:
+                continue
             chain=self.directory_for('optionchain',f'date={self.d};us_code={u};option_var=all;call_put=all')
             meta={}
             for row in chain:
@@ -289,7 +462,7 @@ class Source:
                     directory_fetched_at_bjt=row['fetched_at_bjt'])
             if not meta:continue
             self.option_scopes.add(u)
-            new=set(meta)-filled
+            new=set(meta)
             quotes=self.wss(new,OPT_FIELDS.split(','))
             q=quotes.set_index('wind_code').to_dict('index') if len(quotes) else {}
             spot=self.daily(u,'close').get('close')
@@ -313,7 +486,7 @@ class Source:
                 bid,ask=book.get('bid1'),book.get('ask1')
                 if not (bid and ask and 0<bid<=ask and (book.get('bsize1') or 0)>0 and (book.get('asize1') or 0)>0):continue
                 next(row for row in reversed(result) if row['wind_code']==c).update(bid1=bid,ask1=ask,book_timestamp_bjt=t[:19]+'+08:00',book_request_id=raw['id'])
-        return checked(pd.DataFrame(result))
+        return pd.concat([patch, checked(pd.DataFrame(result))], ignore_index=True)
 
     def cross(self):
         reference=pq.ParquetFile(BASE/'reference/cross_asset_units/part-00000.parquet').read().to_pandas()

@@ -3,15 +3,18 @@ import tempfile
 import unittest
 from pathlib import Path
 import sys
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import data
-from equity_collect import Source, INDEX_FIELDS, INDICES, MARGIN_FIELDS
+from equity_collect import BLANK, ETF_FIELDS, FUT_FIELDS, Source, INDEX_FIELDS, INDICES, MARGIN_FIELDS
 from equity_store import Store
+from equity_timing import RunTiming
+from equity_wind import Wind
 
 
 class Session:
@@ -39,6 +42,23 @@ class Session:
     def news(self):return pd.DataFrame()
 
 
+class DailyResponses:
+    def __init__(self, values, mutate=None):
+        self.values = values
+        self.mutate = mutate
+        self.calls = []
+
+    def call(self, method, codes, fields, start, end, options):
+        assert method == 'wsd' and start == end and options == BLANK
+        self.calls.append((codes.split(','), fields.split(',')))
+        codes, fields = self.calls[-1]
+        assert len(codes) == 1 or len(fields) == 1
+        response = dict(error=0, codes=codes, fields=fields, times=[start+'T00:00:00'],
+                        data=[[self.values(code, field) for code in codes] for field in fields],
+                        id=f'wsd-{len(self.calls)}', finished=start+'T17:01:00+08:00')
+        return self.mutate(response) if self.mutate else response
+
+
 class Incremental(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -55,21 +75,139 @@ class Incremental(unittest.TestCase):
         self.assertEqual(list(zip(members.board, members.ranks)),
                          [('long', 1), ('long', 20), ('short', 1), ('short', 20)])
 
-    def test_etf_native_share_precision(self):
+    def test_etf_native_share_and_turnover_precision(self):
         day = '2026-12-02'
-        src = Source(None, self.ref, day, day)
-
-        def quote(code, fields):
+        def value(code, field):
             units = 123.25 if code == '510300.SH' else 3534425606.0000005
-            return dict(date=day, wind_code=code, request_id='test', unit_total=units,
-                        volume=7863306015.000001, nav=1.237)
+            return {'unit_total': units, 'volume': 7863306015.000001,
+                    'amt': 1048686651.0000001, 'nav': 1.237}.get(field)
 
-        with patch.object(src, 'daily', side_effect=quote):
-            etfs = src.etfs().set_index('wind_code')
+        api = DailyResponses(value)
+        etfs = Source(api, self.ref, day, day).etfs().set_index('wind_code')
+        self.assertEqual(len(etfs), 35)
+        self.assertEqual(len(api.calls), len(ETF_FIELDS))
         self.assertEqual(etfs.at['159845.SZ', 'unit_total'], 3534425606)
         self.assertEqual(etfs.at['510300.SH', 'unit_total'], 123.25)
         self.assertTrue(etfs.volume.eq(7863306015).all())
+        self.assertTrue(etfs.amt.eq(1048686651).all())
         self.assertTrue(etfs.nav.eq(1.237).all())
+        self.assertTrue(etfs.amt_request_id.eq('wsd-6').all())
+        self.assertTrue(etfs.nav_source_confirmed.eq(False).all())
+
+    def test_futures_native_turnover_precision(self):
+        day = '2026-12-03'
+        src = Source(None, self.ref, day, day)
+        amounts = {'IF2612.CFE': 63624277980.00001, 'IM2612.CFE': 123.25}
+        contracts = [{'wind_code': code} for code in amounts]
+
+        def quote(code, fields):
+            return dict(date=day, wind_code=code, amt=amounts[code], close=4500.2)
+
+        with patch.object(src, 'contracts', return_value=contracts), \
+             patch.object(src, 'daily', side_effect=quote):
+            futures = src.futures().set_index('wind_code')
+        self.assertEqual(futures.at['IF2612.CFE', 'amt'], 63624277980)
+        self.assertEqual(futures.at['IM2612.CFE', 'amt'], 123.25)
+        self.assertTrue(futures.close.eq(4500.2).all())
+
+    def test_etf_repairs_missing_turnover_without_refetching_confirmed_nav(self):
+        day = '2026-12-03'
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(folder)
+            old = self.ref.frame('etf_flow', '2026-12-01').assign(
+                date=day, nav_source_confirmed=True, request_id='previous')
+            code = '510300.SH'
+            old.loc[old.wind_code.eq(code), 'amt'] = None
+            store.put('etf_flow', day, old, data.TWO, status='partial')
+            api = DailyResponses(lambda code, field: 1048686651.0000001)
+            quote = Source(api, store, day, '2026-12-04').etfs().set_index('wind_code')
+            self.assertEqual(api.calls, [([code], ['amt'])])
+            self.assertEqual(quote.at[code,'amt'], 1048686651)
+            self.assertEqual(quote.at[code,'legacy_request_id'], 'previous')
+            self.assertEqual(quote.at[code,'nav'], old.loc[old.wind_code.eq(code), 'nav'].item())
+            self.assertTrue(quote.at[code,'nav_source_confirmed'])
+
+    def test_futures_batches_only_missing_cells_and_keeps_previous_lineage(self):
+        day = '2026-12-03'
+        codes = [f'IF{delivery}.CFE' for delivery in (2612, 2701, 2703, 2706)]
+        fields = FUT_FIELDS.split(',')
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(folder)
+            old = pd.DataFrame([
+                dict(date=day, wind_code=code, request_id='original-'+code, **dict.fromkeys(fields, 100))
+                for code in codes
+            ])
+            old['settle'] = None
+            old.loc[old.wind_code.ne(codes[0]), 'oi'] = None
+            store.put('futures_daily', day, old, data.TWO, status='partial')
+            api = DailyResponses(lambda code, field: None if code == codes[-1] and field == 'oi' else 99)
+            src = Source(api, store, day, day)
+            with patch.object(src, 'contracts', return_value=[{'wind_code': code} for code in codes]):
+                fetched = src.futures()
+            self.assertEqual(api.calls, [(codes, ['settle']), (codes[1:], ['oi'])])
+            combined = data.append(old, fetched, data.TWO).set_index('wind_code')
+            self.assertEqual(combined.at[codes[0], 'oi'], 100)
+            self.assertTrue(pd.isna(combined.at[codes[-1], 'oi']))
+            self.assertEqual(combined.at[codes[-1], 'legacy_request_id'], 'original-'+codes[-1])
+            self.assertEqual(combined.at[codes[1], 'settle_request_id'], 'wsd-1')
+            self.assertEqual(combined.at[codes[1], 'oi_request_id'], 'wsd-2')
+
+    def test_seven_indices_keep_the_cheaper_single_code_requests(self):
+        day = '2026-12-03'
+        with tempfile.TemporaryDirectory() as folder:
+            api = DailyResponses(lambda code, field: 100)
+            rows = Source(api, Store(folder), day, day).indices()
+            self.assertEqual(set(rows.wind_code), set(INDICES))
+            self.assertEqual(len(api.calls), len(INDICES))
+            self.assertTrue(all(len(codes) == 1 and fields == INDEX_FIELDS.split(',') for codes, fields in api.calls))
+
+    def test_wrong_batch_axis_or_shape_does_not_discard_other_observations(self):
+        day = '2026-12-03'
+        codes = list(INDICES)
+        invalid = [
+            {'times': ['2026-12-02T00:00:00']},
+            {'codes': [codes[0]] * len(codes)},
+            {'fields': ['high']},
+            {'data': [[1, 2]]},
+            {'error': -40522015},
+        ]
+        for override in invalid:
+            with self.subTest(override=override):
+                def response(raw):
+                    return raw | override if raw['fields'] == ['open'] else raw
+
+                api = DailyResponses(lambda code, field: 100, response)
+                src = Source(api, self.ref, day, day)
+                rows = src.daily_quotes(dict.fromkeys(codes, ['open','close']), pd.DataFrame(), ['open','close'])
+                self.assertEqual(len(api.calls), 2)
+                self.assertEqual(set(rows), set(codes))
+                self.assertTrue(all(row.get('open') is None and row['close'] == 100 for row in rows.values()))
+                self.assertEqual(len(src.failures), 1)
+
+    def test_wind_timing_counts_sdk_attempts_cache_hits_and_suppression(self):
+        with tempfile.TemporaryDirectory() as folder:
+            day = '2026-12-03'
+            api = Wind.__new__(Wind)
+            api.cache, api.cached, api.denied, api.timing = Path(folder), {}, {}, RunTiming()
+            def response(error):
+                return SimpleNamespace(ErrorCode=error, Fields=['CLOSE'], Codes=['000300.SH'],
+                                       Times=[day], Data=[[100]])
+
+            api.w = SimpleNamespace(wsd=Mock(side_effect=[response(-40520008), response(0)]),
+                                    wss=Mock(return_value=response(-40522017)))
+            with patch('equity_wind.time.sleep'):
+                args = ('000300.SH', 'close', day, day, BLANK)
+                first = api.call('wsd', *args)
+                self.assertEqual(first['error'], 0)
+                self.assertIs(api.call('wsd', *args), first)
+                api.call('wss', '000300.SH', 'close', '')
+                api.call('wss', '000852.SH', 'close', '')
+            self.assertEqual(api.w.wsd.call_count, 2)
+            self.assertEqual(api.w.wss.call_count, 1)
+            self.assertEqual(api.timing.wind['wsd']['sdk_calls'], 2)
+            self.assertEqual(api.timing.wind['wsd']['cache_hits'], 1)
+            self.assertEqual(api.timing.wind['wss']['suppressed'], 1)
+            self.assertEqual(len(list(api.cache.glob('*.json.gz'))), 3)
 
     def test_inherited_stock_fields_only_fetch_unchecked_securities(self):
         day = '2026-12-02'
@@ -149,7 +287,9 @@ class Incremental(unittest.TestCase):
         src=Source(WrongDate(),self.ref,'2026-11-30','2026-12-01')
         self.assertEqual(src.daily('000300.SH','close'),{})
         self.assertEqual(src.missing_daily('index_daily','000300.SH',INDEX_FIELDS.split(',')),[])
-        self.assertEqual(set(data.plan(self.ref,[self.ref.cutoff],self.ref.cutoff)[self.ref.cutoff]),data.LATE)
+        work = data.plan(self.ref,[self.ref.cutoff],self.ref.cutoff)[self.ref.cutoff]
+        self.assertEqual(set(work), data.LATE | {'sector_rotation'})
+        self.assertIn('turn(155)', work['sector_rotation'])
 
 
 if __name__=='__main__':unittest.main()

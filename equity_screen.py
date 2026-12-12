@@ -163,9 +163,15 @@ def describe(block, rows, fields, time_field, partition_rows):
         if count < len(rows):
             block['gaps'].append(f'{field}: {count}/{len(rows)} observed')
     if time_field:
-        timestamps = [t for row in rows if (t := fetched_at(row.get(time_field))) is not None]
+        sources = [time_field]
+        if time_field == 'fetched_at_bjt':
+            sources.extend(f + '_fetched_at_bjt' for f in fields
+                           if any(row.get(f + '_fetched_at_bjt') for row in rows))
+        latest = (max((t for field in sources if (t := fetched_at(row.get(field))) is not None),
+                      default=None) for row in rows)
+        timestamps = [value for value in latest if value is not None]
         block['coverage']['timestamp_rows'] = len(timestamps)
-        block['acquired_at_basis'] = 'max(' + time_field + ') over selected rows with a source timestamp'
+        block['acquired_at_basis'] = 'max(' + ', '.join(sources) + ') over selected rows with a source timestamp'
         if timestamps:
             block['acquired_at_bjt'] = max(timestamps).isoformat()
         if rows and len(timestamps) < len(rows):
