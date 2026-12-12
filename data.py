@@ -16,6 +16,7 @@ from equity_screen import validate_screen
 from equity_timing import RunTiming
 from equity_validate import PublicationValidation, validate
 from equity_minutes import FUTURES_MINUTES, needs_position_repair, repair_positions
+from equity_settlement import LOCAL_CHECK, RECHECK, audit_settlements, reconcile
 from equity_margin import LOCAL_MARGIN, audit_margin, current_check
 from equity_option_repair import OPTION_REPAIR_COLUMNS, option_gaps
 from equity_stock_repair import stock_gaps, sector_gaps, repair_quotes
@@ -75,10 +76,6 @@ def audit_day(store, day, selected, add, today):
             add(day, module, '期指分钟持仓缺失')
         elif needs_position_repair(module, entry) and entry.get('status') == 'complete':
             add(day, module, LOCAL_POSITIONS)
-    if 'futures_daily' in selected and store.path('futures_daily', day):
-        settle = store.frame('futures_daily', day, ['settle']).settle
-        if not settle.gt(0).fillna(False).all():
-            add(day, 'futures_daily', '期指结算价缺失或无效')
 
 
 def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=False):
@@ -88,6 +85,13 @@ def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=F
     def add(day,module,why):
         if module in selected and day<=through and (not one_day or one_day==day):
             state=store.status(module,day)
+            if why in (RECHECK, LOCAL_CHECK):
+                # The settlement audit has its own two-partition retry check.
+                # Keep any normal daily task too, e.g. an unrelated missing OI.
+                work.setdefault(day, {}).setdefault(module, why)
+                return
+            if state.get('reason') == RECHECK and why == 'deferred':
+                return
             if day not in recent and (module == 'margin_financing' or state.get('reason','').startswith('待补字段 ')):
                 return
             if window and not retry_pending:
@@ -123,6 +127,9 @@ def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=F
                     work.setdefault(day, {})['margin_financing'] = why
                 elif why:
                     add(day, 'margin_financing', why)
+    if 'futures_daily' in selected:
+        sessions = sorted(d for d in set(days) if d <= through or one_day)
+        audit_settlements(store, sessions, recent, add, window, retry_pending, one_day)
     return {day:{m:row[m] for m in MODS if m in row} for day,row in sorted(work.items())}
 
 
@@ -329,9 +336,19 @@ def run_module(module,src,timing=None,*,refresh_margin=False):
     return n
 
 
-def run(store,api,work,asof,*,window=None,timing=None):
+def run(store,api,work,asof,*,window=None,timing=None,through=None,one_day=None,retry_pending=False):
+    timing = timing or RunTiming()
     with store.batch():
-        return collect_modules(store, api, work, asof, window, timing)
+        daily = {d: store.path('futures_daily', d) for d, tasks in work.items() if 'futures_daily' in tasks}
+        errors = collect_modules(store, api, work, asof, window, timing)
+        if daily:
+            sessions = [d for d in store.calendar() if one_day or d <= (through or asof)]
+            targets = set(daily)
+            if not one_day:
+                changed = {d for d, path in daily.items() if store.path('futures_daily', d) != path}
+                targets.update(prev for prev, day in zip(sessions, sessions[1:]) if day in changed)
+            reconcile(store, api, sessions, targets, asof, window, retry_pending, timing)
+        return errors
 
 
 def collect_modules(store, api, work, asof, window, timing):
@@ -350,6 +367,8 @@ def collect_modules(store, api, work, asof, window, timing):
     rank_changes = set()
     for day in sorted(candidates):
         modules = dict(work.get(day, {}))
+        if modules.get('futures_daily') in (RECHECK, LOCAL_CHECK):
+            del modules['futures_daily']
         if day in margin_refresh:
             modules.setdefault('margin_financing', LOCAL_MARGIN)
         if not modules:
@@ -496,13 +515,15 @@ def collect_or_plan(store,args,parser,timing):
     if not work:
         print(f'截至 {through}，当前清单已覆盖本轮可更新项，行情取数 0 项。',flush=True)
     if args.command=='plan' or not work:return 0
-    needs_wind = any(module not in ('market_breadth', 'futures_basis_spread') and why not in (LOCAL_POSITIONS, LOCAL_MARGIN)
+    needs_wind = any(module not in ('market_breadth', 'futures_basis_spread')
+                     and why not in (LOCAL_POSITIONS, LOCAL_MARGIN, LOCAL_CHECK)
                      for modules in work.values() for module, why in modules.items())
     if api is None and needs_wind:
         with timing.stage('wind_connect'):
             api=Wind(timing)
     with timing.stage('collection'):
-        errors=run(store,api,work,today.isoformat(),window=window,timing=timing)
+        errors=run(store,api,work,today.isoformat(),window=window,timing=timing,
+                   through=through,one_day=single,retry_pending=args.retry_pending)
     return 2 if errors else 0
 
 

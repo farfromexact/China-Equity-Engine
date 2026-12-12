@@ -16,6 +16,18 @@ def partition(rows, **observed):
 
 
 class ReadmeCoverage(unittest.TestCase):
+    def test_quote_coverage_is_distinct_from_settlement_confirmation(self):
+        futures = {
+            '2026-12-10': dict(partition(16, settle=16, settle_original=11),
+                               settlement_check=dict(status='pending', pending=['IF2612.CFE'])),
+            '2026-12-11': dict(partition(16, settle=16),
+                               settlement_check=dict(status='awaiting_next_session')),
+        }
+        result = readme_status(dict(base_cutoff='2026-12-01', modules={'futures_daily': futures})).decode()
+        self.assertIn('已修订 11 条，仍有 1 条跨日冲突待确认', result)
+        self.assertIn('2026-12-11 等待下一交易日', result)
+        self.assertEqual(result.count('16/16'), 2)
+
     def test_rows_count_observations_even_when_module_is_complete(self):
         day = '2026-12-11'
         state = dict(base_cutoff='2026-12-01', modules={

@@ -147,6 +147,16 @@ def readme_status(state):
                       f"市场两融总额{'已取得' if check['edb'] else '待披露'}。"
                       + ('' if check['ok'] else '全 A 覆盖不足，相关总量和变动留空。')])
 
+    futures = {day: row for day, row in modules.get('futures_daily', {}).items() if row.get('path')}
+    if any(row.get('settlement_check') for row in futures.values()):
+        revised = sum(row.get('observed', {}).get('settle_original', 0) for row in futures.values())
+        pending = sum(len(row.get('settlement_check', {}).get('pending', [])) for row in futures.values())
+        latest = max(futures)
+        note = f'**期指结算**　增量日线中已修订 {revised} 条，仍有 {pending} 条跨日冲突待确认。'
+        if futures[latest].get('settlement_check', {}).get('status') == 'awaiting_next_session':
+            note += f'{latest} 等待下一交易日的前结算价核对。'
+        lines.extend(['', note])
+
     tables = (
         (('个股市值', 'stock_daily', 'mkt_cap_ard'),
          ('涨跌停标记', 'stock_daily', 'maxupordown'),
