@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from equity_collect import FUT, INDICES, MARGIN_FIELDS, STYLE
+from equity_margin import coverage_metadata, expected_codes, reference_day, scope_coverage
 from market_build import draw
 from equity_build import breadth_row
 
@@ -198,48 +199,91 @@ def etf(store,d,new):
     return h[h.date.eq(d)]
 
 
-def margins(store,d,stocks,total):
-    rows=[]
+def margins(store, d, stocks, total):
+    """Keep partial observations in stock_daily. Only comparable groups feed signals."""
+    sessions = sorted({day for day in store.calendar() if day < d})[-20:]
+    rows = []
     if len(stocks):
-        for scope,sub in stock_groups(stocks.set_index('wind_code',drop=False)).items():
-            row=dict(date=d,scope=scope,source='WSS 股票历史成分汇总',snapshot_members=len(sub),latest_fetch_bjt=sub.get('margin_fetched_at_bjt',sub.fetched_at_bjt).max())
-            for c in MARGIN_FIELDS:
-                col=sub.get(c,pd.Series(dtype=float));row[c]=col.sum(min_count=1);row[c+'_observed']=col.count()
-            fine=sub.get('mrg_long_bal',pd.Series(dtype=float)).dropna()
-            for k in (5,10,20):row[f'top{k}_financing_share_pct']=fine.nlargest(k).sum()/fine.sum()*100 if len(fine)>=k and fine.sum()>0 else np.nan
+        columns = ['wind_code', 'mrg_long_bal', 'mkt_cap_ard', *STYLE.values()]
+        prior = store.frame('stock_daily', sessions[-1], columns) if sessions else pd.DataFrame()
+        prior_groups = stock_groups(prior.set_index('wind_code', drop=False)) if len(prior) else {}
+        expected = expected_codes(store, d, stocks, previous=(sessions[-1], prior) if sessions else None)
+        stocks = stocks.set_index('wind_code', drop=False)
+        if 'mrg_long_bal' not in stocks:
+            stocks['mrg_long_bal'] = np.nan
+        for scope, sub in stock_groups(stocks).items():
+            stamps = sub.get('margin_fetched_at_bjt', sub.get('fetched_at_bjt', pd.Series(dtype=str)))
+            row = dict(date=d, scope=scope, source='WSS 股票历史成分汇总', snapshot_members=len(sub),
+                       latest_fetch_bjt=stamps.max(), **scope_coverage(sub, expected, whole=scope=='ALL_A'))
+            fine = sub.mrg_long_bal.where(sub.mrg_long_bal.ge(0)).dropna()
+            previous = prior_groups.get(scope)
+            matched = pd.Series(dtype=float)
+            if previous is not None:
+                old = previous.mrg_long_bal.where(previous.mrg_long_bal.ge(0)).dropna()
+                common = old.index.intersection(fine.index)
+                matched = fine.loc[common] - old.loc[common]
+            row['comparable_members_1d'] = len(matched)
+            row['comparable_net_financing_1d_cny'] = matched.sum(min_count=1)
+            ok = row['margin_coverage_ok']
+            for field in MARGIN_FIELDS:
+                col = sub.get(field, pd.Series(dtype=float))
+                row[field+'_observed'] = col.count()
+                row[field] = col.sum(min_count=1) if ok else np.nan
+            for k in (5,10,20):
+                row[f'top{k}_financing_share_pct'] = (fine.nlargest(k).sum()/fine.sum()*100
+                                                       if ok and len(fine)>=k and fine.sum()>0 else np.nan)
             rows.append(row)
-    if total and total.get('close') is not None:
+    if total and total.get('close') is not None and total['close'] > 0:
         rows.append(dict(date=d,scope='EDB_M0075992',source='Wind EDB M0075992',wind_edb_code='M0075992',margin_combined_edb_raw=total['close'],amount_unit_multiplier_to_cny=1e8,margin_combined_cny=total['close']*1e8,request_id=total['request_id'],latest_fetch_bjt=total['fetched_at_bjt']))
-    if not rows:return pd.DataFrame()
-    f=pd.DataFrame(rows)
-    if 'mrg_long_bal' not in f:return f
-    past=store.history('margin_financing',d,20,['date','scope','mrg_long_bal','net_financing_1d_cny','index_return_pct'])
-    h=pd.concat([past,f],ignore_index=True).sort_values(['scope','date'])
-    for n in (1,5,20):h[f'net_financing_{n}d_cny']=h.groupby('scope').mrg_long_bal.diff(n)
-    idx=store.frame('index_daily',d).set_index('wind_code')
-    h['benchmark_code']=h.scope.map(lambda k:'000300.SH' if k in ('ALL_A','CAP_TOP300') else '000852.SH' if k=='CAP_BOTTOM1000' else k)
-    if 'ret_1d_pct' in idx:h.loc[h.date.eq(d),'index_return_pct']=h.loc[h.date.eq(d),'benchmark_code'].map(idx.ret_1d_pct)
-    h['balance_increase_on_index_decline']=(h.net_financing_1d_cny.gt(0)&h.index_return_pct.lt(0)).where(h.net_financing_1d_cny.notna()&h.index_return_pct.notna())
-    if 'mrg_long_amt' in h:h['financing_buy_minus_repay']=h.mrg_long_amt-h.mrg_long_repay
-    for _,grp in h.groupby('scope'):
-        valid=grp[['net_financing_1d_cny','index_return_pct']].dropna().tail(20)
-        if len(valid)==20:h.loc[grp.index[-1],'net_financing_return_corr_20d']=valid.iloc[:,0].corr(valid.iloc[:,1])
-    return h[h.date.eq(d)]
+    f = pd.DataFrame(rows)
+    if 'mrg_long_bal' not in f:
+        return f
+    columns = ['date','scope','mrg_long_bal','index_return_pct','margin_coverage_ok']
+    past = store.history('margin_financing', d, 20, columns)
+    # A missed session must not silently move the starting point of a difference.
+    history = past.set_index(['date','scope'])
+    balances = history.mrg_long_bal.mask(history.margin_coverage_ok.eq(False).fillna(False))
+    for n in (1,5,20):
+        lag = balances.xs(sessions[-n]) if len(sessions)>=n and sessions[-n] in history.index.levels[0] else {}
+        f[f'net_financing_{n}d_cny'] = f.mrg_long_bal - f.scope.map(lag)
+    idx = store.frame('index_daily',d,['wind_code','ret_1d_pct']).set_index('wind_code')
+    f['benchmark_code'] = f.scope.map(lambda k:'000300.SH' if k in ('ALL_A','CAP_TOP300') else '000852.SH' if k=='CAP_BOTTOM1000' else k)
+    f['index_return_pct'] = f.benchmark_code.map(idx.ret_1d_pct)
+    daily = f.net_financing_1d_cny
+    f['balance_increase_on_index_decline'] = (daily.gt(0) & f.index_return_pct.lt(0)).where(daily.notna() & f.index_return_pct.notna())
+    f['financing_buy_minus_repay'] = f.mrg_long_amt - f.mrg_long_repay
+    f['net_financing_return_corr_20d'] = np.nan
+    if len(sessions) == 20:
+        for ix, row in f.loc[daily.notna() & f.index_return_pct.notna()].iterrows():
+            keys = pd.MultiIndex.from_product([sessions, [row.scope]])
+            series = balances.reindex(keys)
+            if series.isna().any():
+                continue
+            changes = pd.Series([*series.tolist(), row.mrg_long_bal]).diff().iloc[1:]
+            returns = pd.Series([*history.index_return_pct.reindex(keys).tolist()[1:], row.index_return_pct])
+            if returns.notna().all() and changes.nunique()>1 and returns.nunique()>1:
+                f.loc[ix,'net_financing_return_corr_20d'] = changes.reset_index(drop=True).corr(returns)
+    return f
 
 
-def rebuild_margins(store, day):
-    """Recompute group membership and rolling changes, retaining the dated EDB row."""
-    entry = store.status('margin_financing', day)
-    original = store.frame('margin_financing', day)
+def rebuild_margins(store, day, total=None, *, checked_window=None, failures=()):
+    """Replace derived columns (including nulls) without losing a dated EDB disclosure."""
+    old = store.frame('margin_financing', day)
     stocks = store.frame('stock_daily', day)
-    if original.empty or stocks.empty:
-        return
-    groups = margins(store, day, stocks, None)
-    external = original[~original.scope.isin(groups.scope)]
-    result = pd.concat([groups, external], ignore_index=True)
-    store.put('margin_financing', day, result, ['date', 'scope'], replace_rows=True,
-              status=entry.get('status', 'complete'), reason=entry.get('reason', ''),
-              checked_window=entry.get('checked_window_bjt'))
+    result = margins(store, day, stocks, total)
+    if not total and len(old):
+        edb = old.loc[old.scope.eq('EDB_M0075992') & old.margin_combined_cny.gt(0)]
+        if len(edb):
+            result = pd.concat([result, edb], ignore_index=True)
+    if result.empty:
+        store.mark('margin_financing', day, 'deferred', '逐股余额及市场两融总额待披露', checked_window=checked_window)
+        return 0
+    check, status, reason = coverage_metadata(store, day, result, reference_day(store, day))
+    if failures:
+        reason = (reason+' '+str(sorted(set(failures),key=str))).strip()
+    return store.put('margin_financing', day, result, ['date', 'scope'], replace_rows=True,
+                     status=status, reason=reason, margin_coverage=check,
+                     checked_window=checked_window if status == 'deferred' else None)
 
 
 def member_features(store,d,frame):

@@ -16,6 +16,7 @@ from equity_screen import validate_screen
 from equity_timing import RunTiming
 from equity_validate import PublicationValidation, validate
 from equity_minutes import FUTURES_MINUTES, needs_position_repair, repair_positions
+from equity_margin import LOCAL_MARGIN, audit_margin, current_check
 from equity_option_repair import OPTION_REPAIR_COLUMNS, option_gaps
 from equity_stock_repair import stock_gaps, sector_gaps, repair_quotes
 
@@ -87,7 +88,7 @@ def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=F
     def add(day,module,why):
         if module in selected and day<=through and (not one_day or one_day==day):
             state=store.status(module,day)
-            if day not in recent and state.get('reason','').startswith('待补字段 '):
+            if day not in recent and (module == 'margin_financing' or state.get('reason','').startswith('待补字段 ')):
                 return
             if window and not retry_pending:
                 if state.get('status')=='unavailable':
@@ -116,6 +117,12 @@ def plan(store,days,through,only=None,one_day=None,*,window=None,retry_pending=F
     for day in recent:
         if day <= through:
             audit_day(store, day, selected, add, window[:10] if window else through)
+            if 'margin_financing' in selected:
+                why = audit_margin(store, day, window, retry_pending)
+                if why == LOCAL_MARGIN:
+                    work.setdefault(day, {})['margin_financing'] = why
+                elif why:
+                    add(day, 'margin_financing', why)
     return {day:{m:row[m] for m in MODS if m in row} for day,row in sorted(work.items())}
 
 
@@ -126,10 +133,10 @@ def append(old,new,keys):
     return new.set_index(keys).combine_first(old.set_index(keys)).reset_index()
 
 
-def run_module(module,src,timing=None):
+def run_module(module,src,timing=None,*,refresh_margin=False):
     timing = timing or RunTiming()
     store,d=src.store,src.d
-    old=store.frame(module,d)
+    old=store.frame(module,d) if module != 'margin_financing' else None
     previous = store.status(module, d)
     keys=TWO
     reason=''
@@ -255,22 +262,14 @@ def run_module(module,src,timing=None):
             store.mark(module,d,'deferred','ETF口径在后续手动启动时按已结束的披露日确认');return 0
     elif module=='margin_financing':
         patch,edb=src.margin()
-        if not len(patch) and not edb and len(old):
-            has_total='margin_combined_cny' in old and old.loc[old.scope.eq('EDB_M0075992'),'margin_combined_cny'].notna().any()
-            has_stocks='mrg_long_bal' in old and old.loc[old.scope.eq('ALL_A'),'mrg_long_bal'].notna().any()
-            store.mark(module,d,'complete' if has_total and has_stocks else 'deferred','no new dated balance in this run')
+        if patch.empty and not edb and not refresh_margin and current_check(store, d) and not src.failures:
             return 0
         if len(patch):
             stock_entry = store.status('stock_daily',d)
             store.put('stock_daily',d,patch,TWO,status=stock_entry.get('status','complete'),
                       reason=stock_entry.get('reason',''),checked_window=stock_entry.get('checked_window_bjt'))
         with timing.stage('derived', day=d, module=module):
-            f=features.margins(store,d,store.frame('stock_daily',d),edb);keys=['date','scope']
-        main=f[f.scope.eq('ALL_A')] if 'scope' in f else pd.DataFrame()
-        has_edb=bool(edb) or (len(old) and 'margin_combined_cny' in old and old.loc[old.scope.eq('EDB_M0075992'),'margin_combined_cny'].notna().any())
-        if not len(main) or pd.isna(main.iloc[0].get('mrg_long_bal')) or not has_edb:
-            status='deferred'
-            reason='逐股融资余额或市场两融总额尚未齐备'
+            return features.rebuild_margins(store, d, edb, failures=src.failures)
     elif module=='options_surface':
         from enhanced_build import option_analytics
         f=src.options()
@@ -338,11 +337,23 @@ def run(store,api,work,asof,*,window=None,timing=None):
 def collect_modules(store, api, work, asof, window, timing):
     timing = timing or RunTiming()
     errors=[]
-    funding_changes={'etf_flow':set(),'margin_financing':set()}
+    etf_changes = set()
+    margin_refresh = set()
+    # Interleave source repairs with forward recalculation in date order. A day
+    # hit by several overlapping windows is rebuilt exactly once.
+    margin_dates = store.dates('margin_financing')
+    candidates = set(work)
+    for start, tasks in work.items():
+        if {'margin_financing', 'stock_daily', 'index_daily'} & tasks.keys():
+            candidates.update([d for d in margin_dates if d > start][:20])
     cap_changes = set()
     rank_changes = set()
-    for day in sorted(work):
-        modules = dict(work[day])
+    for day in sorted(candidates):
+        modules = dict(work.get(day, {}))
+        if day in margin_refresh:
+            modules.setdefault('margin_financing', LOCAL_MARGIN)
+        if not modules:
+            continue
         # A targeted source correction also refreshes its local projections.
         if 'stock_daily' in modules and store.path('market_breadth', day):
             modules.setdefault('market_breadth', '重算市场广度')
@@ -357,7 +368,14 @@ def collect_modules(store, api, work, asof, window, timing):
             before = previous.get('observed', {})
             with timing.stage('module', day=day, module=module) as event:
                 try:
-                    count=run_module(module,src,timing)
+                    local_margin = module == 'margin_financing' and modules[module] == LOCAL_MARGIN
+                    if module == 'margin_financing':
+                        previous_check = current_check(store, day)
+                        source_before = store.path('stock_daily', day)
+                    if local_margin:
+                        count = features.rebuild_margins(store, day, checked_window=previous.get('checked_window_bjt'))
+                    else:
+                        count=run_module(module,src,timing,refresh_margin=day in margin_refresh)
                     entry=store.status(module,day)
                     # An optional WST book failure does not invalidate the dated WSS check.
                     failed = any(method != 'wst' for method, _ in src.failures)
@@ -367,9 +385,19 @@ def collect_modules(store, api, work, asof, window, timing):
                             checked = asof
                         if checked:
                             entry['untraded_close_checked_bjt'] = checked
-                    if window and entry.get('status') in ('deferred', 'partial') and not failed:
+                    if window and entry.get('status') in ('deferred', 'partial') and not failed and not local_margin:
                         store.mark(module,day,entry['status'],entry.get('reason',''),checked_window=window)
-                    if count and module in funding_changes:funding_changes[module].add(day)
+                    if count and previous.get('sha256') != entry.get('sha256'):
+                        if module == 'etf_flow':
+                            etf_changes.add(day)
+                        if module in ('stock_daily', 'index_daily') and store.path('margin_financing', day):
+                            modules.setdefault('margin_financing', LOCAL_MARGIN)
+                            margin_refresh.add(day)
+                            if module == 'index_daily':
+                                margin_refresh.update([d for d in margin_dates if d > day][:19])
+                        if module == 'margin_financing' and (not previous_check or
+                                                            store.path('stock_daily', day) != source_before):
+                            margin_refresh.update([d for d in margin_dates if d > day][:20])
                     if count and (previous.get('path') or day <= store.cutoff):
                         observed = entry['observed']
                         if module == 'stock_daily' and observed.get('mkt_cap_ard', 0) > before.get('mkt_cap_ard',0):
@@ -379,7 +407,7 @@ def collect_modules(store, api, work, asof, window, timing):
                     event.update(status=store.status(module,day).get('status'), rows=count)
                     print(day,module,event['status'],count,flush=True)
                 except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
-                    if module in FIELD_AUDITS or module in ('market_breadth', 'futures_basis_spread'):
+                    if module in FIELD_AUDITS or module in ('market_breadth', 'futures_basis_spread', 'margin_financing'):
                         raise
                     store.mark(module,day,'partial',str(exc))
                     errors.append((day,module,str(exc)))
@@ -398,11 +426,6 @@ def collect_modules(store, api, work, asof, window, timing):
         except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
             raise RuntimeError(f'{day} 派生指标重算失败') from exc
 
-    for day in sorted(cap_changes):
-        if day not in funding_changes['margin_financing'] and store.path('margin_financing', day):
-            features.rebuild_margins(store, day)
-            funding_changes['margin_financing'].add(day)
-
     for module, changed, horizon, calculate in (
         ('sector_rotation', rank_changes, 4, features.sector_rolling),
         ('market_breadth', cap_changes, 19, features.breadth_rolling),
@@ -419,27 +442,18 @@ def collect_modules(store, api, work, asof, window, timing):
                 store.put(module, day, frame, keys, replace_rows=True,
                           status=entry.get('status','complete'), reason=entry.get('reason',''),
                           checked_window=entry.get('checked_window_bjt'))
-    # Late fund disclosures can change windows already published on later dates.
-    for module,changed in funding_changes.items():
-        if not changed:continue
-        dates=store.dates(module);affected=set()
-        for day in changed:affected.update([x for x in dates if x>day][:(60 if module=='etf_flow' else 20)])
-        for day in sorted(affected if module=='margin_financing' else affected-changed):
-            try:
-                with timing.stage('derived', day=day, module=module, operation='rolling'):
-                    f=store.frame(module,day)
-                    prior_state=store.status(module,day)
-                    metadata=dict(status=prior_state.get('status','complete'),reason=prior_state.get('reason',''),
-                                  checked_window=prior_state.get('checked_window_bjt'),replace_rows=True)
-                    if module=='etf_flow':
-                        f['nav_source_confirmed']=f.get('nav_source_confirmed',pd.Series(day<asof,index=f.index)).fillna(day<asof)
-                        f=features.etf(store,day,f)
-                        store.put(module,day,f,TWO,**metadata)
-                        features.etf_groups(store,day)
-                    else:
-                        features.rebuild_margins(store, day)
-            except (OSError,ValueError,RuntimeError,KeyError,TypeError,ArithmeticError) as exc:
-                raise RuntimeError(f'{module} {day} 滚动指标重算失败') from exc
+    if etf_changes:
+        dates = store.dates('etf_flow')
+        affected = {d for start in etf_changes for d in [t for t in dates if t > start][:60]}
+        for day in sorted(affected - etf_changes):
+            with timing.stage('derived', day=day, module='etf_flow', operation='rolling'):
+                prior = store.status('etf_flow', day)
+                f = store.frame('etf_flow', day)
+                f['nav_source_confirmed'] = f.get('nav_source_confirmed',pd.Series(day<asof,index=f.index)).fillna(day<asof)
+                f = features.etf(store,day,f)
+                store.put('etf_flow',day,f,TWO,status=prior.get('status','complete'),reason=prior.get('reason',''),
+                          checked_window=prior.get('checked_window_bjt'),replace_rows=True)
+                features.etf_groups(store,day)
     return errors
 
 
@@ -482,7 +496,7 @@ def collect_or_plan(store,args,parser,timing):
     if not work:
         print(f'截至 {through}，当前清单已覆盖本轮可更新项，行情取数 0 项。',flush=True)
     if args.command=='plan' or not work:return 0
-    needs_wind = any(module not in ('market_breadth', 'futures_basis_spread') and why != LOCAL_POSITIONS
+    needs_wind = any(module not in ('market_breadth', 'futures_basis_spread') and why not in (LOCAL_POSITIONS, LOCAL_MARGIN)
                      for modules in work.values() for module, why in modules.items())
     if api is None and needs_wind:
         with timing.stage('wind_connect'):

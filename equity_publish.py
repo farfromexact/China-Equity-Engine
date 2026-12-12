@@ -10,9 +10,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from equity_store import Store, publication_lock
-from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST, outputs_for
+from equity_screen import RADAR_MANIFEST_PATH, SCREEN_PATH, SOURCE_MANIFEST, outputs_for, verified_bytes
 from equity_stock_screen import STOCK_OUTPUTS
-from equity_validate import active_partitions
+from equity_validate import active_partitions, verify_partition
 
 
 MAIN = 'refs/heads/main'
@@ -134,6 +134,18 @@ def readme_status(state):
     lines = [f'指数日线最近交易日 **{asof}**。增量清单含 **{active}** 个有效分区。'
              f'按模块和源日期计，部分取得 {counts[0]} 项，待披露或待收盘 {counts[1]} 项，'
              f'无权限或不可用 {counts[2]} 项。']
+    margins = modules.get('margin_financing', {})
+    check = margins.get(asof, {}).get('margin_coverage', {})
+    if check.get('exchanges'):
+        pairs = check['exchanges']
+        matched = '、'.join(f"{label} {pairs[m]['matched']}/{pairs[m]['expected']}"
+                           for m, label in [('SH','沪市'),('SZ','深市'),('BJ','北交所')])
+        latest = max((day for day, row in margins.items() if day <= asof and row.get('status') == 'complete'
+                      and row.get('margin_coverage', {}).get('ok') and row['margin_coverage'].get('edb')),
+                     default='暂无')
+        lines.extend(['', f"**两融**　最近完整日期 {latest}。{asof} 融资余额匹配上期样本 {matched}。"
+                      f"市场两融总额{'已取得' if check['edb'] else '待披露'}。"
+                      + ('' if check['ok'] else '全 A 覆盖不足，相关总量和变动留空。')])
 
     tables = (
         (('个股市值', 'stock_daily', 'mkt_cap_ard'),
@@ -281,6 +293,61 @@ def merge_entry(root, base, local, remote, head, upstream, label):
     return three_way(base, local, remote, label)
 
 
+def merged_margin_dates(state, parents):
+    """A new date on terminal B may depend on an older correction from A."""
+    def digest(snapshot, module, day):
+        return snapshot.get('modules', {}).get(module, {}).get(day, {}).get('sha256')
+
+    modules = state['modules']
+    dates = sorted(set(state.get('calendar', [])) | set(modules.get('margin_financing', {})))
+    for i, day in enumerate(dates):
+        entry = modules.get('margin_financing', {}).get(day, {})
+        if not entry.get('margin_coverage'):
+            continue
+        window = dates[max(0, i-20):i+1]
+        def matches(parent):
+            if digest(parent, 'margin_financing', day) != entry.get('sha256'):
+                return False
+            return all(digest(parent, mod, d) == digest(state, mod, d)
+                       for d in window for mod in ('stock_daily','index_daily'))
+        if not any(matches(parent) for parent in parents):
+            yield day
+
+
+def stage_merged_margins(root, index, folder, state, parents, read):
+    """Use the merged Git blobs as the only source for incremental inputs."""
+    from equity_features import rebuild_margins
+    dates = list(merged_margin_dates(state, parents))
+    if not dates:
+        return
+    class MergedStore(Store):
+        def frame(self, module, day, columns=None):
+            entry = self.status(module, day)
+            if entry.get('path'):
+                path = self.live/entry['path']
+                if not path.resolve().is_relative_to(self.live):
+                    raise GitError('Invalid merged margin source path')
+                if not path.is_file():
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(verified_bytes(read, 'data/'+entry['path'],entry['sha256']))
+            return super().frame(module, day, columns)
+
+    store = MergedStore(folder/'data')
+    store.state = state
+    store.save()
+    # Materialize only the immutable partitions needed by the affected windows.
+    with store.batch():
+        for day in dates:
+            prior = store.status('margin_financing',day)
+            rebuild_margins(store,day,checked_window=prior.get('checked_window_bjt'))
+            row = store.status('margin_financing',day)
+            name = 'data/'+row['path']
+            raw = (store.live/row['path']).read_bytes()
+            verify_partition(raw,name,day,row)
+            index_file(root,name,raw,index)
+    state['modules']['margin_financing'] = store.state['modules']['margin_financing']
+
+
 def merged_snapshot_tree(root, base, head, upstream, validation):
     # Resolve raw entries before rebuilding the generated files from the combined tree.
     result = subprocess.run(['git','merge-tree','--write-tree','--name-only','--no-messages',
@@ -326,6 +393,10 @@ def merged_snapshot_tree(root, base, head, upstream, validation):
         index = folder/'index'
         candidate = tree.decode()
         git(root, 'read-tree', candidate, index=index)
+        if state['modules'].get('margin_financing'):
+            with tree_reader(root, candidate) as read:
+                stage_merged_margins(root, index, folder, state, states[1:], read)
+            candidate = git(root, 'write-tree', index=index).decode().strip()
         with tree_reader(root, candidate) as read:
             stage_screen(root, index, state, read, validation)
         index_file(root,'README.md',render_readme(doc,readme_status(state)),index)

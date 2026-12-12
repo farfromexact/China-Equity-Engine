@@ -43,7 +43,7 @@ def valid_quote(field, value):
         return False
     if field in ('mkt_cap_ard', 'close', 'us_impliedvol'):
         return value > 0
-    if field in ('amt', 'turn', 'oi', 'volume', 'gamma', 'vega'):
+    if field in ('amt', 'turn', 'oi', 'volume', 'gamma', 'vega') or field.startswith(('mrg_', 'margin_')):
         return value >= 0
     if field == 'maxupordown':
         return value in (-1, 0, 1)

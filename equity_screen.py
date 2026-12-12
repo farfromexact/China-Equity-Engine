@@ -10,6 +10,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from equity_collect import INDICES
+from equity_margin import MARKETS
 from equity_stock_screen import STOCK_OUTPUTS, STOCK_PATH, file_ref, stock_outputs
 from equity_store import BASE, ROOT
 
@@ -156,11 +157,11 @@ def observed_value(row, field):
     return None if isinstance(value, float) and not math.isfinite(value) else value
 
 
-def describe(block, rows, fields, time_field, partition_rows):
+def describe(block, rows, fields, time_field, partition_rows, *, check_each_row=True):
     observed = {field: sum(observed_value(row, field) is not None for row in rows) for field in fields}
     block['coverage'] = {'partition_rows': partition_rows, 'selected_rows': len(rows), 'observed': observed}
     for field, count in observed.items():
-        if count < len(rows):
+        if check_each_row and count < len(rows):
             block['gaps'].append(f'{field}: {count}/{len(rows)} observed')
     if time_field:
         sources = [time_field]
@@ -180,6 +181,69 @@ def describe(block, rows, fields, time_field, partition_rows):
 
 def project(row, fields):
     return {f: observed_value(row, f) for f in fields}
+
+
+def margin_source_current(state, day, check):
+    stock = state['modules'].get('stock_daily', {}).get(day, {})
+    return check.get('stock_sha256') == stock.get('sha256')
+
+
+def describe_margin(state, block, rows):
+    """WSS groups and the dated EDB series have different coverage denominators."""
+    groups = {row['scope']: row for row in rows}
+    if len(groups) != len(rows):
+        raise ValueError(f"Duplicate margin scope on {block['source_date']}")
+    time_field, fields = DRILLDOWN['margin_financing']
+    describe(block, rows, fields, time_field, len(rows), check_each_row=False)
+    main = groups.get('ALL_A', {})
+    day = block['source_date']
+    entry = state['modules'].get('margin_financing', {}).get(day, {})
+    check = entry.get('margin_coverage', {})
+    current = margin_source_current(state, day, check)
+    covered = current and main.get('margin_coverage_ok') is True
+    balances = observed_value(main, 'mrg_long_bal_observed')
+    exchanges = {
+        market: {key: observed_value(main, f'margin_{market.lower()}_{key}')
+                 for key in ('observed', 'expected', 'matched')}
+        for market in MARKETS
+    }
+    block['coverage'].update(margin_coverage_ok=covered, mrg_long_bal_observed=balances,
+                             by_exchange=exchanges, reference_date=check.get('reference_date'))
+    if not current:
+        block['gaps'].append('逐股分区已修订，两融覆盖和共同样本变动待重算。')
+    elif not covered:
+        block['gaps'].append('逐股融资余额覆盖不足，全市场变动待确认。')
+    total = observed_value(groups.get('EDB_M0075992', {}), 'margin_combined_cny')
+    edb_ok = total is not None and total > 0
+    block['edb_status'] = 'available' if edb_ok else 'missing'
+    if not edb_ok:
+        block['gaps'].append('Wind EDB M0075992 当日两融余额待披露。')
+    members = observed_value(main, 'comparable_members_1d') if current else None
+    change = observed_value(main, 'comparable_net_financing_1d_cny')
+    block['comparable_sample'] = {
+        'members_1d': members,
+        'net_financing_1d_cny': change if members and balances and 0 < members <= balances else None,
+        'basis': '仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。',
+    }
+    if block['status'] == 'complete' and not (covered and edb_ok):
+        block['status'] = 'partial'
+    block['latest_complete_date'] = block['source_date'] if block['status'] == 'complete' else None
+
+
+def previous_margin(state, baseline, read, day):
+    """Read only the most recent complete partition qualified by the manifest."""
+    entries = state['modules'].get('margin_financing', {})
+    previous = max((d for d, entry in entries.items()
+                    if d < day and entry.get('path') and entry.get('status') == 'complete'
+                    and entry.get('margin_coverage', {}).get('ok') is True
+                    and entry['margin_coverage'].get('edb') is True
+                    and margin_source_current(state, d, entry['margin_coverage'])), default=None)
+    if previous:
+        prior, rows = section_source(state, baseline, read, 'margin_financing', previous)
+        describe_margin(state, prior, rows)
+        if prior['latest_complete_date']:
+            return prior
+    return None
 
 
 def build_screen(state, read, stock_files=None):
@@ -247,7 +311,10 @@ def build_screen(state, read, stock_files=None):
     sector_names = {}
     for module, (time_field, fields) in DRILLDOWN.items():
         block, rows = section_source(state, baseline, read, module, day)
-        describe(block, rows, fields, time_field, len(rows))
+        if module == 'margin_financing' and rows and 'margin_coverage_ok' in rows[0]:
+            describe_margin(state, block, rows)
+        else:
+            describe(block, rows, fields, time_field, len(rows))
         if module == 'sector_rotation':
             sector_names = {r['wind_code']: r.get('industry_name') for r in rows if r.get('level') == 1}
         if module == 'etf_flow':
@@ -262,6 +329,12 @@ def build_screen(state, read, stock_files=None):
                         'analysis/style_relative_performance': (None, STYLE), **DRILLDOWN}
     for module, block in blocks.items():
         if block['coverage']['selected_rows'] and block['status'] in ('complete', 'baseline'):
+            continue
+        if module == 'margin_financing' and 'latest_complete_date' in block:
+            prior = previous_margin(state, baseline, read, day)
+            if prior:
+                block['previous_available'] = prior
+                block['latest_complete_date'] = prior['source_date']
             continue
         days = {d for (m, d) in baseline if m == module and d < day}
         days.update(d for d, e in state['modules'].get(module, {}).items() if d < day and e.get('path'))

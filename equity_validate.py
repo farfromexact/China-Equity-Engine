@@ -44,6 +44,24 @@ def verify_partition(raw, path, day, row):
             or keys.duplicated().any() or row.get('observed', observed) != observed
             or any(str(value) != day for value in source_dates)):
         raise ValueError(f'Invalid keys, source date, row count or coverage: {path}')
+    if 'margin_coverage' in row:
+        check = row['margin_coverage']
+        guarded = ('mrg_long_bal','net_financing_1d_cny','net_financing_5d_cny','net_financing_20d_cny',
+                   'net_financing_return_corr_20d','balance_increase_on_index_decline',
+                   'financing_buy_minus_repay','top5_financing_share_pct','top10_financing_share_pct',
+                   'top20_financing_share_pct')
+        groups = {r['scope']: r for r in table.to_pylist()}
+        main = groups.get('ALL_A', {})
+        total = groups.get('EDB_M0075992', {}).get('margin_combined_cny')
+        if (check['ok'] != bool(main.get('margin_coverage_ok'))
+                or check['observed'] != main.get('mrg_long_bal_observed', 0)
+                or check['edb'] != bool(total and total > 0)
+                or (row['status'] == 'complete' and not (check['ok'] and check['edb']))):
+            raise ValueError(f'Inconsistent margin disclosure: {path}')
+        for scope, group in groups.items():
+            if scope != 'EDB_M0075992' and not group.get('margin_coverage_ok'):
+                if any(group.get(key) is not None for key in guarded):
+                    raise ValueError(f'Incomplete margin sample used for {scope}: {path}')
 
 
 def validate_inventory(meta):
@@ -98,6 +116,8 @@ class PublicationValidation:
                 if not blob:
                     raise FileNotFoundError(path)
                 proof = [blob, row['sha256'], row['rows'], row['keys'], row.get('observed')]
+                if 'margin_coverage' in row:
+                    proof.extend([row['margin_coverage'], row['status']])
                 if self.proofs.get(path) != proof:
                     raw = read(path)
                     if raw is None:

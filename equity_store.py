@@ -157,7 +157,7 @@ class Store:
             self.save()
 
     def put(self,module,day,frame,keys,*,status='complete',reason='',replace_rows=False,checked_window=None,
-            expected_entry=None):
+            expected_entry=None,margin_coverage=None):
         if frame.empty:
             self.mark(module,day,status,reason,checked_window=checked_window)
             return 0
@@ -216,6 +216,8 @@ class Store:
                     observed={c:len(table)-table[c].null_count for c in table.column_names})
                 if checked_window is not None:
                     self.state['modules'][module][day]['checked_window_bjt']=checked_window
+                if margin_coverage is not None:
+                    self.state['modules'][module][day]['margin_coverage']=margin_coverage
                 self.save()
             finally:
                 staging.unlink(missing_ok=True)

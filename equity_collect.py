@@ -8,7 +8,9 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+from equity_margin import expected_codes
 from equity_minutes import normalize_positions
+from equity_stock_repair import valid_quote, wss_patch
 from equity_store import BASE, PACK, read_json
 from equity_wind import now
 from equity_option_repair import repair_options
@@ -418,27 +420,40 @@ class Source:
         return checked(pd.DataFrame(items))
 
     def margin(self):
-        stocks=self.store.frame('stock_daily',self.d)
-        old=self.store.frame('margin_financing',self.d)
-        edb_known=len(old) and 'margin_combined_cny' in old and old.loc[old.scope.eq('EDB_M0075992'),'margin_combined_cny'].notna().any()
-        total=None if edb_known else self.daily('M0075992','close',method='edb')
+        old = self.store.frame('margin_financing', self.d)
+        totals = old.reindex(columns=['date', 'scope', 'margin_combined_cny'])
+        dated = totals.date.eq(self.d) & totals.scope.eq('EDB_M0075992')
+        edb_known = any(valid_quote('close', value) for value in totals.loc[dated, 'margin_combined_cny'])
+        total = None if edb_known else self.daily('M0075992', 'close', method='edb')
+        if total and (total.get('date') != self.d or not valid_quote('close', total.get('close'))):
+            total = {}
         # A same-day EDB value can still be the most recent disclosure carried at the requested date.
-        if total and self.d==self.today:
-            prev=self.store.history('margin_financing',self.d,1,['scope','margin_combined_edb_raw'])
-            last=prev.loc[prev.scope.eq('EDB_M0075992'),'margin_combined_edb_raw'].dropna()
-            if len(last) and total.get('close')==last.iloc[-1]:total={}
-        if stocks.empty:return pd.DataFrame(),total
-        fields=[c for c in MARGIN_FIELDS if c in stocks]
-        # Balances and transactions can legitimately be blank for non-marginable names.
-        # Retry missing eligible securities only where a prior dated balance exists.
-        older=self.store.history('stock_daily',self.d,1,['wind_code','mrg_long_bal'])
-        eligible=set(older.dropna(subset=['mrg_long_bal']).wind_code) if len(older) else set()
-        missing=stocks.wind_code if not fields or not stocks[fields].notna().any().any() else stocks[stocks.wind_code.isin(eligible)&stocks.mrg_long_bal.isna()].wind_code
-        extra=self.wss(missing,MARGIN_FIELDS)
-        if len(extra):
-            for field in MARGIN_FIELDS:extra[field+'_request_id']=extra.request_id.where(extra[field].notna())
-            extra=extra.drop(columns=['request_id','fetched_at_bjt']).assign(margin_fetched_at_bjt=now())
-        return extra,total
+        if total and self.d == self.today:
+            prev = self.store.history('margin_financing', self.d, 1, ['scope', 'margin_combined_edb_raw'])
+            last = prev.loc[prev.scope.eq('EDB_M0075992'), 'margin_combined_edb_raw'].dropna()
+            if len(last) and total['close'] == last.iloc[-1]:
+                total = {}
+
+        coverage = self.store.status('margin_financing', self.d).get('margin_coverage', {})
+        stock_sha = self.store.status('stock_daily', self.d).get('sha256')
+        if coverage.get('ok') is True and stock_sha and coverage.get('stock_sha256') == stock_sha:
+            return pd.DataFrame(), total
+        stocks = self.store.frame('stock_daily', self.d)
+        if stocks.empty:
+            return pd.DataFrame(), total
+        known = stocks.set_index('wind_code').reindex(columns=MARGIN_FIELDS)
+        # Discover the full universe once. Later runs target only unresolved
+        # balances in the expected universe, preserving previously observed cells.
+        if known.notna().any().any():
+            expected = expected_codes(self.store, self.d, stocks)
+            known = known.loc[known.index.isin(expected) & known.mrg_long_bal.isna()]
+        gaps = {field: known.index[known[field].isna()].tolist() for field in MARGIN_FIELDS}
+        patch = wss_patch(self, gaps)
+        if len(patch):
+            # All fields for one security share a single WSS receipt.
+            stamps = patch.filter(regex='_fetched_at_bjt$')
+            patch['margin_fetched_at_bjt'] = stamps.bfill(axis=1).iloc[:, 0]
+        return patch, total
 
     def options(self):
         under=read_json(PACK/'process'/'option_underlyings.json',[])
