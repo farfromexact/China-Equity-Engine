@@ -854,9 +854,9 @@
     },
     "margin_financing": {
       "2026-12-01": {
-        "path": "margin_financing/trade_date=2026-12-01/part-6ee964b07e489805d9b2.parquet",
+        "path": "margin_financing/trade_date=2026-12-01/part-0bfcdb6f2a3b7ae31e03.parquet",
         "rows": 6,
-        "sha256": "6ee964b07e489805d9b2817a42afecf7371ce09cc9793feee3a07f3024706cb9",
+        "sha256": "0bfcdb6f2a3b7ae31e03df243f334f323c2483177f54896eb304d26d379f37c3",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -871,28 +871,28 @@
           "latest_fetch_bjt": 6,
           "mrg_long_bal": 5,
           "mrg_long_bal_observed": 5,
-          "mrg_long_bal_queried": 5,
+          "mrg_long_bal_queried": 0,
           "mrg_short_bal": 5,
           "mrg_short_bal_observed": 5,
-          "mrg_short_bal_queried": 5,
+          "mrg_short_bal_queried": 0,
           "mrg_long_amt": 5,
           "mrg_long_amt_observed": 5,
-          "mrg_long_amt_queried": 5,
+          "mrg_long_amt_queried": 0,
           "mrg_long_repay": 5,
           "mrg_long_repay_observed": 5,
-          "mrg_long_repay_queried": 5,
+          "mrg_long_repay_queried": 0,
           "mrg_short_vol": 5,
           "mrg_short_vol_observed": 5,
-          "mrg_short_vol_queried": 5,
+          "mrg_short_vol_queried": 0,
           "mrg_short_vol_repay": 5,
           "mrg_short_vol_repay_observed": 5,
-          "mrg_short_vol_repay_queried": 5,
+          "mrg_short_vol_repay_queried": 0,
           "margin_saletradingamount": 5,
           "margin_saletradingamount_observed": 5,
-          "margin_saletradingamount_queried": 5,
+          "margin_saletradingamount_queried": 0,
           "margin_salerepayamount": 5,
           "margin_salerepayamount_observed": 5,
-          "margin_salerepayamount_queried": 5,
+          "margin_salerepayamount_queried": 0,
           "top5_financing_share_pct": 5,
           "top10_financing_share_pct": 5,
           "top20_financing_share_pct": 5,
@@ -908,13 +908,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 5,
+          "margin_sh_observed": 5,
+          "margin_sh_matched": 5,
+          "margin_sz_expected": 5,
+          "margin_sz_observed": 5,
+          "margin_sz_matched": 5,
+          "margin_bj_expected": 5,
+          "margin_bj_observed": 5,
+          "margin_bj_matched": 5,
+          "margin_coverage_ok": 5,
+          "comparable_members_1d": 5,
+          "comparable_net_financing_1d_cny": 5
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "4511c1a390e7129ff4d84ef5cb54ef29bf605f92adb4f2ba8d6d0995b02fcab8",
+          "reference_date": "2026-11-30",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1681,
+              "expected": 1681,
+              "matched": 1681
+            },
+            "SZ": {
+              "observed": 1860,
+              "expected": 1860,
+              "matched": 1860
+            },
+            "BJ": {
+              "observed": 354,
+              "expected": 354,
+              "matched": 354
+            }
+          },
+          "observed": 3895
         }
       },
       "2026-12-02": {
-        "path": "margin_financing/trade_date=2026-12-02/part-4285e33a219f1247ae9a.parquet",
+        "path": "margin_financing/trade_date=2026-12-02/part-22661bb159f39cb2e40c.parquet",
         "rows": 11,
-        "sha256": "4285e33a219f1247ae9ae5242e2be47d9270fade2e03bb04948a4cafc7e8297b",
+        "sha256": "22661bb159f39cb2e40c576ee80c1f1b8b87f8623b6f81c7d2742a99e4429658",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -966,13 +1003,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 5
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "43ebe0a5990b28c562fe8a853f1c2639bdad1ff10948d1fc437be79a4ba33129",
+          "reference_date": "2026-12-01",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1681,
+              "matched": 1681
+            },
+            "SZ": {
+              "observed": 1859,
+              "expected": 1860,
+              "matched": 1859
+            },
+            "BJ": {
+              "observed": 354,
+              "expected": 354,
+              "matched": 354
+            }
+          },
+          "observed": 3895
         }
       },
       "2026-12-03": {
-        "path": "margin_financing/trade_date=2026-12-03/part-69ff0cfcb756030cb9ff.parquet",
+        "path": "margin_financing/trade_date=2026-12-03/part-7bfed3f7ad78fd4c73e6.parquet",
         "rows": 11,
-        "sha256": "69ff0cfcb756030cb9ff230046a5384024516242221896e97134bd989cd207d3",
+        "sha256": "7bfed3f7ad78fd4c73e6e98f9c911a0361d44baea52b6cb8f33a7ea35b13b28f",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1024,13 +1098,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "d484b77dfc30b2bf44c6facebf225d1214ae5b81089aa89128e05f4f81fe657e",
+          "reference_date": "2026-12-02",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1859,
+              "expected": 1859,
+              "matched": 1859
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 354,
+              "matched": 354
+            }
+          },
+          "observed": 3896
         }
       },
       "2026-12-04": {
-        "path": "margin_financing/trade_date=2026-12-04/part-c6dc976a92667c4d78de.parquet",
+        "path": "margin_financing/trade_date=2026-12-04/part-399c14d645f8dde436c8.parquet",
         "rows": 11,
-        "sha256": "c6dc976a92667c4d78de73c8e28458c45bbb05812e056146a440640ba49e2440",
+        "sha256": "399c14d645f8dde436c8326b4455542834ec10e7887870d234b388fd0f846b6d",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1082,13 +1193,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "101f1f568377acbaff2c4a382f269fe25776ddd72c04fd6c7ff435e4b6296856",
+          "reference_date": "2026-12-03",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1858,
+              "expected": 1859,
+              "matched": 1858
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 355,
+              "matched": 355
+            }
+          },
+          "observed": 3895
         }
       },
       "2026-12-07": {
-        "path": "margin_financing/trade_date=2026-12-07/part-84563d4eb19205723012.parquet",
+        "path": "margin_financing/trade_date=2026-12-07/part-8fc16075c85adcf9ce88.parquet",
         "rows": 11,
-        "sha256": "84563d4eb19205723012376960b51666c318c314c7771854811e0755f9d6d6ce",
+        "sha256": "8fc16075c85adcf9ce8864f199654b30b3444187539b4b178c0bc95f215e396f",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1140,13 +1288,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "ae853f10c395d42a628542b4bb3f861535320ec03f14824e6763cdefbbf2e547",
+          "reference_date": "2026-12-04",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1858,
+              "expected": 1858,
+              "matched": 1858
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 355,
+              "matched": 355
+            }
+          },
+          "observed": 3895
         }
       },
       "2026-12-08": {
-        "path": "margin_financing/trade_date=2026-12-08/part-2daad38244ee6bc244ff.parquet",
+        "path": "margin_financing/trade_date=2026-12-08/part-6ea1aa00f83a7c4c834d.parquet",
         "rows": 11,
-        "sha256": "2daad38244ee6bc244ff72b2332151253669da27fb3cd20118f7ff7ec311361c",
+        "sha256": "6ea1aa00f83a7c4c834db67bc62729d23562142dd7271298c3369343e9fe9260",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1198,13 +1383,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "454bc7f8dddc91d65c65a5c7d0955fbc73bebaf9e48bdb26c7bb2fe5530839ca",
+          "reference_date": "2026-12-07",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1859,
+              "expected": 1858,
+              "matched": 1858
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 355,
+              "matched": 355
+            }
+          },
+          "observed": 3896
         }
       },
       "2026-12-09": {
-        "path": "margin_financing/trade_date=2026-12-09/part-fcc97b5cefc8b4de7657.parquet",
+        "path": "margin_financing/trade_date=2026-12-09/part-f425abd708fe02257a1a.parquet",
         "rows": 11,
-        "sha256": "fcc97b5cefc8b4de76573c9871dd48d04627b3ffdc438319b056d1a98a8b7e22",
+        "sha256": "f425abd708fe02257a1a8b39f9df7ba00cba304d6c0bb88c326acdc3d3e8c36e",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1256,13 +1478,50 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "1c40504f6cb0a5351487967a7555227e075303eba6dc16e40199c2b14a82e6fd",
+          "reference_date": "2026-12-08",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1859,
+              "expected": 1859,
+              "matched": 1859
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 355,
+              "matched": 355
+            }
+          },
+          "observed": 3896
         }
       },
       "2026-12-10": {
-        "path": "margin_financing/trade_date=2026-12-10/part-083c7ec6ee0ba30cb2f7.parquet",
+        "path": "margin_financing/trade_date=2026-12-10/part-e21cd7e9a11c73d0ebcb.parquet",
         "rows": 11,
-        "sha256": "083c7ec6ee0ba30cb2f7e0de1dc14c8b66ae89254244a829a7b7ccc4c363b635",
+        "sha256": "e21cd7e9a11c73d0ebcb74d5ca4041337e12791b902b268abe5ea89f2b80bc86",
         "status": "complete",
         "reason": "",
         "keys": [
@@ -1314,15 +1573,52 @@
           "margin_combined_edb_raw": 1,
           "margin_combined_cny": 1,
           "amount_unit_multiplier_to_cny": 1,
-          "request_id": 1
+          "request_id": 1,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 10
+        },
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "53176c8a2d10c8201d0dadc82b01d7b5a6323aed430c1659f78c6682e54bcb84",
+          "reference_date": "2026-12-09",
+          "ok": true,
+          "edb": true,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 1859,
+              "expected": 1859,
+              "matched": 1859
+            },
+            "BJ": {
+              "observed": 355,
+              "expected": 355,
+              "matched": 355
+            }
+          },
+          "observed": 3896
         }
       },
       "2026-12-11": {
-        "path": "margin_financing/trade_date=2026-12-11/part-a6820776dff6888ac8f7.parquet",
+        "path": "margin_financing/trade_date=2026-12-11/part-f0bef18125b1f86ec0c2.parquet",
         "rows": 10,
-        "sha256": "a6820776dff6888ac8f753592c98d2edf5ed28bfb898ebbf0a427c97a429afce",
+        "sha256": "f0bef18125b1f86ec0c22f146cbcc8e6d17ec876cf8de3cfd77090cae420b4bc",
         "status": "deferred",
-        "reason": "逐股融资余额或市场两融总额尚未齐备",
+        "reason": "SZ 0/1859，BJ 0/355，市场两融总额待披露",
         "keys": [
           "date",
           "scope"
@@ -1333,48 +1629,85 @@
           "source": 10,
           "snapshot_members": 10,
           "latest_fetch_bjt": 10,
-          "mrg_long_bal": 9,
+          "mrg_long_bal": 3,
           "mrg_long_bal_observed": 10,
           "mrg_long_bal_queried": 0,
-          "mrg_short_bal": 9,
+          "mrg_short_bal": 3,
           "mrg_short_bal_observed": 10,
           "mrg_short_bal_queried": 0,
-          "mrg_long_amt": 9,
+          "mrg_long_amt": 3,
           "mrg_long_amt_observed": 10,
           "mrg_long_amt_queried": 0,
-          "mrg_long_repay": 9,
+          "mrg_long_repay": 3,
           "mrg_long_repay_observed": 10,
           "mrg_long_repay_queried": 0,
-          "mrg_short_vol": 9,
+          "mrg_short_vol": 3,
           "mrg_short_vol_observed": 10,
           "mrg_short_vol_queried": 0,
-          "mrg_short_vol_repay": 9,
+          "mrg_short_vol_repay": 3,
           "mrg_short_vol_repay_observed": 10,
           "mrg_short_vol_repay_queried": 0,
-          "margin_saletradingamount": 9,
+          "margin_saletradingamount": 3,
           "margin_saletradingamount_observed": 10,
           "margin_saletradingamount_queried": 0,
-          "margin_salerepayamount": 9,
+          "margin_salerepayamount": 3,
           "margin_salerepayamount_observed": 10,
           "margin_salerepayamount_queried": 0,
-          "top5_financing_share_pct": 9,
-          "top10_financing_share_pct": 9,
-          "top20_financing_share_pct": 9,
-          "net_financing_1d_cny": 9,
-          "net_financing_5d_cny": 9,
-          "net_financing_20d_cny": 3,
+          "top5_financing_share_pct": 3,
+          "top10_financing_share_pct": 3,
+          "top20_financing_share_pct": 3,
+          "net_financing_1d_cny": 3,
+          "net_financing_5d_cny": 3,
+          "net_financing_20d_cny": 0,
           "benchmark_code": 10,
           "index_return_pct": 10,
-          "net_financing_return_corr_20d": 3,
-          "balance_increase_on_index_decline": 9,
-          "financing_buy_minus_repay": 9,
+          "net_financing_return_corr_20d": 0,
+          "balance_increase_on_index_decline": 3,
+          "financing_buy_minus_repay": 3,
           "wind_edb_code": 0,
           "margin_combined_edb_raw": 0,
           "margin_combined_cny": 0,
           "amount_unit_multiplier_to_cny": 0,
-          "request_id": 0
+          "request_id": 0,
+          "margin_sh_expected": 10,
+          "margin_sh_observed": 10,
+          "margin_sh_matched": 10,
+          "margin_sz_expected": 10,
+          "margin_sz_observed": 10,
+          "margin_sz_matched": 10,
+          "margin_bj_expected": 10,
+          "margin_bj_observed": 10,
+          "margin_bj_matched": 10,
+          "margin_coverage_ok": 10,
+          "comparable_members_1d": 10,
+          "comparable_net_financing_1d_cny": 9
         },
-        "checked_window_bjt": "2026-12-12/before_close"
+        "checked_window_bjt": "2026-12-12/before_close",
+        "margin_coverage": {
+          "version": 1,
+          "stock_sha256": "4019cb2d7dd95e9414ace4d13df657d6373583661ffc2f1de290920b95d67f1f",
+          "reference_date": "2026-12-10",
+          "ok": false,
+          "edb": false,
+          "exchanges": {
+            "SH": {
+              "observed": 1682,
+              "expected": 1682,
+              "matched": 1682
+            },
+            "SZ": {
+              "observed": 0,
+              "expected": 1859,
+              "matched": 0
+            },
+            "BJ": {
+              "observed": 0,
+              "expected": 355,
+              "matched": 0
+            }
+          },
+          "observed": 1682
+        }
       }
     },
     "cross_asset": {
@@ -8744,7 +9077,7 @@
     "equity_screen": {
       "schema_version": 1,
       "path": "data/chat/radar_screen.json",
-      "sha256": "786d4fda9cba172947ebda588f2f55532e6a5a2ea8a5be07600d0d20f015655a"
+      "sha256": "94a823748fa9012b942cc6e544a2bb0bf40110240aa66de17182a30d6d9f783f"
     }
   }
 }

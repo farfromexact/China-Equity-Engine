@@ -220,26 +220,53 @@
       "acquired_at_bjt": "2026-12-12T10:37:20+08:00",
       "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
       "status": "deferred",
-      "reason": "逐股融资余额或市场两融总额尚未齐备",
+      "reason": "SZ 0/1859，BJ 0/355，市场两融总额待披露",
       "source": {
         "module": "margin_financing",
-        "path": "data/margin_financing/trade_date=2026-12-11/part-a6820776dff6888ac8f7.parquet",
-        "sha256": "a6820776dff6888ac8f753592c98d2edf5ed28bfb898ebbf0a427c97a429afce"
+        "path": "data/margin_financing/trade_date=2026-12-11/part-f0bef18125b1f86ec0c2.parquet",
+        "sha256": "f0bef18125b1f86ec0c22f146cbcc8e6d17ec876cf8de3cfd77090cae420b4bc"
       },
       "coverage": {
         "partition_rows": 10,
         "selected_rows": 10,
         "observed": {
-          "mrg_long_bal": 9,
+          "mrg_long_bal": 3,
           "margin_combined_cny": 0
         },
-        "timestamp_rows": 10
+        "timestamp_rows": 10,
+        "margin_coverage_ok": false,
+        "mrg_long_bal_observed": 1682,
+        "by_exchange": {
+          "SH": {
+            "observed": 1682,
+            "expected": 1682,
+            "matched": 1682
+          },
+          "SZ": {
+            "observed": 0,
+            "expected": 1859,
+            "matched": 0
+          },
+          "BJ": {
+            "observed": 0,
+            "expected": 355,
+            "matched": 0
+          }
+        },
+        "reference_date": "2026-12-10"
       },
       "gaps": [
-        "mrg_long_bal: 9/10 observed",
-        "margin_combined_cny: 0/10 observed"
+        "逐股融资余额覆盖不足，全市场变动待确认。",
+        "Wind EDB M0075992 当日两融余额待披露。"
       ],
       "checked_window_bjt": "2026-12-12/before_close",
+      "edb_status": "missing",
+      "comparable_sample": {
+        "members_1d": 1682,
+        "net_financing_1d_cny": -740972969.0,
+        "basis": "仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"
+      },
+      "latest_complete_date": "2026-12-10",
       "previous_available": {
         "source_date": "2026-12-10",
         "acquired_at_bjt": "2026-12-11T15:30:46+08:00",
@@ -248,8 +275,8 @@
         "reason": "",
         "source": {
           "module": "margin_financing",
-          "path": "data/margin_financing/trade_date=2026-12-10/part-083c7ec6ee0ba30cb2f7.parquet",
-          "sha256": "083c7ec6ee0ba30cb2f7e0de1dc14c8b66ae89254244a829a7b7ccc4c363b635"
+          "path": "data/margin_financing/trade_date=2026-12-10/part-e21cd7e9a11c73d0ebcb.parquet",
+          "sha256": "e21cd7e9a11c73d0ebcb74d5ca4041337e12791b902b268abe5ea89f2b80bc86"
         },
         "coverage": {
           "partition_rows": 11,
@@ -258,12 +285,36 @@
             "mrg_long_bal": 10,
             "margin_combined_cny": 1
           },
-          "timestamp_rows": 11
+          "timestamp_rows": 11,
+          "margin_coverage_ok": true,
+          "mrg_long_bal_observed": 3896,
+          "by_exchange": {
+            "SH": {
+              "observed": 1682.0,
+              "expected": 1682.0,
+              "matched": 1682.0
+            },
+            "SZ": {
+              "observed": 1859.0,
+              "expected": 1859.0,
+              "matched": 1859.0
+            },
+            "BJ": {
+              "observed": 355.0,
+              "expected": 355.0,
+              "matched": 355.0
+            }
+          },
+          "reference_date": "2026-12-09"
         },
-        "gaps": [
-          "mrg_long_bal: 10/11 observed",
-          "margin_combined_cny: 1/11 observed"
-        ]
+        "gaps": [],
+        "edb_status": "available",
+        "comparable_sample": {
+          "members_1d": 3896.0,
+          "net_financing_1d_cny": 6717356006.0,
+          "basis": "仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"
+        },
+        "latest_complete_date": "2026-12-10"
       }
     }
   },
