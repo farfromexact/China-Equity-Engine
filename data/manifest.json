@@ -9146,7 +9146,7 @@
     "equity_screen": {
       "schema_version": 1,
       "path": "data/chat/radar_screen.json",
-      "sha256": "94a823748fa9012b942cc6e544a2bb0bf40110240aa66de17182a30d6d9f783f"
+      "sha256": "ac5693b809ec1d3153b5a379e39380704e14c03abe20e290f2e57ef3ee0ee8c2"
     }
   }
 }

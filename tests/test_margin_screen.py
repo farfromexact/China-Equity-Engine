@@ -45,7 +45,10 @@ class MarginScreen(unittest.TestCase):
         self.files['data/' + path] = raw
         entry = dict(path=path, sha256=digest, rows=len(rows), status=status)
         if not legacy:
-            entry['margin_coverage'] = dict(ok=covered, edb=total is not None and total > 0,
+            stock_digest = sha256(day.encode()).hexdigest()
+            self.state['modules'].setdefault('stock_daily', {})[day] = dict(sha256=stock_digest)
+            entry['margin_coverage'] = dict(ok=covered, stock_sha256=stock_digest,
+                                            edb=total is not None and total > 0,
                                             reference_date=PREVIOUS if day == DAY else None)
         self.entries[day] = entry
 
@@ -117,6 +120,17 @@ class MarginScreen(unittest.TestCase):
         self.assertIsNone(block['comparable_sample']['members_1d'])
         self.assertIsNone(block['comparable_sample']['net_financing_1d_cny'])
         self.assertEqual(block['latest_complete_date'], '2026-12-09')
+
+    def test_absent_stock_hashes_are_not_a_match(self):
+        self.put(DAY)
+        del self.entries[DAY]['margin_coverage']['stock_sha256']
+        del self.state['modules']['stock_daily'][DAY]
+        block = self.summary()
+        self.assertFalse(block['coverage']['margin_coverage_ok'])
+        self.assertIsNone(block['comparable_sample']['members_1d'])
+        self.assertIsNone(block['latest_complete_date'])
+        old = json.loads(build_screen(self.state, self.files.get, research=False))
+        self.assertTrue(old['drilldown']['margin_financing']['coverage']['margin_coverage_ok'])
 
     def test_legacy_summary_retains_its_fields_and_row_coverage(self):
         self.put(DAY, legacy=True)

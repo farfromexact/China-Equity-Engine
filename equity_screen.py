@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 
 from equity_collect import INDICES
 from equity_margin import MARKETS
+from equity_research import EXTRA_MODULES, research_context
 from equity_stock_screen import STOCK_OUTPUTS, STOCK_PATH, file_ref, stock_outputs
 from equity_store import BASE, ROOT
 
@@ -41,7 +42,15 @@ UNITS = {
 
 
 def json_bytes(obj):
-    return (json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + '\n').encode('utf-8')
+    # Preserve the v1 prefix and compact one research section per line for text readers.
+    context = obj.get('research_context')
+    base = obj if context is None else {k: v for k, v in obj.items() if k != 'research_context'}
+    text = json.dumps(base, indent=2, ensure_ascii=False, allow_nan=False)
+    if context is not None:
+        sections = [json.dumps(k) + ': ' + json.dumps(v, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+                    for k, v in context.items()]
+        text = text[:-2] + ',\n  "research_context": {\n    ' + ',\n    '.join(sections) + '\n  }\n}'
+    return (text + '\n').encode('utf-8')
 
 
 def registered(payload):
@@ -58,9 +67,9 @@ def radar_manifest(payload):
                        'source_manifest': SOURCE_MANIFEST})
 
 
-def outputs_for(state, read):
+def outputs_for(state, read, *, research=True):
     stocks = {}
-    payload = build_screen(state, read, stocks)
+    payload = build_screen(state, read, stocks, research=research)
     artifacts = {**state.get('artifacts', {}), 'equity_screen': registered(payload)}
     manifest = json.dumps({**state, 'artifacts': artifacts}, indent=2, ensure_ascii=False).encode('utf-8')
     return {**stocks, SCREEN_PATH: payload, RADAR_MANIFEST_PATH: radar_manifest(payload), SOURCE_MANIFEST: manifest}
@@ -82,7 +91,8 @@ def validate_screen(root, state):
     published = read(SCREEN_PATH)
     has_stock = any((root / path).is_file() for path in STOCK_OUTPUTS)
     stocks = {} if has_stock or (published and 'stock_screen' in json.loads(published)) else None
-    expected = build_screen(state, read, stocks)
+    research = bool(published and 'research_context' in json.loads(published))
+    expected = build_screen(state, read, stocks, research=research)
     if (pointer != registered(expected) or read(SCREEN_PATH) != expected
             or read(RADAR_MANIFEST_PATH) != radar_manifest(expected)
             or any(read(path) != raw for path, raw in (stocks or {}).items())):
@@ -107,11 +117,11 @@ def baseline_entries(read, day):
     table = pq.ParquetFile(pa.BufferReader(data)).read(
         columns=['module', 'source_date', 'path', 'sha256', 'rows'])
     rows = table.filter(pc.and_(pc.less_equal(table['source_date'], date.fromisoformat(day)),
-                                pc.is_in(table['module'], value_set=pa.array(sorted(SCREEN_MODULES))))).to_pylist()
+                                pc.is_in(table['module'], value_set=pa.array(sorted(SCREEN_MODULES | EXTRA_MODULES))))).to_pylist()
     return {(r['module'], str(r['source_date'])): r for r in rows}
 
 
-def section_source(state, baseline, read, module, day, columns=None):
+def section_source(state, baseline, read, module, day, columns=None, *, acquisition=False):
     live = state['modules'].get(module, {}).get(day, {})
     entry = live if live.get('path') else baseline.get((module, day))
     block = {
@@ -133,11 +143,32 @@ def section_source(state, baseline, read, module, day, columns=None):
     data = verified_bytes(read, path, entry['sha256'])
     parquet = pq.ParquetFile(pa.BufferReader(data), page_checksum_verification=True)
     selected = None if columns is None else [c for c in ('date', *columns) if c in parquet.schema_arrow.names]
+    times = []
+    if acquisition:
+        for name in parquet.schema_arrow.names:
+            if (name in ('fetched_at_bjt', 'wss_quote_fetched_at_bjt') or
+                    (name.endswith('_fetched_at_bjt') and
+                     (columns is None or name.removesuffix('_fetched_at_bjt') in columns))):
+                times.append(name)
+        if selected is not None:
+            selected.extend(name for name in times if name not in selected)
     table = parquet.read(columns=selected)
     if (table.num_rows != entry['rows'] or 'date' not in table.column_names
             or any(str(d) != day for d in pc.unique(table['date']).to_pylist())):
         raise ValueError(f'Incorrect row count or trade date for {path}')
     block.update(source_date=day, source={'module': module, 'path': path, 'sha256': entry['sha256']})
+    if acquisition:
+        # WSS repairs can arrive later than the row timestamp. Compare aware times only.
+        latest = {}
+        for name in times:
+            col = table[name]
+            values = [pc.max(col).as_py()] if pa.types.is_timestamp(col.type) else pc.unique(col).to_pylist()
+            stamp = max((t for v in values if (t := fetched_at(v)) is not None), default=None)
+            if stamp:
+                latest[name] = stamp.isoformat()
+        block['latest_by_field_bjt'] = latest
+        block['acquired_at_bjt'] = max(latest.values(), default=None)
+        table = table.drop([c for c in times if module != 'cross_asset' or c != 'fetched_at_bjt'])
     return block, table.to_pylist()
 
 
@@ -183,12 +214,15 @@ def project(row, fields):
     return {f: observed_value(row, f) for f in fields}
 
 
-def margin_source_current(state, day, check):
+def margin_source_current(state, day, check, *, legacy=False):
     stock = state['modules'].get('stock_daily', {}).get(day, {})
-    return check.get('stock_sha256') == stock.get('sha256')
+    digest = stock.get('sha256')
+    verified = isinstance(digest, str) and len(digest) == 64 and all(c in '0123456789abcdef' for c in digest)
+    # Reproduce the old equality rule only when checking a historical v1 projection.
+    return (verified or legacy) and check.get('stock_sha256') == digest
 
 
-def describe_margin(state, block, rows):
+def describe_margin(state, block, rows, *, legacy=False):
     """WSS groups and the dated EDB series have different coverage denominators."""
     groups = {row['scope']: row for row in rows}
     if len(groups) != len(rows):
@@ -199,8 +233,8 @@ def describe_margin(state, block, rows):
     day = block['source_date']
     entry = state['modules'].get('margin_financing', {}).get(day, {})
     check = entry.get('margin_coverage', {})
-    current = margin_source_current(state, day, check)
-    covered = current and main.get('margin_coverage_ok') is True
+    current = margin_source_current(state, day, check, legacy=legacy)
+    covered = current and main.get('margin_coverage_ok') is True and (legacy or check.get('ok') is True)
     balances = observed_value(main, 'mrg_long_bal_observed')
     exchanges = {
         market: {key: observed_value(main, f'margin_{market.lower()}_{key}')
@@ -230,23 +264,23 @@ def describe_margin(state, block, rows):
     block['latest_complete_date'] = block['source_date'] if block['status'] == 'complete' else None
 
 
-def previous_margin(state, baseline, read, day):
+def previous_margin(state, baseline, read, day, *, legacy=False):
     """Read only the most recent complete partition qualified by the manifest."""
     entries = state['modules'].get('margin_financing', {})
     previous = max((d for d, entry in entries.items()
                     if d < day and entry.get('path') and entry.get('status') == 'complete'
                     and entry.get('margin_coverage', {}).get('ok') is True
                     and entry['margin_coverage'].get('edb') is True
-                    and margin_source_current(state, d, entry['margin_coverage'])), default=None)
+                    and margin_source_current(state, d, entry['margin_coverage'], legacy=legacy)), default=None)
     if previous:
         prior, rows = section_source(state, baseline, read, 'margin_financing', previous)
-        describe_margin(state, prior, rows)
+        describe_margin(state, prior, rows, legacy=legacy)
         if prior['latest_complete_date']:
             return prior
     return None
 
 
-def build_screen(state, read, stock_files=None):
+def build_screen(state, read, stock_files=None, *, research=True):
     """read(repo_relative_path) returns bytes from one revision, or None if absent."""
     dates = [day for module, days in state['modules'].items() if module in ONSHORE_MODULES
              for day, row in days.items() if row.get('path') and row.get('rows', 0) > 0]
@@ -307,12 +341,12 @@ def build_screen(state, read, stock_files=None):
     elif style_row:
         style['gaps'].append('Incomplete source acquisition times for the derived partition.')
 
-    drilldown = {}
+    drilldown, raw = {}, {}
     sector_names = {}
     for module, (time_field, fields) in DRILLDOWN.items():
         block, rows = section_source(state, baseline, read, module, day)
         if module == 'margin_financing' and rows and 'margin_coverage_ok' in rows[0]:
-            describe_margin(state, block, rows)
+            describe_margin(state, block, rows, legacy=not research)
         else:
             describe(block, rows, fields, time_field, len(rows))
         if module == 'sector_rotation':
@@ -321,6 +355,7 @@ def build_screen(state, read, stock_files=None):
             flags = [r['nav_source_confirmed'] for r in rows if r.get('nav_source_confirmed') is not None]
             block['coverage']['nav_source_confirmed_rows'] = sum(v is True for v in flags) if flags else None
         drilldown[module] = block
+        raw[module] = rows
     # Keep older evidence explicitly dated and separate from today's values and counts.
     blocks = {'index_daily': indices, 'market_breadth': breadth,
               'analysis/style_relative_performance': style, **drilldown}
@@ -331,7 +366,7 @@ def build_screen(state, read, stock_files=None):
         if block['coverage']['selected_rows'] and block['status'] in ('complete', 'baseline'):
             continue
         if module == 'margin_financing' and 'latest_complete_date' in block:
-            prior = previous_margin(state, baseline, read, day)
+            prior = previous_margin(state, baseline, read, day, legacy=not research)
             if prior:
                 block['previous_available'] = prior
                 block['latest_complete_date'] = prior['source_date']
@@ -361,4 +396,14 @@ def build_screen(state, read, stock_files=None):
 
         stock_files.update(stock_outputs(day, window, load_stock, breadth['row'], sector_names, fetched_at))
         screen['stock_screen'] = file_ref(STOCK_PATH, stock_files[STOCK_PATH])
+        if research:
+            cross = {d for m, d in baseline if m == 'cross_asset' and d < day}
+            cross.update(d for d, e in state['modules'].get('cross_asset', {}).items()
+                         if d < day and e.get('path'))
+
+            def load(module, d, columns=None):
+                return section_source(state, baseline, read, module, d, columns, acquisition=True)
+
+            screen['research_context'] = research_context(
+                day, sessions, [*sorted(cross)[-4:], day], load, fetched_at, by_code, groups, drilldown, raw)
     return json_bytes(screen)

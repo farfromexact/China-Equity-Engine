@@ -441,7 +441,10 @@ def commit_snapshot(root, store, validation, upstream=None):
             validation.verify(store, partitions, tracked, read)
             if head_tree not in validation.artifact_trees:
                 with validation.timing.stage('radar_validation'):
-                    outputs = outputs_for(store.state, read)
+                    # Pending retries verify the exact historical bytes. New snapshots
+                    # and merges always use the current extension in stage_screen.
+                    research = 'research_context' in json.loads(read(SCREEN_PATH))
+                    outputs = outputs_for(store.state, read, research=research)
                     if any(outputs[name] != read(name) for name in radar_paths):
                         raise ValueError('待发布提交的 Radar 与有效原件不一致。')
                     if json.loads(outputs[SOURCE_MANIFEST]) != store.state:

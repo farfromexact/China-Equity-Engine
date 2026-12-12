@@ -153,6 +153,127 @@ class Screen(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             outputs_for(self.state, self.files.get)
 
+    def test_optional_research_keeps_legacy_stock_artifacts_and_rejects_damaged_research_inputs(self):
+        self.put('index_daily', [dict(wind_code='000852.SH', close=100.)])
+        self.put('cross_asset', [dict(wind_code='X', close=70., asof_alignment='next_A_session')])
+        files = outputs_for(self.state, self.files.get)
+        current = json.loads(files[SCREEN_PATH])
+        old_stocks = {}
+        old = build_screen(self.state, self.files.get, old_stocks, research=False)
+        context = current.pop('research_context')
+        self.assertEqual(json.loads(old), current)
+        for key in ('groups','etf','options','margin','futures'):
+            self.assertIsNone(context[key])
+        for name, payload in old_stocks.items():
+            self.assertEqual(files[name], payload)
+        state = {**self.state, 'artifacts': {'equity_screen': registered(old)}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, payload in {**self.files, **old_stocks, SCREEN_PATH:old,
+                                  RADAR_MANIFEST_PATH:radar_manifest(old)}.items():
+                path = root/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(payload)
+            validate_screen(root, state)
+        self.files[context['sources']['cross_asset'][DAY]['source']['path']] = b'damaged'
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.summary()
+
+    def test_distinct_membership_missing_flags_and_price_review(self):
+        rows = [dict(wind_code=str(i)+'.SH', mkt_cap_ard=float(1300-i),
+                     in_csi300=1 <= i <= 300, in_csi1000=i < 1000,
+                     pre_close=10., close=11., pct_chg=10.) for i in range(1300)]
+        rows[0]['pct_chg'] = 1.
+        self.put('stock_daily', [dict(wind_code='0.SH', close=10.5)], PREVIOUS)
+        self.put('stock_daily', rows)
+        context = self.summary()['research_context']
+        cap, small = context['groups']['pairs']
+        self.assertEqual(cap['common_members'], 299)
+        self.assertEqual(small['common_members'], 700)
+        self.assertIsNone(cap['index_members']['up_pct'])
+        self.assertEqual(context['price_checks']['prior_close_review'], ['0.SH'])
+        self.assertEqual(context['price_checks']['return_review'], ['0.SH'])
+        rows[0]['in_csi1000'] = None
+        self.put('stock_daily', rows)
+        self.assertIsNone(self.summary()['research_context']['groups']['pairs'][1]['common_members'])
+
+    def test_etf_signed_contribution_and_missing_nav(self):
+        products = [dict(wind_code=code, index_code='X', nav=2., unit_total=20.,
+                         nav_source_confirmed=True, estimated_net_creation_cny=value)
+                    for code, value in [('B', 20.), ('A', -30.), ('C', 10.)]]
+        self.put('etf_flow', products)
+        group = self.summary()['research_context']['etf']['by_index']['X']
+        self.assertEqual(group['largest']['wind_code'], 'A')
+        self.assertEqual((group['others_net_cny'], group['net_cny'], group['largest_share_of_abs_pct']),
+                         (30., 0., 50.))
+        products[1]['nav_source_confirmed'] = False
+        self.put('etf_flow', products)
+        group = self.summary()['research_context']['etf']['sample']
+        self.assertEqual(group['usable'], 2)
+        for key in ('net_cny', 'largest', 'others_net_cny', 'largest_share_of_abs_pct'):
+            self.assertIsNone(group[key])
+
+    def test_futures_roll_and_incomplete_totals(self):
+        self.state['calendar'] = [PREVIOUS, DAY]
+        contracts = [dict(product='IM', wind_code='IM'+str(i), delivery_month=i, close=100.,
+                          spot_code='000852.SH', oi=10*i) for i in range(1, 6)]
+        self.put('index_daily', [dict(wind_code='000852.SH', close=102.)])
+        self.put('futures_daily', contracts[:4], PREVIOUS)
+        self.put('futures_daily', contracts[1:])
+        result = self.summary()['research_context']['futures']['products']['IM']
+        self.assertTrue(result['front_changed'])
+        self.assertEqual((result['dropped_codes'],result['new_codes']), (['IM1'],['IM5']))
+        self.assertEqual(result['total_oi_change'], 40)
+        self.assertEqual(result['contracts'][0]['basis_points'], -2.)
+        self.assertIsNone(result['contracts'][-1]['oi_change'])
+        self.put('futures_daily', contracts[1:4])
+        result = self.summary()['research_context']['futures']['products']['IM']
+        self.assertIsNone(result['total_oi_change'])
+        self.assertIsNone(result['front_changed'])
+
+    def test_option_identity_and_field_repair_time_are_independent_of_books(self):
+        self.state['calendar'] = [PREVIOUS, DAY]
+        expiry = '2026-12-18'
+        late = '2026-12-03T10:37:00+08:00'
+        chain = [dict(wind_code=code, underlying='X', expiry=expiry, strike_price=100.,
+                      multiplier=100, call_put=side, volume=10., close=2., iv_pct=20.,
+                      bid1=1., ask1=2., book_timestamp_bjt=DAY+'T14:59:59+08:00',
+                      fetched_at_bjt=DAY+'T15:33:00+08:00', us_impliedvol_fetched_at_bjt=late)
+                 for code, side in [('A','认购'),('B','认沽')]]
+        chain[1]['book_timestamp_bjt'] = PREVIOUS+'T14:59:59+08:00'
+        self.put('options_surface', chain)
+        self.put('options_surface', [{**chain[0], 'iv_pct':15.}, {**chain[1], 'multiplier':101}], PREVIOUS)
+        self.put('analysis/option_expiries', [dict(underlying='X', expiry=expiry, directory_contracts=2,
+                                                  iv_count=2, atm_strike=100., atm_iv_pct=20.)])
+        context = self.summary()['research_context']
+        self.assertEqual(context['sources']['options_surface'][DAY]['acquired_at_bjt'], late)
+        options = context['options']
+        self.assertEqual(options['valid_books'], 1)
+        a, b = [dict(zip(options['fixed_columns'], row)) for row in options['fixed_contracts']]
+        self.assertEqual(a['change_pp'], 5.)
+        self.assertFalse(b['same_contract'])
+        self.assertIsNone(b['change_pp'])
+        self.assertIsNone(b['book'])
+        self.state['calendar'] = [DAY]
+        options = self.summary()['research_context']['options']
+        self.assertIsNone(options['fixed_contracts'][0][11])
+
+    def test_later_cross_print_does_not_replace_aligned_value(self):
+        self.state['calendar'] = [PREVIOUS, DAY]
+        self.put('index_daily', [dict(wind_code='I', close=100.)])
+        self.put('cross_asset', [dict(wind_code='X', close=40., asof_alignment='next_A_session')], PREVIOUS)
+        self.put('cross_asset', [dict(wind_code='X', close=40., asof_alignment='next_A_session'),
+                                 dict(wind_code='Y', close=50., asof_alignment='same_A_session')])
+        cross = self.summary()['research_context']['cross_asset']
+        self.assertEqual([(r[0], r[2], r[5]) for r in cross['aligned']], [('X', PREVIOUS, DAY), ('Y', DAY, DAY)])
+        self.assertEqual(len(cross['later']), 1)
+        later = dict(zip(cross['columns'], cross['later'][0]))
+        self.assertTrue(later['repeat_close'])
+        self.assertIsNone(later['a_trade_date'])
+        self.state['calendar'].append('2026-12-03')
+        cross = self.summary()['research_context']['cross_asset']
+        self.assertEqual(cross['later'][0][5], '2026-12-03')
+
     def test_missing_day_and_legacy_registered_pair_remain_readable(self):
         missing = json.loads(outputs_for(self.state, self.files.get)[STOCK_PATH])
         self.assertEqual((missing['status'], missing['coverage']['source_rows']), ('missing', 0))
