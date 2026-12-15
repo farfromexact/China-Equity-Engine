@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "domain": "equity",
-  "trade_date": "2026-12-14",
+  "trade_date": "2026-12-15",
   "as_of": null,
   "screen": {
     "path": "data/chat/radar_screen.json",
-    "bytes": 36354,
-    "sha256": "bd036f35d9f066b159644abec1fdf1708ebf495c9eefd996b820d05964f3ac75"
+    "bytes": 32726,
+    "sha256": "eae98092afee8cafa1a9883994da83a36469ca54e0b2bef622faec53b68816fe"
   },
   "source_manifest": "data/manifest.json"
 }
