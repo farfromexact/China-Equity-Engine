@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "trade_date": "2026-12-15",
-  "status": "partial",
+  "status": "computed",
   "source": {
     "module": "stock_daily",
-    "path": "data/stock_daily/trade_date=2026-12-15/part-1117114c323193ae4b03.parquet",
-    "sha256": "1117114c323193ae4b0316f224faa7b0f7534245d786ed9fc927bfeafb34cd72"
+    "path": "data/stock_daily/trade_date=2026-12-15/part-ce9c3aaa3606d89d9d31.parquet",
+    "sha256": "ce9c3aaa3606d89d9d31c4915c691749a12b7a745b49c99dadedd2c85dd79c1f"
   },
-  "source_status": "deferred",
-  "reason": "待补字段 maxupordown(5582)",
-  "latest_quote_fetch_bjt": "2026-12-15T15:23:50+08:00",
+  "source_status": "complete",
+  "reason": "",
+  "latest_quote_fetch_bjt": "2026-12-15T17:02:41+08:00",
   "coverage": {
     "source_rows": 5582,
     "traded_rows": 5578,
@@ -423,11 +423,11 @@
     },
     {
       "trade_date": "2026-12-15",
-      "status": "deferred",
+      "status": "complete",
       "source": {
         "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-15/part-1117114c323193ae4b03.parquet",
-        "sha256": "1117114c323193ae4b0316f224faa7b0f7534245d786ed9fc927bfeafb34cd72"
+        "path": "data/stock_daily/trade_date=2026-12-15/part-ce9c3aaa3606d89d9d31.parquet",
+        "sha256": "ce9c3aaa3606d89d9d31c4915c691749a12b7a745b49c99dadedd2c85dd79c1f"
       }
     }
   ],
