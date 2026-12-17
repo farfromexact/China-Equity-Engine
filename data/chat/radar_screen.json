@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_trade_date": "2026-12-16",
+  "as_of_trade_date": "2026-12-17",
   "units": {
     "close": "index_points",
     "pct_chg": "percent",
@@ -17,15 +17,15 @@
     "small_minus_large_20d_pp": "percentage_points"
   },
   "indices": {
-    "source_date": "2026-12-16",
-    "acquired_at_bjt": "2026-12-16T16:30:45+08:00",
+    "source_date": "2026-12-17",
+    "acquired_at_bjt": "2026-12-17T18:23:53+08:00",
     "acquired_at_basis": "max(fetched_at_bjt, close_fetched_at_bjt, pct_chg_fetched_at_bjt, turn_fetched_at_bjt) over selected rows with a source timestamp",
     "status": "complete",
     "reason": "",
     "source": {
       "module": "index_daily",
-      "path": "data/index_daily/trade_date=2026-12-16/part-12b29378ba150f550e55.parquet",
-      "sha256": "12b29378ba150f550e55754f2ba1a2467f4c412041d565297083c52f7f6b5db5"
+      "path": "data/index_daily/trade_date=2026-12-17/part-05744a7f42301cf2842c.parquet",
+      "sha256": "05744a7f42301cf2842c0f65145dcdd582214e3d8a586fdffc85a22f286e95ec"
     },
     "coverage": {
       "partition_rows": 7,
@@ -35,76 +35,74 @@
         "name": 7,
         "close": 7,
         "pct_chg": 7,
-        "turn": 4
+        "turn": 7
       },
       "timestamp_rows": 7,
       "expected_rows": 7
     },
-    "gaps": [
-      "turn: 4/7 observed"
-    ],
+    "gaps": [],
     "rows": [
       {
         "wind_code": "000001.SH",
         "name": "上证综指",
-        "close": 3622.139,
-        "pct_chg": -0.14955765,
-        "turn": 0.8461
+        "close": 3616.0424,
+        "pct_chg": -0.16831491,
+        "turn": 0.798
       },
       {
         "wind_code": "000016.SH",
         "name": "上证50",
-        "close": 2777.6303,
-        "pct_chg": -0.01041787,
-        "turn": 0.1965
+        "close": 2772.2361,
+        "pct_chg": -0.19420151,
+        "turn": 0.2206
       },
       {
         "wind_code": "000300.SH",
         "name": "沪深300",
-        "close": 3995.2034,
-        "pct_chg": 0.09714566,
-        "turn": 0.4173
+        "close": 3992.5415,
+        "pct_chg": -0.0666274,
+        "turn": 0.4285
       },
       {
         "wind_code": "000688.SH",
         "name": "科创50",
-        "close": 1343.7901,
-        "pct_chg": -0.00103438,
-        "turn": 1.5373
+        "close": 1340.1183,
+        "pct_chg": -0.27324208,
+        "turn": 1.3454
       },
       {
         "wind_code": "000852.SH",
         "name": "中证1000",
-        "close": 6192.5371,
-        "pct_chg": -0.04962383,
-        "turn": null
+        "close": 6203.2418,
+        "pct_chg": 0.17286453,
+        "turn": 1.6529
       },
       {
         "wind_code": "000905.SH",
         "name": "中证500",
-        "close": 6562.1181,
-        "pct_chg": 0.08186525,
-        "turn": null
+        "close": 6536.2141,
+        "pct_chg": -0.39475059,
+        "turn": 0.9843
       },
       {
         "wind_code": "399006.SZ",
         "name": "创业板指",
-        "close": 2359.2126,
-        "pct_chg": 1.29033721,
-        "turn": null
+        "close": 2366.4714,
+        "pct_chg": 0.30767893,
+        "turn": 1.9664
       }
     ]
   },
   "breadth": {
-    "source_date": "2026-12-16",
-    "acquired_at_bjt": "2026-12-16T16:31:18+08:00",
+    "source_date": "2026-12-17",
+    "acquired_at_bjt": "2026-12-17T18:24:04+08:00",
     "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
     "status": "complete",
     "reason": "",
     "source": {
       "module": "market_breadth",
-      "path": "data/market_breadth/trade_date=2026-12-16/part-2cc7ad7fcbd3d4a799e7.parquet",
-      "sha256": "2cc7ad7fcbd3d4a799e7d848ba2b20e2eee8a6075ee55570aa4719068f7280a3"
+      "path": "data/market_breadth/trade_date=2026-12-17/part-9cfa4687869a92f1a5ce.parquet",
+      "sha256": "9cfa4687869a92f1a5ce6d5573739cbb69d357a04da8c7910f7233afe83ae27f"
     },
     "coverage": {
       "partition_rows": 10,
@@ -123,29 +121,29 @@
       "expected_members": 5582
     },
     "gaps": [
-      "return_count: 5576/5582 members with usable returns"
+      "return_count: 5577/5582 members with usable returns"
     ],
     "row": {
       "scope": "ALL_A",
       "member_count": 5582,
-      "traded_count": 5576,
-      "return_count": 5576,
-      "up_count": 1513,
-      "down_count": 3944,
-      "flat_count": 119,
-      "turnover_cny": 1410779449056.0
+      "traded_count": 5577,
+      "return_count": 5577,
+      "up_count": 2726,
+      "down_count": 2615,
+      "flat_count": 236,
+      "turnover_cny": 1360414843522.0
     }
   },
   "style": {
-    "source_date": "2026-12-16",
-    "acquired_at_bjt": "2026-12-16T16:31:18+08:00",
+    "source_date": "2026-12-17",
+    "acquired_at_bjt": "2026-12-17T18:24:04+08:00",
     "acquired_at_basis": "Latest source acquisition among the two index inputs and ALL_A breadth used by the style partition. The derived partition has no separate timestamp.",
     "status": "complete",
     "reason": "",
     "source": {
       "module": "analysis/style_relative_performance",
-      "path": "data/analysis/style_relative_performance/trade_date=2026-12-16/part-488608ff7e492565eee4.parquet",
-      "sha256": "488608ff7e492565eee4cc951e0e0fdd8a6833fcca7e0d262f807d873464cc04"
+      "path": "data/analysis/style_relative_performance/trade_date=2026-12-17/part-e8b3b5bad1de98af6126.parquet",
+      "sha256": "e8b3b5bad1de98af6126107bf742633bf0f79522b6c6fc15693bb6bfdef4679a"
     },
     "coverage": {
       "partition_rows": 1,
@@ -158,77 +156,49 @@
     },
     "gaps": [],
     "row": {
-      "small_minus_large_1d_pp": -0.14676949411160933,
-      "small_minus_large_5d_pp": 1.2688339157725825,
-      "small_minus_large_20d_pp": 2.021138983992854
+      "small_minus_large_1d_pp": 0.23949192377165085,
+      "small_minus_large_5d_pp": 0.8523459448809168,
+      "small_minus_large_20d_pp": 4.257729303945146
     }
   },
   "drilldown": {
     "sector_rotation": {
-      "source_date": "2026-12-16",
-      "acquired_at_bjt": "2026-12-16T16:31:32+08:00",
+      "source_date": "2026-12-17",
+      "acquired_at_bjt": "2026-12-17T18:24:32+08:00",
       "acquired_at_basis": "max(fetched_at_bjt) over selected rows with a source timestamp",
-      "status": "deferred",
-      "reason": "待补字段 turn(37)",
+      "status": "complete",
+      "reason": "",
       "source": {
         "module": "sector_rotation",
-        "path": "data/sector_rotation/trade_date=2026-12-16/part-c580f60742147b7e1ec4.parquet",
-        "sha256": "c580f60742147b7e1ec4ae65a16e206d44555acf50755c0af813a39efe800ff9"
+        "path": "data/sector_rotation/trade_date=2026-12-17/part-2ea7f7945841605446c8.parquet",
+        "sha256": "2ea7f7945841605446c89ae7c5d50924f6fd9cbcbcb37923888035bbf1522253"
       },
       "coverage": {
         "partition_rows": 156,
         "selected_rows": 156,
         "observed": {
           "pct_chg": 155,
-          "turn": 118,
+          "turn": 155,
           "amt": 155
         },
         "timestamp_rows": 156
       },
       "gaps": [
         "pct_chg: 155/156 observed",
-        "turn: 118/156 observed",
+        "turn: 155/156 observed",
         "amt: 155/156 observed"
-      ],
-      "checked_window_bjt": "2026-12-16/after_close",
-      "previous_available": {
-        "source_date": "2026-12-15",
-        "acquired_at_bjt": "2026-12-15T17:02:52+08:00",
-        "acquired_at_basis": "max(fetched_at_bjt, turn_fetched_at_bjt) over selected rows with a source timestamp",
-        "status": "complete",
-        "reason": "",
-        "source": {
-          "module": "sector_rotation",
-          "path": "data/sector_rotation/trade_date=2026-12-15/part-f337a45a3eb3ce061587.parquet",
-          "sha256": "f337a45a3eb3ce0615879059ca5201e209a333cee72b86e8db4ae3c127cf9227"
-        },
-        "coverage": {
-          "partition_rows": 156,
-          "selected_rows": 156,
-          "observed": {
-            "pct_chg": 155,
-            "turn": 155,
-            "amt": 155
-          },
-          "timestamp_rows": 156
-        },
-        "gaps": [
-          "pct_chg: 155/156 observed",
-          "turn: 155/156 observed",
-          "amt: 155/156 observed"
-        ]
-      }
+      ]
     },
     "etf_flow": {
-      "source_date": "2026-12-16",
-      "acquired_at_bjt": "2026-12-16T16:32:27+08:00",
+      "source_date": "2026-12-17",
+      "acquired_at_bjt": "2026-12-17T18:25:52+08:00",
       "acquired_at_basis": "max(fetched_at_bjt, unit_total_fetched_at_bjt, nav_fetched_at_bjt) over selected rows with a source timestamp",
       "status": "deferred",
       "reason": "ETF份额或净值待按源日期确认",
       "source": {
         "module": "etf_flow",
-        "path": "data/etf_flow/trade_date=2026-12-16/part-2538384fa1ea5f81d1b0.parquet",
-        "sha256": "2538384fa1ea5f81d1b02f4347faf175bf37b11e8583036d59cfd081f63c98f4"
+        "path": "data/etf_flow/trade_date=2026-12-17/part-dbd15c18087e8e334968.parquet",
+        "sha256": "dbd15c18087e8e334968b8e6821b58773cfd7120488635f7506f15cb7f2eb1e8"
       },
       "coverage": {
         "partition_rows": 35,
@@ -244,17 +214,17 @@
       "gaps": [
         "estimated_net_creation_cny: 0/35 observed"
       ],
-      "checked_window_bjt": "2026-12-16/after_close",
+      "checked_window_bjt": "2026-12-17/after_close",
       "previous_available": {
-        "source_date": "2026-12-15",
-        "acquired_at_bjt": "2026-12-16T16:30:07+08:00",
+        "source_date": "2026-12-16",
+        "acquired_at_bjt": "2026-12-17T18:23:18+08:00",
         "acquired_at_basis": "max(fetched_at_bjt, unit_total_fetched_at_bjt, nav_fetched_at_bjt) over selected rows with a source timestamp",
         "status": "complete",
         "reason": "",
         "source": {
           "module": "etf_flow",
-          "path": "data/etf_flow/trade_date=2026-12-15/part-71205832ff2929116aa0.parquet",
-          "sha256": "71205832ff2929116aa0d7e005cf1126bf4a05bdc2c31b9bf1454028231e15a7"
+          "path": "data/etf_flow/trade_date=2026-12-16/part-69e6c14fff3a363e11b5.parquet",
+          "sha256": "69e6c14fff3a363e11b5fc20449d473eb02c1cd8c364a24d9f0a22911d934554"
         },
         "coverage": {
           "partition_rows": 35,
@@ -270,15 +240,15 @@
       }
     },
     "margin_financing": {
-      "source_date": "2026-12-16",
-      "acquired_at_bjt": "2026-12-16T16:31:18+08:00",
+      "source_date": "2026-12-17",
+      "acquired_at_bjt": "2026-12-17T18:24:04+08:00",
       "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
       "status": "deferred",
       "reason": "SH 0/1681，SZ 0/1859，BJ 0/356，市场两融总额待披露",
       "source": {
         "module": "margin_financing",
-        "path": "data/margin_financing/trade_date=2026-12-16/part-075e4805b221539576e8.parquet",
-        "sha256": "075e4805b221539576e840d6eacb7de107d61573383046d113f8cac01e0729b0"
+        "path": "data/margin_financing/trade_date=2026-12-17/part-aea0639137639d17fc32.parquet",
+        "sha256": "aea0639137639d17fc32ddccfa04d54a991a2b233b7b56524767226461d5485e"
       },
       "coverage": {
         "partition_rows": 10,
@@ -307,30 +277,30 @@
             "matched": 0
           }
         },
-        "reference_date": "2026-12-15"
+        "reference_date": "2026-12-16"
       },
       "gaps": [
         "逐股融资余额覆盖不足，全市场变动待确认。",
         "Wind EDB M0075992 当日两融余额待披露。"
       ],
-      "checked_window_bjt": "2026-12-16/after_close",
+      "checked_window_bjt": "2026-12-17/after_close",
       "edb_status": "missing",
       "comparable_sample": {
         "members_1d": 0,
         "net_financing_1d_cny": null,
         "basis": "仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"
       },
-      "latest_complete_date": "2026-12-15",
+      "latest_complete_date": "2026-12-16",
       "previous_available": {
-        "source_date": "2026-12-15",
-        "acquired_at_bjt": "2026-12-16T16:30:19+08:00",
+        "source_date": "2026-12-16",
+        "acquired_at_bjt": "2026-12-17T18:23:30+08:00",
         "acquired_at_basis": "max(latest_fetch_bjt) over selected rows with a source timestamp",
         "status": "complete",
         "reason": "",
         "source": {
           "module": "margin_financing",
-          "path": "data/margin_financing/trade_date=2026-12-15/part-fed9c4137fbc09a9859d.parquet",
-          "sha256": "fed9c4137fbc09a9859dccffd4c6e431130b341543c1df070f3d345fc84c8c81"
+          "path": "data/margin_financing/trade_date=2026-12-16/part-0f9dd210b1fa3bfdccdc.parquet",
+          "sha256": "0f9dd210b1fa3bfdccdc71671e54a0e47d72436ddd6167f595eb64d36ff5f8e3"
         },
         "coverage": {
           "partition_rows": 11,
@@ -345,7 +315,7 @@
           "by_exchange": {
             "SH": {
               "observed": 1681.0,
-              "expected": 1682.0,
+              "expected": 1681.0,
               "matched": 1681.0
             },
             "SZ": {
@@ -359,36 +329,36 @@
               "matched": 356.0
             }
           },
-          "reference_date": "2026-12-14"
+          "reference_date": "2026-12-15"
         },
         "gaps": [],
         "edb_status": "available",
         "comparable_sample": {
           "members_1d": 3896.0,
-          "net_financing_1d_cny": -623461998.0,
+          "net_financing_1d_cny": -362049331.0,
           "basis": "仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"
         },
-        "latest_complete_date": "2026-12-15"
+        "latest_complete_date": "2026-12-16"
       }
     }
   },
   "stock_screen": {
     "path": "data/chat/radar_stock_candidates.json",
-    "bytes": 13803,
-    "sha256": "9c28c92ef888f047ca9e2a0f3bd501c9873a1515639568bbe7da144c1a0203c7"
+    "bytes": 13792,
+    "sha256": "af6fc320fe408d6eaf6f2694ce413bdc8c47c9ee0d35808d73abc4c575b0ffd4"
   },
   "research_context": {
     "schema_version": 1,
-    "trade_date": "2026-12-16",
-    "previous_trade_date": "2026-12-15",
-    "sources": {"stock_daily":{"2026-12-16":{"status":"complete","source":{"module":"stock_daily","path":"data/stock_daily/trade_date=2026-12-16/part-cb7d044bc2b736580bb7.parquet","sha256":"cb7d044bc2b736580bb72ce1915a8aa4e2c5f9f9ac933180a4f2472a6dfd2a0b"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:31:30+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:31:18+08:00","wss_quote_fetched_at_bjt":"2026-12-16T16:31:30+08:00"},"rows":5582},"2026-12-15":{"status":"complete","source":{"module":"stock_daily","path":"data/stock_daily/trade_date=2026-12-15/part-3d6f669c840ced57e432.parquet","sha256":"3d6f669c840ced57e432ce8a7fad4ced73b48052fd278934bc7ec0b91a07710b"},"source_date":"2026-12-15","acquired_at_bjt":"2026-12-15T15:23:50+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-15T15:23:36+08:00","wss_quote_fetched_at_bjt":"2026-12-15T15:23:50+08:00"},"rows":5582}},"futures_daily":{"2026-12-16":{"status":"complete","source":{"module":"futures_daily","path":"data/futures_daily/trade_date=2026-12-16/part-bacaca3f57b78a472308.parquet","sha256":"bacaca3f57b78a472308001004bcaf2151f4b39b7fed96f3c66c709e3a52f0b3"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:31:42+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:31:42+08:00","close_fetched_at_bjt":"2026-12-16T16:31:36+08:00","oi_fetched_at_bjt":"2026-12-16T16:31:42+08:00"},"rows":16},"2026-12-15":{"status":"complete","source":{"module":"futures_daily","path":"data/futures_daily/trade_date=2026-12-15/part-ae874f924e64a849fc8e.parquet","sha256":"ae874f924e64a849fc8ec963b0254c95cf652478c780e460f705833cba84a919"},"source_date":"2026-12-15","acquired_at_bjt":"2026-12-16T16:33:01+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:33:01+08:00","close_fetched_at_bjt":"2026-12-15T15:23:57+08:00","oi_fetched_at_bjt":"2026-12-15T15:24:02+08:00"},"rows":16}},"options_surface":{"2026-12-16":{"status":"complete","source":{"module":"options_surface","path":"data/options_surface/trade_date=2026-12-16/part-988ec39f1cb6b1edae63.parquet","sha256":"988ec39f1cb6b1edae6313eb9b0242e9ed458b73d12d748aa73a33e136b3588e"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:32:52+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:32:52+08:00"},"rows":2196},"2026-12-15":{"status":"complete","source":{"module":"options_surface","path":"data/options_surface/trade_date=2026-12-15/part-b27ffb77d0539c84b7fd.parquet","sha256":"b27ffb77d0539c84b7fd4ed3df31b060cd0b44243cea6a4e765c35ca2e8bd27c"},"source_date":"2026-12-15","acquired_at_bjt":"2026-12-15T17:03:19+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-15T15:25:11+08:00","delta_fetched_at_bjt":"2026-12-15T17:03:19+08:00","us_impliedvol_fetched_at_bjt":"2026-12-15T17:03:19+08:00","close_fetched_at_bjt":"2026-12-15T17:03:17+08:00"},"rows":2196}},"analysis/option_expiries":{"2026-12-16":{"status":"complete","source":{"module":"analysis/option_expiries","path":"data/analysis/option_expiries/trade_date=2026-12-16/part-5717846b590e5dd2af58.parquet","sha256":"5717846b590e5dd2af58f28c451ce6d7f1548cd1e4a34c502007a935d7a8284f"},"source_date":"2026-12-16","acquired_at_bjt":null,"rows":54}},"cross_asset":{"2026-12-10":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-10/part-11e212759a6f80b3aab3.parquet","sha256":"11e212759a6f80b3aab3a1314ae31c0d5e801a5961ca594de337a25e8d98b9bb"},"source_date":"2026-12-10","acquired_at_bjt":"2026-12-11T15:30:56+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-11T15:30:56+08:00"},"rows":25},"2026-12-11":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-11/part-3a021ccb52f8515a5a5d.parquet","sha256":"3a021ccb52f8515a5a5d4802431d4216460ff7de1d4ef6c41cadb03026b8cc0c"},"source_date":"2026-12-11","acquired_at_bjt":"2026-12-12T10:37:39+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-12T10:37:39+08:00"},"rows":25},"2026-12-14":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-14/part-6ace46a005b9b723dffd.parquet","sha256":"6ace46a005b9b723dffdacab54203f236d362807273eda81433e21f588abd6c4"},"source_date":"2026-12-14","acquired_at_bjt":"2026-12-15T15:23:03+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-15T15:23:03+08:00"},"rows":25},"2026-12-15":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-15/part-39c993eebbf0b341a74a.parquet","sha256":"39c993eebbf0b341a74a86461d19e6749eccaeb46f7a00f32d303e7b343c7e5c"},"source_date":"2026-12-15","acquired_at_bjt":"2026-12-16T16:30:32+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:30:32+08:00"},"rows":25},"2026-12-16":{"status":"deferred","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-16/part-e5d47c343fbad34b210d.parquet","sha256":"e5d47c343fbad34b210d7f05314c3f186bb5d954b68a2ce72821aba921edc35d"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:32:54+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:32:54+08:00"},"rows":2}}},
+    "trade_date": "2026-12-17",
+    "previous_trade_date": "2026-12-16",
+    "sources": {"stock_daily":{"2026-12-17":{"status":"complete","source":{"module":"stock_daily","path":"data/stock_daily/trade_date=2026-12-17/part-06568ebabf549eefbafc.parquet","sha256":"06568ebabf549eefbafc3dab10b6b678b501c24fbfaecab9c3f11a9991c34d64"},"source_date":"2026-12-17","acquired_at_bjt":"2026-12-17T18:24:32+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-17T18:24:04+08:00","wss_quote_fetched_at_bjt":"2026-12-17T18:24:32+08:00"},"rows":5582},"2026-12-16":{"status":"complete","source":{"module":"stock_daily","path":"data/stock_daily/trade_date=2026-12-16/part-68dd7873cff080cf2df3.parquet","sha256":"68dd7873cff080cf2df33185f9710516b486d5d14aaee45517b0c33f0ce9b442"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:31:30+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:31:18+08:00","wss_quote_fetched_at_bjt":"2026-12-16T16:31:30+08:00"},"rows":5582}},"futures_daily":{"2026-12-17":{"status":"complete","source":{"module":"futures_daily","path":"data/futures_daily/trade_date=2026-12-17/part-a7c6d05d2c7bb42df15d.parquet","sha256":"a7c6d05d2c7bb42df15d724df5da0c3b7295cb9d6f7d00afad9aa5b6a35da1ed"},"source_date":"2026-12-17","acquired_at_bjt":"2026-12-17T18:24:43+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-17T18:24:43+08:00","close_fetched_at_bjt":"2026-12-17T18:24:38+08:00","oi_fetched_at_bjt":"2026-12-17T18:24:43+08:00"},"rows":16},"2026-12-16":{"status":"complete","source":{"module":"futures_daily","path":"data/futures_daily/trade_date=2026-12-16/part-bacaca3f57b78a472308.parquet","sha256":"bacaca3f57b78a472308001004bcaf2151f4b39b7fed96f3c66c709e3a52f0b3"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:31:42+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:31:42+08:00","close_fetched_at_bjt":"2026-12-16T16:31:36+08:00","oi_fetched_at_bjt":"2026-12-16T16:31:42+08:00"},"rows":16}},"options_surface":{"2026-12-17":{"status":"complete","source":{"module":"options_surface","path":"data/options_surface/trade_date=2026-12-17/part-171e1493729d1cf6af5e.parquet","sha256":"171e1493729d1cf6af5e9d4bd49b5fcbb0cfa66bae6778658ed51f76ede10360"},"source_date":"2026-12-17","acquired_at_bjt":"2026-12-17T18:26:19+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-17T18:26:19+08:00"},"rows":2196},"2026-12-16":{"status":"complete","source":{"module":"options_surface","path":"data/options_surface/trade_date=2026-12-16/part-988ec39f1cb6b1edae63.parquet","sha256":"988ec39f1cb6b1edae6313eb9b0242e9ed458b73d12d748aa73a33e136b3588e"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-16T16:32:52+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:32:52+08:00"},"rows":2196}},"analysis/option_expiries":{"2026-12-17":{"status":"complete","source":{"module":"analysis/option_expiries","path":"data/analysis/option_expiries/trade_date=2026-12-17/part-00863a1a7bbad7eaad19.parquet","sha256":"00863a1a7bbad7eaad195a9cbcea49730471ae0dbe56a3fecb40c72ad1d58665"},"source_date":"2026-12-17","acquired_at_bjt":null,"rows":54}},"cross_asset":{"2026-12-11":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-11/part-3a021ccb52f8515a5a5d.parquet","sha256":"3a021ccb52f8515a5a5d4802431d4216460ff7de1d4ef6c41cadb03026b8cc0c"},"source_date":"2026-12-11","acquired_at_bjt":"2026-12-12T10:37:39+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-12T10:37:39+08:00"},"rows":25},"2026-12-14":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-14/part-6ace46a005b9b723dffd.parquet","sha256":"6ace46a005b9b723dffdacab54203f236d362807273eda81433e21f588abd6c4"},"source_date":"2026-12-14","acquired_at_bjt":"2026-12-15T15:23:03+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-15T15:23:03+08:00"},"rows":25},"2026-12-15":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-15/part-39c993eebbf0b341a74a.parquet","sha256":"39c993eebbf0b341a74a86461d19e6749eccaeb46f7a00f32d303e7b343c7e5c"},"source_date":"2026-12-15","acquired_at_bjt":"2026-12-16T16:30:32+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-16T16:30:32+08:00"},"rows":25},"2026-12-16":{"status":"complete","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-16/part-b59dde130af178620116.parquet","sha256":"b59dde130af17862011617385db05871ee743bca01af1d2e38158a1bc7207b26"},"source_date":"2026-12-16","acquired_at_bjt":"2026-12-17T18:23:47+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-17T18:23:47+08:00"},"rows":25},"2026-12-17":{"status":"deferred","source":{"module":"cross_asset","path":"data/cross_asset/trade_date=2026-12-17/part-1f220e7b3d8ea817460a.parquet","sha256":"1f220e7b3d8ea817460a91dda48e70078b8bd18bd889f9c15078455246856252"},"source_date":"2026-12-17","acquired_at_bjt":"2026-12-17T18:26:22+08:00","latest_by_field_bjt":{"fetched_at_bjt":"2026-12-17T18:26:22+08:00"},"rows":2}}},
     "timing": "来源按源日登记。acquired_at_bjt 取所用原件相关字段取得时间最大值，含后补。期限表沿用期权原件时间。数据归属日不能证明收盘时已知。",
-    "groups": {"basis":"全体正总市值排序分组与当日 Wind 成分分开统计，重合按证券代码。广度来自 market_breadth。","stocks":5582,"positive_cap":5582,"pairs":[{"cap_group":{"scope":"CAP_TOP300","members":300,"breadth_members_match":true,"valid_returns":300,"up_pct":37.666666666666664,"median_return_pct":-0.34811146834338413},"index_members":{"scope":"000300.SH","members":300,"breadth_members_match":true,"valid_returns":300,"up_pct":40.333333333333336,"median_return_pct":-0.28456042919876423},"membership_flags":5582,"common_members":260,"common_pct_of_cap":86.66666666666667,"common_pct_of_index":86.66666666666667},{"cap_group":{"scope":"CAP_BOTTOM1000","members":1000,"breadth_members_match":true,"valid_returns":997,"up_pct":13.640922768304915,"median_return_pct":-1.2698412698412738},"index_members":{"scope":"000852.SH","members":1000,"breadth_members_match":true,"valid_returns":1000,"up_pct":37.4,"median_return_pct":-0.45075613656172375},"membership_flags":5582,"common_members":0,"common_pct_of_cap":0.0,"common_pct_of_index":0.0}]},
-    "price_checks": {"basis":"收盘与前收复算涨跌幅偏差超过 0.01 个百分点，或前收与上一交易日收盘差逾半分时列出。除权等原因待核，原件不变。","return_checked":5582,"return_review":[],"prior_close_compared":5582,"prior_close_review":["000589.SZ","002181.SZ","002636.SZ","600887.SH","600961.SH","601788.SH","688318.SH"]},
+    "groups": {"basis":"全体正总市值排序分组与当日 Wind 成分分开统计，重合按证券代码。广度来自 market_breadth。","stocks":5582,"positive_cap":5582,"pairs":[{"cap_group":{"scope":"CAP_TOP300","members":300,"breadth_members_match":true,"valid_returns":300,"up_pct":37.0,"median_return_pct":-0.2926380236764896},"index_members":{"scope":"000300.SH","members":300,"breadth_members_match":true,"valid_returns":300,"up_pct":36.333333333333336,"median_return_pct":-0.29854005003886586},"membership_flags":5582,"common_members":260,"common_pct_of_cap":86.66666666666667,"common_pct_of_index":86.66666666666667},{"cap_group":{"scope":"CAP_BOTTOM1000","members":1000,"breadth_members_match":true,"valid_returns":998,"up_pct":58.91783567134269,"median_return_pct":0.28459924224122013},"index_members":{"scope":"000852.SH","members":1000,"breadth_members_match":true,"valid_returns":1000,"up_pct":38.1,"median_return_pct":-0.3174995149313009},"membership_flags":5582,"common_members":0,"common_pct_of_cap":0.0,"common_pct_of_index":0.0}]},
+    "price_checks": {"basis":"收盘与前收复算涨跌幅偏差超过 0.01 个百分点，或前收与上一交易日收盘差逾半分时列出。除权等原因待核，原件不变。","return_checked":5582,"return_review":[],"prior_close_compared":5582,"prior_close_review":["002222.SZ","002266.SZ","600098.SH","600372.SH","603325.SH","920062.BJ"]},
     "etf": {"basis":"已确认份额变化乘净值，限跟踪样本。最大贡献按绝对额排序，集中度分母为各产品绝对额之和。","sample":{"products":35,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"unclassified":0,"by_index":{"000016.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"000300.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"000510.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"000688.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"000852.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"000905.SH":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null},"399006.SZ":{"products":5,"usable":0,"net_cny":null,"largest":null,"others_net_cny":null,"largest_share_of_abs_pct":null}}},
-    "margin": {"basis":"逐股融资余额、同样本变动、EDB 市场两融余额分别判断。分交易所分母见 drilldown.margin_financing。","latest_complete_date":"2026-12-15","coverage_ok":false,"unmatched":{"SH":1681,"SZ":1859,"BJ":356},"financing_balance_cny":null,"financing_change_1d_cny":null,"comparable_sample":{"members_1d":0,"net_financing_1d_cny":null,"basis":"仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"},"market_margin_cny":null},
-    "futures": {"basis":"按交割月升序。持仓单位手，逐月仅比同代码，合计比较两日各自完整四个月份。基差为期货收盘减当日对应指数收盘点数。持仓变化不能直接确定移仓或多空方向。","products":{"IC":{"contracts":[{"wind_code":"IC2612.CFE","month":202612,"dte":2,"oi":70213,"oi_change":-20892,"close":6575.0,"spot_code":"000905.SH","basis_points":12.881900000000314},{"wind_code":"IC2701.CFE","month":202701,"dte":30,"oi":43647,"oi_change":10506,"close":6514.8,"spot_code":"000905.SH","basis_points":-47.318099999999504},{"wind_code":"IC2703.CFE","month":202703,"dte":93,"oi":132790,"oi_change":10671,"close":6409.6,"spot_code":"000905.SH","basis_points":-152.51809999999932},{"wind_code":"IC2706.CFE","month":202706,"dte":184,"oi":55876,"oi_change":2965,"close":6230.4,"spot_code":"000905.SH","basis_points":-331.71810000000005}],"total_oi":302526,"previous_total_oi":299276,"total_oi_change":3250,"prior_front":"IC2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IF":{"contracts":[{"wind_code":"IF2612.CFE","month":202612,"dte":2,"oi":67601,"oi_change":-18398,"close":3996.0,"spot_code":"000300.SH","basis_points":0.7966000000001259},{"wind_code":"IF2701.CFE","month":202701,"dte":30,"oi":43616,"oi_change":8618,"close":3962.0,"spot_code":"000300.SH","basis_points":-33.203399999999874},{"wind_code":"IF2703.CFE","month":202703,"dte":93,"oi":127876,"oi_change":8796,"close":3906.6,"spot_code":"000300.SH","basis_points":-88.60339999999997},{"wind_code":"IF2706.CFE","month":202706,"dte":184,"oi":61045,"oi_change":3777,"close":3819.2,"spot_code":"000300.SH","basis_points":-176.00340000000006}],"total_oi":300138,"previous_total_oi":297345,"total_oi_change":2793,"prior_front":"IF2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IH":{"contracts":[{"wind_code":"IH2612.CFE","month":202612,"dte":2,"oi":32894,"oi_change":-6420,"close":2770.2,"spot_code":"000016.SH","basis_points":-7.430299999999988},{"wind_code":"IH2701.CFE","month":202701,"dte":30,"oi":11919,"oi_change":2011,"close":2751.6,"spot_code":"000016.SH","basis_points":-26.030299999999897},{"wind_code":"IH2703.CFE","month":202703,"dte":93,"oi":47608,"oi_change":3536,"close":2705.0,"spot_code":"000016.SH","basis_points":-72.6302999999998},{"wind_code":"IH2706.CFE","month":202706,"dte":184,"oi":11802,"oi_change":-371,"close":2657.6,"spot_code":"000016.SH","basis_points":-120.0302999999999}],"total_oi":104223,"previous_total_oi":105467,"total_oi_change":-1244,"prior_front":"IH2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IM":{"contracts":[{"wind_code":"IM2612.CFE","month":202612,"dte":2,"oi":133413,"oi_change":-27657,"close":6201.4,"spot_code":"000852.SH","basis_points":8.862900000000081},{"wind_code":"IM2701.CFE","month":202701,"dte":30,"oi":85352,"oi_change":17651,"close":6149.4,"spot_code":"000852.SH","basis_points":-43.13709999999992},{"wind_code":"IM2703.CFE","month":202703,"dte":93,"oi":213320,"oi_change":15933,"close":6042.4,"spot_code":"000852.SH","basis_points":-150.13709999999992},{"wind_code":"IM2706.CFE","month":202706,"dte":184,"oi":111648,"oi_change":1474,"close":5864.4,"spot_code":"000852.SH","basis_points":-328.1370999999999}],"total_oi":543733,"previous_total_oi":536332,"total_oi_change":7401,"prior_front":"IM2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]}}},
-    "options": {"basis":"按到期日分列。固定核验取当日最近月 ATM，逐腿按代码、标的、到期、行权价、方向及乘数核前一交易日。IV 为年化百分数，盘口为买一、卖一、实际北京时间，缺盘口不代表可成交。","contracts":2196,"iv_observed":2008,"valid_books":15,"expiries":54,"near_legs_expected":24,"tenor_columns":["underlying","expiry","dte","contracts","iv_count","valid_books","counts_match","atm_strike","atm_iv_pct","rr25_call_minus_put_pp"],"tenors":[["000016.SH","2026-12-18",2,40,36,0,true,2800.0,12.385000000000002,null],["000016.SH","2027-01-15",30,32,30,0,true,2800.0,12.795,null],["000016.SH","2027-02-19",65,30,22,0,true,2800.0,13.88,0.4800000000000004],["000016.SH","2027-03-19",93,22,17,0,true,2800.0,14.4,null],["000016.SH","2027-06-18",184,22,17,0,true,2800.0,15.575,1.1399999999999988],["000016.SH","2027-09-17",275,18,13,0,true,2800.0,14.955,3.049999999999999],["000300.SH","2026-12-18",2,68,64,0,true,4000.0,15.310000000000002,null],["000300.SH","2027-01-15",30,46,45,0,true,4000.0,16.435000000000002,-0.3000000000000007],["000300.SH","2027-02-19",65,44,39,0,true,4000.0,17.285,-1.5400000000000027],["000300.SH","2027-03-19",93,38,34,0,true,4000.0,18.095,-0.41000000000000014],["000300.SH","2027-06-18",184,38,33,0,true,4000.0,18.335,-0.5999999999999979],["000300.SH","2027-09-17",275,32,28,0,true,4000.0,18.275,-0.15000000000000213],["000852.SH","2026-12-18",2,90,86,0,true,6200.0,28.82,-0.9600000000000009],["000852.SH","2027-01-15",30,54,52,0,true,6200.0,30.009999999999998,-2.7300000000000004],["000852.SH","2027-02-19",65,44,34,0,true,6200.0,29.87,-4.2500000000000036],["000852.SH","2027-03-19",93,54,48,0,true,6200.0,28.905,-3.1599999999999966],["000852.SH","2027-06-18",184,52,43,0,true,6200.0,28.36,-3.389999999999997],["000852.SH","2027-09-17",275,40,38,0,true,6200.0,27.550000000000004,-2.5199999999999996],["159901.SZ","2026-12-23",7,56,46,1,true,2.75,23.14,-2.8299999999999983],["159901.SZ","2027-01-27",42,26,26,0,true,2.75,25.37,-1.230000000000004],["159901.SZ","2027-03-24",98,48,36,0,true,2.75,27.17,-2.450000000000003],["159901.SZ","2027-06-23",189,30,18,0,true,2.75,27.985,-2.200000000000003],["159915.SZ","2026-12-23",7,78,78,2,true,2.4,35.5,-0.4399999999999977],["159915.SZ","2027-01-27",42,32,32,0,true,2.4,37.34,-1.1500000000000057],["159915.SZ","2027-03-24",98,66,62,0,true,2.4,39.129999999999995,-1.509999999999991],["159915.SZ","2027-06-23",189,36,36,0,true,2.4,39.06,-2.8400000000000034],["159919.SZ","2026-12-23",7,38,33,2,true,4.2,16.16,null],["159919.SZ","2027-01-27",42,24,18,0,true,4.2,16.47,null],["159919.SZ","2027-03-24",98,36,30,0,true,4.2,18.16,-0.3400000000000034],["159919.SZ","2027-06-23",189,24,24,0,true,4.2,17.810000000000002,-0.389999999999997],["159922.SZ","2026-12-23",7,56,51,1,true,2.7,26.459999999999997,-1.7400000000000055],["159922.SZ","2027-01-27",42,30,29,0,true,2.7,27.72,-2.9200000000000017],["159922.SZ","2027-03-24",98,48,44,0,true,2.7,28.415,-3.619999999999994],["159922.SZ","2027-06-23",189,32,29,0,true,2.7,28.46,-2.479999999999997],["510050.SH","2026-12-23",7,46,45,2,true,2.849,11.82,null],["510050.SH","2027-01-27",42,42,42,0,true,2.849,12.08,-0.3100000000000005],["510050.SH","2027-03-24",98,46,45,0,true,2.849,14.879999999999999,-0.14999999999999858],["510050.SH","2027-06-23",189,42,41,0,true,2.849,15.08,0.34000000000000163],["510300.SH","2026-12-23",7,38,37,2,true,4.1,15.345,null],["510300.SH","2027-01-27",42,22,22,0,true,4.1,16.29,-0.5699999999999967],["510300.SH","2027-03-24",98,34,32,0,true,4.1,18.259999999999998,-0.4299999999999997],["510300.SH","2027-06-23",189,22,22,0,true,4.1,18.345,-0.769999999999996],["510500.SH","2026-12-23",7,64,55,2,true,6.5,27.659999999999997,null],["510500.SH","2027-01-27",42,24,24,0,true,6.5,28.07,null],["510500.SH","2027-03-24",98,36,35,0,true,6.5,28.715,-3.7399999999999984],["510500.SH","2027-06-23",189,24,24,0,true,6.5,28.65,-3.710000000000001],["588000.SH","2026-12-23",7,64,56,2,true,1.4,43.26,2.510000000000005],["588000.SH","2027-01-27",42,28,28,0,true,1.4,45.535,-0.14000000000000057],["588000.SH","2027-03-24",98,48,48,0,true,1.4,47.565,-0.9699999999999989],["588000.SH","2027-06-23",189,30,30,0,true,1.4,46.785000000000004,null],["588080.SH","2026-12-23",7,60,54,1,true,1.35,43.405,null],["588080.SH","2027-01-27",42,28,28,0,true,1.35,45.7,0.28999999999999915],["588080.SH","2027-03-24",98,46,45,0,true,1.35,48.095,-0.0799999999999983],["588080.SH","2027-06-23",189,28,24,0,true,1.35,48.305,null]],"fixed_columns":["underlying","expiry","strike","multiplier","side","wind_code","close","volume","iv_pct","same_contract","prior_iv_pct","change_pp","book"],"fixed_contracts":[["000016.SH","2026-12-18",2800.0,100,"认购","HO2612-C-2800.CFE",2.8,4632,12.540000000000001,true,11.700000000000001,0.8399999999999999,null],["000016.SH","2026-12-18",2800.0,100,"认沽","HO2612-P-2800.CFE",33.4,2527,12.23,true,9.229999999999999,3.0000000000000018,null],["000300.SH","2026-12-18",4000.0,100,"认购","IO2612-C-4000.CFE",19.6,16155,15.310000000000002,true,15.459999999999999,-0.1499999999999968,null],["000300.SH","2026-12-18",4000.0,100,"认沽","IO2612-P-4000.CFE",25.0,9939,15.310000000000002,true,15.459999999999999,-0.1499999999999968,null],["000852.SH","2026-12-18",6200.0,100,"认购","MO2612-C-6200.CFE",63.8,67519,28.82,true,28.76,0.05999999999999872,null],["000852.SH","2026-12-18",6200.0,100,"认沽","MO2612-P-6200.CFE",65.8,46150,28.82,true,28.76,0.05999999999999872,null],["159901.SZ","2026-12-23",2.75,10000,"认购","90008304.SZ",0.0285,1049,23.03,true,23.46,-0.4299999999999997,[0.0285,0.0285,"2026-12-16T14:59:45+08:00"]],["159901.SZ","2026-12-23",2.75,10000,"认沽","90008306.SZ",0.0454,1753,23.25,true,24.02,-0.7699999999999996,null],["159915.SZ","2026-12-23",2.4,10000,"认购","90008319.SZ",0.0359,204727,35.99,true,37.31,-1.3200000000000003,[0.0359,0.0359,"2026-12-16T14:59:54+08:00"]],["159915.SZ","2026-12-23",2.4,10000,"认沽","90008321.SZ",0.064,118078,35.010000000000005,true,36.36,-1.3499999999999943,[0.064,0.064,"2026-12-16T14:59:54+08:00"]],["159919.SZ","2026-12-23",4.2,10000,"认购","90008147.SZ",0.0668,5295,16.37,true,16.009999999999998,0.360000000000003,[0.0669,0.0669,"2026-12-16T14:59:27+08:00"]],["159919.SZ","2026-12-23",4.2,10000,"认沽","90008148.SZ",0.0199,6939,15.950000000000001,true,16.0,-0.049999999999998934,[0.02,0.02,"2026-12-16T14:59:54+08:00"]],["159922.SZ","2026-12-23",2.7,10000,"认购","90008187.SZ",0.0318,16464,26.889999999999997,true,26.369999999999997,0.5199999999999996,null],["159922.SZ","2026-12-23",2.7,10000,"认沽","90008188.SZ",0.0515,8690,26.029999999999998,true,26.13,-0.10000000000000142,[0.0515,0.0515,"2026-12-16T14:59:45+08:00"]],["510050.SH","2026-12-23",2.849,10179,"认购","10011427.SH",0.0162,22348,11.62,true,12.15,-0.5300000000000011,[0.0162,0.0162,"2026-12-16T14:59:59+08:00"]],["510050.SH","2026-12-23",2.849,10179,"认沽","10011436.SH",0.0227,19568,12.02,true,12.1,-0.08000000000000007,[0.0227,0.0227,"2026-12-16T14:59:14+08:00"]],["510300.SH","2026-12-23",4.1,10000,"认购","10012433.SH",0.023,119294,15.5,true,15.340000000000002,0.15999999999999837,[0.023,0.023,"2026-12-16T14:59:58+08:00"]],["510300.SH","2026-12-23",4.1,10000,"认沽","10012434.SH",0.053,86928,15.190000000000001,true,14.799999999999999,0.39000000000000234,[0.053,0.053,"2026-12-16T14:59:58+08:00"]],["510500.SH","2026-12-23",6.5,10000,"认购","10012147.SH",0.1641,227801,27.639999999999997,true,27.32,0.31999999999999673,[0.1641,0.1641,"2026-12-16T14:59:58+08:00"]],["510500.SH","2026-12-23",6.5,10000,"认沽","10012149.SH",0.0599,272122,27.68,true,27.46,0.21999999999999886,[0.0599,0.0599,"2026-12-16T14:59:59+08:00"]],["588000.SH","2026-12-23",1.4,10000,"认购","10011480.SH",0.0443,200259,42.86,true,46.19,-3.3299999999999983,[0.0443,0.0443,"2026-12-16T14:59:57+08:00"]],["588000.SH","2026-12-23",1.4,10000,"认沽","10011489.SH",0.0272,212316,43.66,true,45.61,-1.9500000000000028,[0.0272,0.0272,"2026-12-16T14:59:59+08:00"]],["588080.SH","2026-12-23",1.35,10000,"认购","10011498.SH",0.0449,33762,42.699999999999996,true,44.54,-1.8400000000000034,null],["588080.SH","2026-12-23",1.35,10000,"认沽","10011507.SH",0.0248,21774,44.11,true,44.82,-0.7100000000000009,[0.0248,0.0248,"2026-12-16T14:59:59+08:00"]]]},
-    "cross_asset": {"basis":"截止日及此前四个已有源分区。aligned 为归属当日的源观测，仍须核采集时间。later 是后续或归属未定的最新值，不得倒推当日。earlier 为缺当日时的旧值。同值仅作提示。下一交易日未登记时归属日期留空。","columns":["wind_code","asset_type","source_date","acquired_at_bjt","asof_alignment","a_trade_date","close","ret_1d_pct","change_1d_bp","previous_source_date","repeat_close"],"aligned":[["131801.SZ","rate","2026-12-15","2026-12-16T16:30:24+08:00","next_A_session","2026-12-16",1.16,null,-9.000000000000007,"2026-12-14",false],["131802.SZ","rate","2026-12-15","2026-12-16T16:30:24+08:00","next_A_session","2026-12-16",1.235,null,-4.999999999999982,"2026-12-14",false],["131810.SZ","rate","2026-12-15","2026-12-16T16:30:24+08:00","next_A_session","2026-12-16",0.94,null,-7.499999999999996,"2026-12-14",false],["204001.SH","rate","2026-12-15","2026-12-16T16:30:25+08:00","next_A_session","2026-12-16",0.965,null,-6.500000000000005,"2026-12-14",false],["204007.SH","rate","2026-12-15","2026-12-16T16:30:25+08:00","next_A_session","2026-12-16",1.195,null,-7.999999999999985,"2026-12-14",false],["204014.SH","rate","2026-12-15","2026-12-16T16:30:25+08:00","next_A_session","2026-12-16",1.25,null,-4.499999999999993,"2026-12-14",false],["CL.NYM","continuous","2026-12-15","2026-12-16T16:30:26+08:00","next_A_session","2026-12-16",76.12,-1.5392575346009574,null,"2026-12-14",false],["DR001.IB","rate","2026-12-15","2026-12-16T16:30:26+08:00","next_A_session","2026-12-16",1.2336,null,0.29000000000001247,"2026-12-14",false],["DR007.IB","rate","2026-12-15","2026-12-16T16:30:27+08:00","next_A_session","2026-12-16",1.2765,null,-0.45999999999999375,"2026-12-14",false],["DR014.IB","rate","2026-12-15","2026-12-16T16:30:27+08:00","next_A_session","2026-12-16",1.2664,null,-3.3600000000000074,"2026-12-14",false],["G0000887","rate","2026-12-15","2026-12-16T16:30:27+08:00","next_A_session","2026-12-16",4.67,null,-4.999999999999982,"2026-12-14",false],["G0000891","rate","2026-12-15","2026-12-16T16:30:28+08:00","next_A_session","2026-12-16",4.84,null,-2.000000000000046,"2026-12-14",false],["GC.CMX","continuous","2026-12-15","2026-12-16T16:30:28+08:00","next_A_session","2026-12-16",3724.9,1.041638410416379,null,"2026-12-14",false],["HG.CMX","continuous","2026-12-15","2026-12-16T16:30:29+08:00","next_A_session","2026-12-16",5.3125,0.24530616095856939,null,"2026-12-14",false],["KS11.KS","index","2026-12-16","2026-12-16T16:32:54+08:00","same_A_session","2026-12-16",5039.69,0.5918116422224173,null,"2026-12-15",false],["N225.GI","index","2026-12-16","2026-12-16T16:32:54+08:00","same_A_session","2026-12-16",58033.11,-0.28368570098633583,null,"2026-12-15",false],["NDX.GI","index","2026-12-15","2026-12-16T16:30:29+08:00","next_A_session","2026-12-16",25728.48,-0.8598689176749219,null,"2026-12-14",false],["R001.IB","rate","2026-12-15","2026-12-16T16:30:29+08:00","next_A_session","2026-12-16",1.2494,null,-0.20000000000000018,"2026-12-14",false],["R007.IB","rate","2026-12-15","2026-12-16T16:30:30+08:00","next_A_session","2026-12-16",1.313,null,-0.6600000000000161,"2026-12-14",false],["R014.IB","rate","2026-12-15","2026-12-16T16:30:30+08:00","next_A_session","2026-12-16",1.374,null,-0.5899999999999794,"2026-12-14",false],["S0059749","rate","2026-12-15","2026-12-16T16:30:31+08:00","next_A_session","2026-12-16",1.501,null,-0.670000000000015,"2026-12-14",false],["SPX.GI","index","2026-12-15","2026-12-16T16:30:31+08:00","next_A_session","2026-12-16",6893.46,-1.304588106944149,null,"2026-12-14",false],["USDCNH.FX","fx","2026-12-15","2026-12-16T16:30:32+08:00","next_A_session","2026-12-16",6.7065,0.1224191212695791,null,"2026-12-14",false],["USDX.FX","index","2026-12-15","2026-12-16T16:30:32+08:00","next_A_session","2026-12-16",105.8153,-0.0983765973215589,null,"2026-12-14",false],["VIX.GI","vol","2026-12-15","2026-12-16T16:30:32+08:00","next_A_session","2026-12-16",25.4,3.210077204388462,null,"2026-12-14",false]],"later":[],"earlier":[]}
+    "margin": {"basis":"逐股融资余额、同样本变动、EDB 市场两融余额分别判断。分交易所分母见 drilldown.margin_financing。","latest_complete_date":"2026-12-16","coverage_ok":false,"unmatched":{"SH":1681,"SZ":1859,"BJ":356},"financing_balance_cny":null,"financing_change_1d_cny":null,"comparable_sample":{"members_1d":0,"net_financing_1d_cny":null,"basis":"仅比较相邻交易日均有融资余额的同一批证券，变动仅代表共同样本，不能外推全市场。"},"market_margin_cny":null},
+    "futures": {"basis":"按交割月升序。持仓单位手，逐月仅比同代码，合计比较两日各自完整四个月份。基差为期货收盘减当日对应指数收盘点数。持仓变化不能直接确定移仓或多空方向。","products":{"IC":{"contracts":[{"wind_code":"IC2612.CFE","month":202612,"dte":1,"oi":39973,"oi_change":-30240,"close":6550.8,"spot_code":"000905.SH","basis_points":14.585900000000038},{"wind_code":"IC2701.CFE","month":202701,"dte":29,"oi":51853,"oi_change":8206,"close":6499.6,"spot_code":"000905.SH","basis_points":-36.61409999999978},{"wind_code":"IC2703.CFE","month":202703,"dte":92,"oi":141276,"oi_change":8486,"close":6395.2,"spot_code":"000905.SH","basis_points":-141.01410000000033},{"wind_code":"IC2706.CFE","month":202706,"dte":183,"oi":54911,"oi_change":-965,"close":6218.2,"spot_code":"000905.SH","basis_points":-318.0141000000003}],"total_oi":288013,"previous_total_oi":302526,"total_oi_change":-14513,"prior_front":"IC2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IF":{"contracts":[{"wind_code":"IF2612.CFE","month":202612,"dte":1,"oi":42598,"oi_change":-25003,"close":3995.4,"spot_code":"000300.SH","basis_points":2.8585000000002765},{"wind_code":"IF2701.CFE","month":202701,"dte":29,"oi":53566,"oi_change":9950,"close":3963.2,"spot_code":"000300.SH","basis_points":-29.341499999999996},{"wind_code":"IF2703.CFE","month":202703,"dte":92,"oi":135719,"oi_change":7843,"close":3906.4,"spot_code":"000300.SH","basis_points":-86.14149999999972},{"wind_code":"IF2706.CFE","month":202706,"dte":183,"oi":62757,"oi_change":1712,"close":3819.4,"spot_code":"000300.SH","basis_points":-173.14149999999972}],"total_oi":294640,"previous_total_oi":300138,"total_oi_change":-5498,"prior_front":"IF2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IH":{"contracts":[{"wind_code":"IH2612.CFE","month":202612,"dte":1,"oi":22331,"oi_change":-10563,"close":2767.0,"spot_code":"000016.SH","basis_points":-5.236100000000079},{"wind_code":"IH2701.CFE","month":202701,"dte":29,"oi":15028,"oi_change":3109,"close":2751.6,"spot_code":"000016.SH","basis_points":-20.63610000000017},{"wind_code":"IH2703.CFE","month":202703,"dte":92,"oi":49714,"oi_change":2106,"close":2708.8,"spot_code":"000016.SH","basis_points":-63.4360999999999},{"wind_code":"IH2706.CFE","month":202706,"dte":183,"oi":11688,"oi_change":-114,"close":2660.4,"spot_code":"000016.SH","basis_points":-111.83609999999999}],"total_oi":98761,"previous_total_oi":104223,"total_oi_change":-5462,"prior_front":"IH2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]},"IM":{"contracts":[{"wind_code":"IM2612.CFE","month":202612,"dte":1,"oi":74782,"oi_change":-58631,"close":6210.0,"spot_code":"000852.SH","basis_points":6.758200000000215},{"wind_code":"IM2701.CFE","month":202701,"dte":29,"oi":98718,"oi_change":13366,"close":6169.8,"spot_code":"000852.SH","basis_points":-33.4417999999996},{"wind_code":"IM2703.CFE","month":202703,"dte":92,"oi":226585,"oi_change":13265,"close":6063.2,"spot_code":"000852.SH","basis_points":-140.04179999999997},{"wind_code":"IM2706.CFE","month":202706,"dte":183,"oi":112975,"oi_change":1327,"close":5884.4,"spot_code":"000852.SH","basis_points":-318.84180000000015}],"total_oi":513060,"previous_total_oi":543733,"total_oi_change":-30673,"prior_front":"IM2612.CFE","front_changed":false,"new_codes":[],"dropped_codes":[]}}},
+    "options": {"basis":"按到期日分列。固定核验取当日最近月 ATM，逐腿按代码、标的、到期、行权价、方向及乘数核前一交易日。IV 为年化百分数，盘口为买一、卖一、实际北京时间，缺盘口不代表可成交。","contracts":2196,"iv_observed":1981,"valid_books":18,"expiries":54,"near_legs_expected":24,"tenor_columns":["underlying","expiry","dte","contracts","iv_count","valid_books","counts_match","atm_strike","atm_iv_pct","rr25_call_minus_put_pp"],"tenors":[["000016.SH","2026-12-18",1,40,38,0,true,2750.0,12.07,null],["000016.SH","2027-01-15",29,32,27,0,true,2750.0,12.049999999999999,null],["000016.SH","2027-02-19",64,30,20,0,true,2750.0,13.175,0.010000000000001563],["000016.SH","2027-03-19",92,22,17,0,true,2800.0,14.285,null],["000016.SH","2027-06-18",183,22,12,0,true,2700.0,14.54,1.3899999999999988],["000016.SH","2027-09-17",274,18,10,0,true,2600.0,13.94,null],["000300.SH","2026-12-18",1,68,66,0,true,4000.0,15.690000000000001,null],["000300.SH","2027-01-15",29,46,46,0,true,4000.0,16.295,-0.3000000000000007],["000300.SH","2027-02-19",64,44,34,0,true,4000.0,17.21,-0.9000000000000021],["000300.SH","2027-03-19",92,38,35,0,true,4000.0,18.305,0.05999999999999872],["000300.SH","2027-06-18",183,38,30,0,true,4000.0,18.405,-0.35999999999999943],["000300.SH","2027-09-17",274,32,23,0,true,4000.0,18.630000000000003,-0.17999999999999972],["000852.SH","2026-12-18",1,90,89,0,true,6200.0,28.74,null],["000852.SH","2027-01-15",29,54,54,0,true,6200.0,29.409999999999997,-3.120000000000001],["000852.SH","2027-02-19",64,44,36,0,true,6200.0,29.52,-3.4699999999999918],["000852.SH","2027-03-19",92,54,45,0,true,6200.0,28.560000000000002,-3.299999999999997],["000852.SH","2027-06-18",183,52,43,0,true,6200.0,27.885,-2.9899999999999984],["000852.SH","2027-09-17",274,40,32,0,true,6200.0,26.68,-2.650000000000002],["159901.SZ","2026-12-23",6,56,46,2,true,2.75,24.675,null],["159901.SZ","2027-01-27",41,26,24,0,true,2.75,24.990000000000002,-0.7700000000000031],["159901.SZ","2027-03-24",97,48,36,0,true,2.75,27.56,-0.8599999999999994],["159901.SZ","2027-06-23",188,30,11,0,true,2.55,27.07,-2.030000000000001],["159915.SZ","2026-12-23",6,78,78,2,true,2.4,35.78,-1.740000000000002],["159915.SZ","2027-01-27",41,32,32,0,true,2.4,37.46,-1.259999999999998],["159915.SZ","2027-03-24",97,66,62,0,true,2.4,38.675,-1.5200000000000031],["159915.SZ","2027-06-23",188,36,36,0,true,2.4,38.58,-2.969999999999999],["159919.SZ","2026-12-23",6,38,35,2,true,4.2,16.33,null],["159919.SZ","2027-01-27",41,24,22,0,true,4.2,16.325000000000003,-0.33000000000000185],["159919.SZ","2027-03-24",97,36,30,0,true,4.2,18.21,-0.21000000000000085],["159919.SZ","2027-06-23",188,24,23,0,true,4.2,18.560000000000002,-0.6700000000000017],["159922.SZ","2026-12-23",6,56,51,2,true,2.65,27.035,null],["159922.SZ","2027-01-27",41,30,29,0,true,2.65,27.56,-2.5799999999999983],["159922.SZ","2027-03-24",97,48,42,0,true,2.65,27.985,-2.809999999999995],["159922.SZ","2027-06-23",188,32,28,0,true,2.7,27.36,-2.84],["510050.SH","2026-12-23",6,46,46,2,true,2.849,12.29,null],["510050.SH","2027-01-27",41,42,42,0,true,2.849,12.155000000000001,-0.5200000000000014],["510050.SH","2027-03-24",97,46,43,0,true,2.849,14.68,0.0],["510050.SH","2027-06-23",188,42,41,0,true,2.849,15.305,0.3800000000000008],["510300.SH","2026-12-23",6,38,38,2,true,4.1,15.86,null],["510300.SH","2027-01-27",41,22,22,0,true,4.1,16.22,-0.7399999999999984],["510300.SH","2027-03-24",97,34,32,0,true,4.1,18.105,-0.3200000000000003],["510300.SH","2027-06-23",188,22,22,0,true,4.1,18.32,-0.5],["510500.SH","2026-12-23",6,64,58,2,true,6.5,27.295,null],["510500.SH","2027-01-27",41,24,24,0,true,6.5,27.750000000000004,null],["510500.SH","2027-03-24",97,36,36,0,true,6.5,28.15,-3.1000000000000014],["510500.SH","2027-06-23",188,24,24,0,true,6.5,27.939999999999998,-3.340000000000007],["588000.SH","2026-12-23",6,64,61,2,true,1.4,42.71,null],["588000.SH","2027-01-27",41,28,28,0,true,1.4,44.455,0.3299999999999983],["588000.SH","2027-03-24",97,48,48,0,true,1.4,47.11,-0.0899999999999963],["588000.SH","2027-06-23",188,30,30,0,true,1.4,46.815,null],["588080.SH","2026-12-23",6,60,53,2,true,1.35,41.685,null],["588080.SH","2027-01-27",41,28,27,0,true,1.35,44.525,0.30999999999999517],["588080.SH","2027-03-24",97,46,45,0,true,1.35,47.335,0.5999999999999943],["588080.SH","2027-06-23",188,28,19,0,true,1.35,47.235,null]],"fixed_columns":["underlying","expiry","strike","multiplier","side","wind_code","close","volume","iv_pct","same_contract","prior_iv_pct","change_pp","book"],"fixed_contracts":[["000016.SH","2026-12-18",2750.0,100,"认购","HO2612-C-2750.CFE",19.6,3046,12.07,true,12.280000000000001,-0.21000000000000085,null],["000016.SH","2026-12-18",2750.0,100,"认沽","HO2612-P-2750.CFE",2.6,3165,12.07,true,12.280000000000001,-0.21000000000000085,null],["000300.SH","2026-12-18",4000.0,100,"认购","IO2612-C-4000.CFE",13.0,17592,15.690000000000001,true,15.310000000000002,0.379999999999999,null],["000300.SH","2026-12-18",4000.0,100,"认沽","IO2612-P-4000.CFE",19.6,10331,15.690000000000001,true,15.310000000000002,0.379999999999999,null],["000852.SH","2026-12-18",6200.0,100,"认购","MO2612-C-6200.CFE",49.2,64439,28.74,true,28.82,-0.08000000000000185,null],["000852.SH","2026-12-18",6200.0,100,"认沽","MO2612-P-6200.CFE",42.4,54319,28.74,true,28.82,-0.08000000000000185,null],["159901.SZ","2026-12-23",2.75,10000,"认购","90008304.SZ",0.0286,2436,24.67,true,23.03,1.6400000000000006,[0.0283,0.0293,"2026-12-17T15:00:00+08:00"]],["159901.SZ","2026-12-23",2.75,10000,"认沽","90008306.SZ",0.0416,1004,24.68,true,23.25,1.4299999999999997,[0.0401,0.0417,"2026-12-17T15:00:00+08:00"]],["159915.SZ","2026-12-23",2.4,10000,"认购","90008319.SZ",0.0351,207806,35.78,true,35.99,-0.21000000000000085,[0.035,0.0351,"2026-12-17T15:00:00+08:00"]],["159915.SZ","2026-12-23",2.4,10000,"认沽","90008321.SZ",0.0539,140268,35.78,true,35.010000000000005,0.769999999999996,[0.0539,0.054,"2026-12-17T15:00:00+08:00"]],["159919.SZ","2026-12-23",4.2,10000,"认购","90008147.SZ",0.061,5346,16.3,true,16.37,-0.07000000000000028,[0.0611,0.062,"2026-12-17T15:00:00+08:00"]],["159919.SZ","2026-12-23",4.2,10000,"认沽","90008148.SZ",0.0179,8419,16.36,true,15.950000000000001,0.40999999999999837,[0.0169,0.0179,"2026-12-17T15:00:00+08:00"]],["159922.SZ","2026-12-23",2.65,10000,"认购","90008227.SZ",0.0471,9066,26.96,true,26.56,0.40000000000000213,[0.0471,0.0476,"2026-12-17T15:00:00+08:00"]],["159922.SZ","2026-12-23",2.65,10000,"认沽","90008228.SZ",0.0282,8418,27.11,true,27.71,-0.6000000000000014,[0.0281,0.0285,"2026-12-17T15:00:00+08:00"]],["510050.SH","2026-12-23",2.849,10179,"认购","10011427.SH",0.0139,13894,12.16,true,11.62,0.5400000000000009,[0.0139,0.0139,"2026-12-17T14:59:58+08:00"]],["510050.SH","2026-12-23",2.849,10179,"认沽","10011436.SH",0.022,11836,12.42,true,12.02,0.40000000000000036,[0.022,0.022,"2026-12-17T14:59:51+08:00"]],["510300.SH","2026-12-23",4.1,10000,"认购","10012433.SH",0.0197,84612,15.86,true,15.5,0.35999999999999943,[0.0197,0.0197,"2026-12-17T14:59:59+08:00"]],["510300.SH","2026-12-23",4.1,10000,"认沽","10012434.SH",0.0515,67401,15.86,true,15.190000000000001,0.6699999999999982,[0.0515,0.0515,"2026-12-17T14:59:59+08:00"]],["510500.SH","2026-12-23",6.5,10000,"认购","10012147.SH",0.1366,199538,27.500000000000004,true,27.639999999999997,-0.13999999999999346,[0.137,0.137,"2026-12-17T14:59:59+08:00"]],["510500.SH","2026-12-23",6.5,10000,"认沽","10012149.SH",0.057,211948,27.089999999999996,true,27.68,-0.5900000000000034,[0.057,0.057,"2026-12-17T14:59:59+08:00"]],["588000.SH","2026-12-23",1.4,10000,"认购","10011480.SH",0.0381,159577,42.57,true,42.86,-0.28999999999999915,[0.0381,0.0381,"2026-12-17T14:59:59+08:00"]],["588000.SH","2026-12-23",1.4,10000,"认沽","10011489.SH",0.0245,160487,42.85,true,43.66,-0.8099999999999952,[0.0245,0.0245,"2026-12-17T14:59:59+08:00"]],["588080.SH","2026-12-23",1.35,10000,"认购","10011498.SH",0.0401,18904,41.79,true,42.699999999999996,-0.9099999999999966,[0.0401,0.0401,"2026-12-17T14:59:58+08:00"]],["588080.SH","2026-12-23",1.35,10000,"认沽","10011507.SH",0.0202,13481,41.58,true,44.11,-2.530000000000001,[0.0202,0.0202,"2026-12-17T14:59:59+08:00"]]]},
+    "cross_asset": {"basis":"截止日及此前四个已有源分区。aligned 为归属当日的源观测，仍须核采集时间。later 是后续或归属未定的最新值，不得倒推当日。earlier 为缺当日时的旧值。同值仅作提示。下一交易日未登记时归属日期留空。","columns":["wind_code","asset_type","source_date","acquired_at_bjt","asof_alignment","a_trade_date","close","ret_1d_pct","change_1d_bp","previous_source_date","repeat_close"],"aligned":[["131801.SZ","rate","2026-12-16","2026-12-17T18:23:30+08:00","next_A_session","2026-12-17",1.25,null,9.000000000000007,"2026-12-15",false],["131802.SZ","rate","2026-12-16","2026-12-17T18:23:31+08:00","next_A_session","2026-12-17",1.235,null,0.0,"2026-12-15",true],["131810.SZ","rate","2026-12-16","2026-12-17T18:23:32+08:00","next_A_session","2026-12-17",1.025,null,8.499999999999996,"2026-12-15",false],["204001.SH","rate","2026-12-16","2026-12-17T18:23:33+08:00","next_A_session","2026-12-17",1.04,null,7.500000000000007,"2026-12-15",false],["204007.SH","rate","2026-12-16","2026-12-17T18:23:34+08:00","next_A_session","2026-12-17",1.225,null,3.0000000000000027,"2026-12-15",false],["204014.SH","rate","2026-12-16","2026-12-17T18:23:35+08:00","next_A_session","2026-12-17",1.27,null,2.0000000000000018,"2026-12-15",false],["CL.NYM","continuous","2026-12-16","2026-12-17T18:23:35+08:00","next_A_session","2026-12-17",78.72,3.4156594850236477,null,"2026-12-15",false],["DR001.IB","rate","2026-12-16","2026-12-17T18:23:36+08:00","next_A_session","2026-12-17",1.2649,null,3.1299999999999883,"2026-12-15",false],["DR007.IB","rate","2026-12-16","2026-12-17T18:23:37+08:00","next_A_session","2026-12-17",1.284,null,0.7500000000000062,"2026-12-15",false],["DR014.IB","rate","2026-12-16","2026-12-17T18:23:38+08:00","next_A_session","2026-12-17",1.2976,null,3.1200000000000117,"2026-12-15",false],["G0000887","rate","2026-12-16","2026-12-17T18:23:38+08:00","next_A_session","2026-12-17",4.71,null,4.0000000000000036,"2026-12-15",false],["G0000891","rate","2026-12-16","2026-12-17T18:23:39+08:00","next_A_session","2026-12-17",4.9,null,6.00000000000005,"2026-12-15",false],["GC.CMX","continuous","2026-12-16","2026-12-17T18:23:39+08:00","next_A_session","2026-12-17",3676.5,-1.2993637413084902,null,"2026-12-15",false],["HG.CMX","continuous","2026-12-16","2026-12-17T18:23:40+08:00","next_A_session","2026-12-17",5.337,0.4611764705882315,null,"2026-12-15",false],["KS11.KS","index","2026-12-17","2026-12-17T18:26:21+08:00","same_A_session","2026-12-17",5153.66,2.261448620847717,null,"2026-12-16",false],["N225.GI","index","2026-12-17","2026-12-17T18:26:22+08:00","same_A_session","2026-12-17",59765.96,2.9859678380152355,null,"2026-12-16",false],["NDX.GI","index","2026-12-16","2026-12-17T18:23:41+08:00","next_A_session","2026-12-17",26252.68,2.03743089370223,null,"2026-12-15",false],["R001.IB","rate","2026-12-16","2026-12-17T18:23:42+08:00","next_A_session","2026-12-17",1.2873,null,3.7900000000000045,"2026-12-15",false],["R007.IB","rate","2026-12-16","2026-12-17T18:23:42+08:00","next_A_session","2026-12-17",1.3169,null,0.39000000000000146,"2026-12-15",false],["R014.IB","rate","2026-12-16","2026-12-17T18:23:43+08:00","next_A_session","2026-12-17",1.3238,null,-5.020000000000002,"2026-12-15",false],["S0059749","rate","2026-12-16","2026-12-17T18:23:43+08:00","next_A_session","2026-12-17",1.5018,null,0.0800000000000134,"2026-12-15",false],["SPX.GI","index","2026-12-16","2026-12-17T18:23:44+08:00","next_A_session","2026-12-17",6974.08,1.1695142932576674,null,"2026-12-15",false],["USDCNH.FX","fx","2026-12-16","2026-12-17T18:23:45+08:00","next_A_session","2026-12-17",6.7188,0.1834041601431302,null,"2026-12-15",false],["USDX.FX","index","2026-12-16","2026-12-17T18:23:46+08:00","next_A_session","2026-12-17",106.5914,0.7334478095322616,null,"2026-12-15",false],["VIX.GI","vol","2026-12-16","2026-12-17T18:23:47+08:00","next_A_session","2026-12-17",23.77,-6.417322834645667,null,"2026-12-15",false]],"later":[],"earlier":[]}
   }
 }
