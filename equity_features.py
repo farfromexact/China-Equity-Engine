@@ -182,9 +182,21 @@ def basis(store,d,f):
 
 
 def etf(store,d,new):
-    history=store.history('etf_flow',d,59,['date','wind_code','unit_total','nav','nav_adj','estimated_net_creation_cny'])
+    history=store.history('etf_flow',d,59,['date','wind_code','unit_total','nav','nav_adj',
+                                            'estimated_net_creation_cny','nav_source_confirmed'])
     prev=history[history.date.eq(history.date.max())].set_index('wind_code') if len(history) else history.set_index('wind_code')
     prevshares=new.wind_code.map(prev.unit_total);prevnav=new.wind_code.map(prev.nav);prevadj=new.wind_code.map(prev.nav_adj)
+    # A provisional T-1 snapshot can repeat T-2. A gap must not become a one-day flow.
+    prior_day = max((day for day in store.calendar() if day < d), default=None)
+    confirmed = prev.nav_source_confirmed.eq(True)
+    # The immutable historical pack predates the flag. Its final day may be provisional.
+    if prior_day and prior_day < store.cutoff and not store.status('etf_flow', prior_day).get('path'):
+        confirmed = confirmed | prev.nav_source_confirmed.isna()
+    confirmed = confirmed & prev.unit_total.gt(0) & prev.nav.gt(0)
+    prior_ok = new.wind_code.map(confirmed).eq(True)
+    if history.empty or history.date.max() != prior_day:
+        prior_ok[:] = False
+    prevshares = prevshares.where(prior_ok)
     new['share_change_units']=new.unit_total-prevshares
     navjump=((new.nav/prevnav)/(new.nav_adj/prevadj)-1).abs().gt(.03)
     ratio = pd.to_numeric(new.fund_splitratio, errors='coerce')
@@ -194,6 +206,8 @@ def etf(store,d,new):
     new.loc[~new.nav_source_confirmed,'share_change_units']=np.nan
     new['flow_quality']=np.where(~new.nav_source_confirmed,'等待份额与净值披露',np.where(split|navjump,'折算或净值跳变','已核对输入'))
     new['flow_event_flag']=np.where(~new.nav_source_confirmed,'等待份额与净值披露',np.where(split|navjump,'折算或净值跳变，申赎留空',''))
+    pending = new.nav_source_confirmed.eq(True) & ~prior_ok
+    new.loc[pending, ['flow_quality','flow_event_flag']] = '前一交易日份额未确认，申赎留空'
     h=pd.concat([history,new],ignore_index=True).sort_values(['wind_code','date'])
     for n in (5,20,60):h[f'flow_{n}d_cny']=h.groupby('wind_code').estimated_net_creation_cny.transform(lambda v:v.rolling(n).sum())
     return h[h.date.eq(d)]

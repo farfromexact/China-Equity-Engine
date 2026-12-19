@@ -243,7 +243,14 @@ def option_evidence(day, rows, previous, terms, timestamp):
                 fixed_contracts=fixed)
 
 
-def cross_evidence(cutoff, observations, calendar, timestamp):
+# Tenors describe the instrument, never the age of a price or a rolling window.
+TENORS = {'G0000887': '2Y', 'G0000891': '10Y', 'S0059749': '10Y',
+          **{f'{prefix}{days:03}.IB': f'{days}D' for prefix in ('R', 'DR') for days in (1, 7, 14)},
+          **{f'204{days:03}.SH': f'{days}D' for days in (1, 7, 14)},
+          '131810.SZ': '1D', '131801.SZ': '7D', '131802.SZ': '14D'}
+
+
+def cross_evidence(cutoff, observations, calendar, timestamp, reference=None):
     history = defaultdict(list)
     for day, rows in observations:
         for code, row in by_key(rows).items():
@@ -265,19 +272,27 @@ def cross_evidence(cutoff, observations, calendar, timestamp):
                       alignment, applied, close, number(row.get('ret_1d_pct')), number(row.get('change_1d_bp')),
                       items[i-1][0] if i else None,
                       close == last if close is not None and last is not None else None]
+            if reference is not None:
+                meta = reference[0].get(code, {})
+                record.extend([meta.get('name') or row.get('asset_name'), TENORS.get(code), meta.get('unit')])
             if applied == cutoff:
                 aligned.append(record)
             elif applied is None or applied > cutoff:
                 later.append(record)
             else:
                 earlier.append(record)
-    return dict(basis='截止日及此前四个已有源分区。aligned 为归属当日的源观测，仍须核采集时间。later 是后续或归属未定的最新值，不得倒推当日。earlier 为缺当日时的旧值。同值仅作提示。下一交易日未登记时归属日期留空。',
+    result = dict(basis='截止日及此前四个已有源分区。aligned 为归属当日的源观测，仍须核采集时间。later 是后续或归属未定的最新值，不得倒推当日。earlier 为缺当日时的旧值。同值仅作提示。下一交易日未登记时归属日期留空。',
                 columns=['wind_code','asset_type','source_date','acquired_at_bjt','asof_alignment',
                          'a_trade_date','close','ret_1d_pct','change_1d_bp','previous_source_date','repeat_close'],
                 aligned=aligned, later=later, earlier=earlier)
+    if reference is not None:
+        result['columns'].extend(['label', 'tenor', 'unit'])
+        result['reference'] = reference[1]
+        result['change_units'] = {'ret_1d_pct': 'percent_vs_previous_close', 'change_1d_bp': 'bp'}
+    return result
 
 
-def research_context(day, sessions, cross_days, load, timestamp, indices, breadth, drilldown, raw):
+def research_context(day, sessions, cross_days, load, timestamp, indices, breadth, drilldown, raw, reference=None):
     prior = max((d for d in sessions if d < day), default=None)
     sources = {}
 
@@ -303,7 +318,7 @@ def research_context(day, sessions, cross_days, load, timestamp, indices, breadt
     terms = read('analysis/option_expiries', day)
     cross = [(d, read('cross_asset', d)) for d in cross_days]
     status = sources['futures_daily']
-    return dict(schema_version=1, trade_date=day, previous_trade_date=prior, sources=sources,
+    result = dict(schema_version=1, trade_date=day, previous_trade_date=prior, sources=sources,
                 timing='来源按源日登记。acquired_at_bjt 取所用原件相关字段取得时间最大值，含后补。期限表沿用期权原件时间。数据归属日不能证明收盘时已知。',
                 groups=group_evidence(stocks, breadth) if stocks else None,
                 price_checks=price_checks(stocks, old_stocks) if stocks else None,
@@ -313,4 +328,28 @@ def research_context(day, sessions, cross_days, load, timestamp, indices, breadt
                 futures=(futures_evidence(daily, previous, indices, status[day]['status'] in COMPLETE,
                                           status.get(prior, {}).get('status') in COMPLETE) if daily else None),
                 options=option_evidence(day, options, yesterday, terms, timestamp) if options else None,
-                cross_asset=cross_evidence(day, cross, sorted(sessions), timestamp) if any(r for _, r in cross) else None)
+                cross_asset=cross_evidence(day, cross, sorted(sessions), timestamp, reference) if any(r for _, r in cross) else None)
+    if reference is not None:
+        result['units_version'] = 1
+        if result['futures']:
+            for product in result['futures']['products'].values():
+                for row in product['contracts']:
+                    spot = number(indices.get(row['spot_code'], {}).get('close'))
+                    value = row['basis_points']
+                    row['basis_pct'] = value / spot * 100 if value is not None and spot and spot > 0 else None
+            result['futures']['basis_pct_unit'] = 'percent_of_spot'
+        if result['etf']:
+            etf = result['etf']
+            etf['source_date'] = day
+            etf['disclosure_status'] = drilldown['etf_flow']['status']
+            etf['confirmed_rows'] = sum(r.get('nav_source_confirmed') is True for r in raw['etf_flow'])
+            etf['flow_available'] = etf['sample']['net_cny'] is not None
+            etf['units'] = {'unit_total': 'fund_units', 'nav': 'CNY_per_unit', 'net_cny': 'CNY'}
+            etf['basis'] += '份额及净值需按源日确认。未确认或样本不全时，缺值不代表零申赎。'
+            if etf['disclosure_status'] not in COMPLETE and prior:
+                previous_etf = read('etf_flow', prior)
+                previous_status = sources['etf_flow'][prior]['status']
+                if previous_etf and previous_status in COMPLETE:
+                    etf['previous_session'] = dict(source_date=prior, status=previous_status,
+                        sample=etf_evidence(previous_etf, previous_status)['sample'])
+    return result

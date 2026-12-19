@@ -443,8 +443,9 @@ def commit_snapshot(root, store, validation, upstream=None):
                 with validation.timing.stage('radar_validation'):
                     # Pending retries verify the exact historical bytes. New snapshots
                     # and merges always use the current extension in stage_screen.
-                    research = 'research_context' in json.loads(read(SCREEN_PATH))
-                    outputs = outputs_for(store.state, read, research=research)
+                    context = json.loads(read(SCREEN_PATH)).get('research_context')
+                    outputs = outputs_for(store.state, read, research=context is not None,
+                                          extended='units_version' in (context or {}))
                     if any(outputs[name] != read(name) for name in radar_paths):
                         raise ValueError('待发布提交的 Radar 与有效原件不一致。')
                     if json.loads(outputs[SOURCE_MANIFEST]) != store.state:

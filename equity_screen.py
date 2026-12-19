@@ -67,9 +67,9 @@ def radar_manifest(payload):
                        'source_manifest': SOURCE_MANIFEST})
 
 
-def outputs_for(state, read, *, research=True):
+def outputs_for(state, read, *, research=True, extended=True):
     stocks = {}
-    payload = build_screen(state, read, stocks, research=research)
+    payload = build_screen(state, read, stocks, research=research, extended=extended)
     artifacts = {**state.get('artifacts', {}), 'equity_screen': registered(payload)}
     manifest = json.dumps({**state, 'artifacts': artifacts}, indent=2, ensure_ascii=False).encode('utf-8')
     return {**stocks, SCREEN_PATH: payload, RADAR_MANIFEST_PATH: radar_manifest(payload), SOURCE_MANIFEST: manifest}
@@ -92,7 +92,8 @@ def validate_screen(root, state):
     has_stock = any((root / path).is_file() for path in STOCK_OUTPUTS)
     stocks = {} if has_stock or (published and 'stock_screen' in json.loads(published)) else None
     research = bool(published and 'research_context' in json.loads(published))
-    expected = build_screen(state, read, stocks, research=research)
+    extended = bool(research and 'units_version' in json.loads(published)['research_context'])
+    expected = build_screen(state, read, stocks, research=research, extended=extended)
     if (pointer != registered(expected) or read(SCREEN_PATH) != expected
             or read(RADAR_MANIFEST_PATH) != radar_manifest(expected)
             or any(read(path) != raw for path, raw in (stocks or {}).items())):
@@ -118,7 +119,28 @@ def baseline_entries(read, day):
         columns=['module', 'source_date', 'path', 'sha256', 'rows'])
     rows = table.filter(pc.and_(pc.less_equal(table['source_date'], date.fromisoformat(day)),
                                 pc.is_in(table['module'], value_set=pa.array(sorted(SCREEN_MODULES | EXTRA_MODULES))))).to_pylist()
-    return {(r['module'], str(r['source_date'])): r for r in rows}
+    entries = {(r['module'], str(r['source_date'])): r for r in rows}
+    reference = table.filter(pc.equal(table['module'], 'reference/cross_asset_units')).to_pylist()
+    if len(reference) > 1:
+        raise ValueError('Ambiguous cross_asset_units inventory')
+    if reference:
+        entries['reference/cross_asset_units', 'static'] = reference[0]
+    return entries
+
+
+def cross_units(baseline, read):
+    entry = baseline.get(('reference/cross_asset_units', 'static'))
+    if entry is None:
+        return {}, None
+    if entry['path'] != 'reference/cross_asset_units/part-00000.parquet':
+        raise ValueError('Unexpected cross_asset_units partition')
+    path = BASE_PATH + '/' + entry['path']
+    data = verified_bytes(read, path, entry['sha256'])
+    rows = pq.ParquetFile(pa.BufferReader(data)).read(columns=['wind_code','name','unit']).to_pylist()
+    meta = {row['wind_code']: row for row in rows}
+    if len(meta) != len(rows) or len(rows) != entry['rows'] or None in meta:
+        raise ValueError('Invalid cross_asset_units rows')
+    return meta, {'path': path, 'sha256': entry['sha256']}
 
 
 def section_source(state, baseline, read, module, day, columns=None, *, acquisition=False):
@@ -280,7 +302,7 @@ def previous_margin(state, baseline, read, day, *, legacy=False):
     return None
 
 
-def build_screen(state, read, stock_files=None, *, research=True):
+def build_screen(state, read, stock_files=None, *, research=True, extended=True):
     """read(repo_relative_path) returns bytes from one revision, or None if absent."""
     dates = [day for module, days in state['modules'].items() if module in ONSHORE_MODULES
              for day, row in days.items() if row.get('path') and row.get('rows', 0) > 0]
@@ -405,5 +427,6 @@ def build_screen(state, read, stock_files=None, *, research=True):
                 return section_source(state, baseline, read, module, d, columns, acquisition=True)
 
             screen['research_context'] = research_context(
-                day, sessions, [*sorted(cross)[-4:], day], load, fetched_at, by_code, groups, drilldown, raw)
+                day, sessions, [*sorted(cross)[-4:], day], load, fetched_at, by_code, groups, drilldown, raw,
+                reference=cross_units(baseline, read) if extended else None)
     return json_bytes(screen)

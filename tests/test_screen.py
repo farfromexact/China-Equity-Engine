@@ -258,6 +258,63 @@ class Screen(unittest.TestCase):
         options = self.summary()['research_context']['options']
         self.assertIsNone(options['fixed_contracts'][0][11])
 
+    def test_units_from_verified_reference_and_legacy_layout(self):
+        path = 'reference/cross_asset_units/part-00000.parquet'
+        raw = parquet([dict(wind_code='G0000887', name='美国国债收益率2年', unit='年化百分数')])
+        self.files[f'{BASE_PATH}/{path}'] = raw
+        inventory = parquet([dict(module='reference/cross_asset_units', source_date=None, path=path,
+                                  sha256=sha256(raw).hexdigest(), rows=1),
+                             dict(module='ignored', source_date=date.fromisoformat(DAY), path='-', sha256='', rows=0)])
+        self.files[f'{BASE_PATH}/partitions.parquet'] = inventory
+        self.files[f'{BASE_PATH}/manifest.json'] = json.dumps({'inventory': {
+            'file': 'partitions.parquet', 'sha256': sha256(inventory).hexdigest()}}).encode()
+        self.put('cross_asset', [dict(wind_code=code, close=4.81, asof_alignment='same_A_session')
+                                 for code in ['G0000887', 'UNKNOWN']])
+        self.put('index_daily', [dict(wind_code='S', close=200.)])
+        self.put('futures_daily', [dict(wind_code='IF1', product='IF', close=198., spot_code='S')])
+        current = self.summary()['research_context']
+        self.assertEqual(current['futures']['products']['IF']['contracts'][0]['basis_pct'], -1.)
+        cross = current['cross_asset']
+        self.assertEqual(cross['aligned'][0][-3:], ['美国国债收益率2年', '2Y', '年化百分数'])
+        self.assertEqual(cross['aligned'][1][-3:], [None]*3)
+        legacy = json.loads(outputs_for(self.state, self.files.get, extended=False)[SCREEN_PATH])
+        self.assertEqual(legacy['research_context']['cross_asset']['columns'], cross['columns'][:-3])
+        self.files[f'{BASE_PATH}/{path}'] = b'wrong dictionary'
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.summary()
+
+    def test_etf_deferred_never_uses_previous_total_as_today(self):
+        self.state['calendar'] = [PREVIOUS, DAY]
+        row = dict(wind_code='X', index_code='Y', unit_total=10., nav=2., estimated_net_creation_cny=20.)
+        self.put('etf_flow', [dict(row, nav_source_confirmed=True)], PREVIOUS)
+        self.put('etf_flow', [dict(row, nav_source_confirmed=False)])
+        self.state['modules']['etf_flow'][DAY]['status'] = 'deferred'
+        etf = self.summary()['research_context']['etf']
+        self.assertIsNone(etf['sample']['net_cny'])
+        self.assertFalse(etf['flow_available'])
+        self.assertEqual(etf['previous_session']['source_date'], PREVIOUS)
+        self.assertEqual(etf['previous_session']['sample']['net_cny'], 20.)
+
+    def test_etf_gap_and_unconfirmed_prior_never_form_daily_flow(self):
+        from unittest.mock import Mock
+        import equity_features
+        import pandas as pd
+        store = Mock()
+        store.cutoff = PREVIOUS
+        store.calendar.return_value = [PREVIOUS, DAY]
+        row = dict(date=DAY, wind_code='X', unit_total=20., nav=2., nav_adj=2.,
+                   fund_splitratio=1., nav_source_confirmed=True)
+        for prior_day, confirmed, expected in [(PREVIOUS, False, None), ('2026-11-30', True, None),
+                                                (PREVIOUS, True, 20.)]:
+            store.history.return_value = pd.DataFrame([dict(row, date=prior_day, unit_total=10.,
+                nav_source_confirmed=confirmed, estimated_net_creation_cny=1.)])
+            result = equity_features.etf(store, DAY, pd.DataFrame([row])).iloc[0]
+            if expected is None:
+                self.assertTrue(pd.isna(result.estimated_net_creation_cny))
+                self.assertTrue(pd.isna(result.share_change_units))
+            else:
+                self.assertEqual(result.estimated_net_creation_cny, expected)
+
     def test_later_cross_print_does_not_replace_aligned_value(self):
         self.state['calendar'] = [PREVIOUS, DAY]
         self.put('index_daily', [dict(wind_code='I', close=100.)])
