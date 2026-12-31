@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "trade_date": "2026-12-30",
+  "trade_date": "2026-12-31",
   "status": "computed",
   "source": {
     "module": "stock_daily",
-    "path": "data/stock_daily/trade_date=2026-12-30/part-b41e35e2c08f96eb8a36.parquet",
-    "sha256": "b41e35e2c08f96eb8a368997235ec426b6b65e82fdff20f53321460c34b8df9e"
+    "path": "data/stock_daily/trade_date=2026-12-31/part-67b0a62ea62e31d4343e.parquet",
+    "sha256": "67b0a62ea62e31d4343e8410cb36206fe67a18307a36daf81da7b69389727130"
   },
   "source_status": "complete",
   "reason": "",
-  "latest_quote_fetch_bjt": "2026-12-30T16:07:35+08:00",
+  "latest_quote_fetch_bjt": "2026-12-31T16:06:59+08:00",
   "coverage": {
-    "source_rows": 5585,
-    "traded_rows": 5577,
-    "valid_returns": 5577,
-    "up": 1365,
-    "down": 4131,
-    "flat": 81,
-    "turnover_cny": 1257632672562.0,
-    "industry_comparable": 5212,
-    "size_comparable": 5577,
-    "both_comparable": 5212,
-    "valid_5d_returns": 5565,
-    "valid_turnover_ratios": 5565,
+    "source_rows": 5587,
+    "traded_rows": 5580,
+    "valid_returns": 5580,
+    "up": 4760,
+    "down": 711,
+    "flat": 109,
+    "turnover_cny": 1318394130662.0,
+    "industry_comparable": 5216,
+    "size_comparable": 5580,
+    "both_comparable": 5216,
+    "valid_5d_returns": 5569,
+    "valid_turnover_ratios": 5564,
     "exclusions": {
-      "suspended": 8
+      "suspended": 7
     },
-    "expected_members": 5585
+    "expected_members": 5587
   },
   "breadth_check": {
     "status": "matched",
@@ -36,25 +36,25 @@
     "eligible": "交易状态已知、非停牌、成交额为正且日收益有效。各缺失行业留空。",
     "peer_groups": "当日申万一级及当日有效正总市值五分位分别取等权中位数。分位边界相等归低组。",
     "size_boundaries_cny": [
-      2316564452.472,
-      3766022652.276,
-      6376064572.919999,
-      14472051743.680004
+      2358267760.914,
+      3834775137.7079997,
+      6557570932.596,
+      14700990735.391996
     ],
     "history": "五日收益连乘五个交易日的有效日收益。成交额倍数用此前五个交易日有效成交额均值。缺一期留空。",
     "return_window": [
+      "2026-12-25",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "previous_amount_window": [
       "2026-12-24",
       "2026-12-25",
       "2026-12-28",
       "2026-12-29",
       "2026-12-30"
-    ],
-    "previous_amount_window": [
-      "2026-12-23",
-      "2026-12-24",
-      "2026-12-25",
-      "2026-12-28",
-      "2026-12-29"
     ],
     "leads": "五日收益及成交额倍数可算、当日成交额至少 1 亿元。相对两组同时高于或低于中位数至少 5 个百分点，各取成交额最大一只，同额按代码升序。线索须核发行人披露。",
     "minimum_amount_cny": 100000000,
@@ -65,326 +65,317 @@
       {
         "group": "801010.SI",
         "n_1d": 103,
-        "median_1d_pct": -1.43149284,
+        "median_1d_pct": 1.2195122,
         "n_5d": 103,
-        "median_5d_pct": -5.16717325
+        "median_5d_pct": -3.10880829
       },
       {
         "group": "801030.SI",
         "n_1d": 412,
-        "median_1d_pct": -1.56974538,
+        "median_1d_pct": 1.3365814,
         "n_5d": 412,
-        "median_5d_pct": -4.52605571
+        "median_5d_pct": -3.13530568
       },
       {
         "group": "801040.SI",
         "n_1d": 44,
-        "median_1d_pct": 0.82310102,
+        "median_1d_pct": 0.37525284,
         "n_5d": 44,
-        "median_5d_pct": -1.06199297
+        "median_5d_pct": -0.55785522
       },
       {
         "group": "801050.SI",
         "n_1d": 141,
-        "median_1d_pct": 0.0,
+        "median_1d_pct": 2.18368658,
         "n_5d": 141,
-        "median_5d_pct": -2.45478036
+        "median_5d_pct": 0.17862459
       },
       {
         "group": "801080.SI",
-        "n_1d": 497,
-        "median_1d_pct": -2.58139087,
-        "n_5d": 496,
-        "median_5d_pct": -5.66216431
+        "n_1d": 498,
+        "median_1d_pct": 1.83892575,
+        "n_5d": 498,
+        "median_5d_pct": -4.72633751
       },
       {
         "group": "801110.SI",
         "n_1d": 92,
-        "median_1d_pct": -2.64594061,
+        "median_1d_pct": 1.22298041,
         "n_5d": 92,
-        "median_5d_pct": -5.57671286
+        "median_5d_pct": -4.08083296
       },
       {
         "group": "801120.SI",
         "n_1d": 122,
-        "median_1d_pct": -0.77357696,
+        "median_1d_pct": 0.45660659,
         "n_5d": 121,
-        "median_5d_pct": -3.73425966
+        "median_5d_pct": -2.42616034
       },
       {
         "group": "801130.SI",
         "n_1d": 105,
-        "median_1d_pct": -2.10772834,
+        "median_1d_pct": 1.28824477,
         "n_5d": 105,
-        "median_5d_pct": -4.92424242
+        "median_5d_pct": -3.17679558
       },
       {
         "group": "801140.SI",
         "n_1d": 156,
-        "median_1d_pct": -2.37503238,
+        "median_1d_pct": 1.35135167,
         "n_5d": 156,
-        "median_5d_pct": -5.96915666
+        "median_5d_pct": -4.11402196
       },
       {
         "group": "801150.SI",
-        "n_1d": 479,
-        "median_1d_pct": -1.37254902,
-        "n_5d": 477,
-        "median_5d_pct": -3.70942813
+        "n_1d": 480,
+        "median_1d_pct": 1.82903613,
+        "n_5d": 478,
+        "median_5d_pct": -2.06516794
       },
       {
         "group": "801160.SI",
         "n_1d": 137,
-        "median_1d_pct": 0.38461538,
+        "median_1d_pct": 0.76335878,
         "n_5d": 137,
-        "median_5d_pct": -1.4
+        "median_5d_pct": -0.24691358
       },
       {
         "group": "801170.SI",
         "n_1d": 125,
-        "median_1d_pct": 0.67340067,
+        "median_1d_pct": 0.41436464,
         "n_5d": 125,
-        "median_5d_pct": -0.32848428
+        "median_5d_pct": 0.4239284
       },
       {
         "group": "801180.SI",
         "n_1d": 94,
-        "median_1d_pct": -0.87259372,
+        "median_1d_pct": 0.0,
         "n_5d": 94,
-        "median_5d_pct": -6.48944259
+        "median_5d_pct": -6.27790864
       },
       {
         "group": "801200.SI",
         "n_1d": 98,
-        "median_1d_pct": -1.40042425,
+        "median_1d_pct": 1.19808077,
         "n_5d": 98,
-        "median_5d_pct": -5.36269886
+        "median_5d_pct": -3.01802823
       },
       {
         "group": "801210.SI",
         "n_1d": 82,
-        "median_1d_pct": -1.96894503,
+        "median_1d_pct": 1.57010672,
         "n_5d": 81,
-        "median_5d_pct": -4.48415374
+        "median_5d_pct": -2.11360634
       },
       {
         "group": "801230.SI",
         "n_1d": 20,
-        "median_1d_pct": -0.93795094,
-        "n_5d": 19,
-        "median_5d_pct": -5.51020408
+        "median_1d_pct": 1.46084284,
+        "n_5d": 20,
+        "median_5d_pct": -3.1590285
       },
       {
         "group": "801710.SI",
         "n_1d": 72,
-        "median_1d_pct": -1.1720265,
+        "median_1d_pct": 1.22658292,
         "n_5d": 72,
-        "median_5d_pct": -4.8966034
+        "median_5d_pct": -2.70413861
       },
       {
         "group": "801720.SI",
-        "n_1d": 144,
-        "median_1d_pct": -1.77162663,
+        "n_1d": 145,
+        "median_1d_pct": 1.37457045,
         "n_5d": 143,
-        "median_5d_pct": -4.19635788
+        "median_5d_pct": -2.42510699
       },
       {
         "group": "801730.SI",
         "n_1d": 379,
-        "median_1d_pct": -1.74927114,
+        "median_1d_pct": 1.7699115,
         "n_5d": 379,
-        "median_5d_pct": -4.50819672
+        "median_5d_pct": -3.18302387
       },
       {
         "group": "801740.SI",
         "n_1d": 137,
-        "median_1d_pct": -2.63781861,
+        "median_1d_pct": 2.73665321,
         "n_5d": 136,
-        "median_5d_pct": -3.15960511
+        "median_5d_pct": -0.20931301
       },
       {
         "group": "801750.SI",
-        "n_1d": 333,
-        "median_1d_pct": -2.20338983,
-        "n_5d": 333,
-        "median_5d_pct": -2.59187621
+        "n_1d": 334,
+        "median_1d_pct": 5.43380157,
+        "n_5d": 332,
+        "median_5d_pct": 1.56288156
       },
       {
         "group": "801760.SI",
         "n_1d": 129,
-        "median_1d_pct": -1.39194139,
+        "median_1d_pct": 2.64317181,
         "n_5d": 129,
-        "median_5d_pct": -6.08695652
+        "median_5d_pct": -3.55239787
       },
       {
         "group": "801770.SI",
         "n_1d": 122,
-        "median_1d_pct": -2.77317083,
+        "median_1d_pct": 2.99771362,
         "n_5d": 122,
-        "median_5d_pct": -4.0643
+        "median_5d_pct": -2.14203991
       },
       {
         "group": "801780.SI",
         "n_1d": 42,
-        "median_1d_pct": 0.9324576,
+        "median_1d_pct": -1.45392374,
         "n_5d": 42,
-        "median_5d_pct": 2.14558844
+        "median_5d_pct": 0.73194646
       },
       {
         "group": "801790.SI",
         "n_1d": 78,
-        "median_1d_pct": -0.13291239,
+        "median_1d_pct": 0.89726353,
         "n_5d": 78,
-        "median_5d_pct": 0.13969074
+        "median_5d_pct": 0.87009569
       },
       {
         "group": "801880.SI",
         "n_1d": 290,
-        "median_1d_pct": -2.59129824,
+        "median_1d_pct": 1.99366703,
         "n_5d": 290,
-        "median_5d_pct": -5.21319654
+        "median_5d_pct": -4.95288072
       },
       {
         "group": "801890.SI",
         "n_1d": 542,
-        "median_1d_pct": -2.95969575,
-        "n_5d": 541,
-        "median_5d_pct": -4.58148383
+        "median_1d_pct": 1.79339832,
+        "n_5d": 542,
+        "median_5d_pct": -4.0580312
       },
       {
         "group": "801950.SI",
         "n_1d": 33,
-        "median_1d_pct": 1.453958,
+        "median_1d_pct": 1.06609808,
         "n_5d": 33,
-        "median_5d_pct": -1.77935943
+        "median_5d_pct": 0.47169811
       },
       {
         "group": "801960.SI",
         "n_1d": 47,
-        "median_1d_pct": -0.3257329,
+        "median_1d_pct": 1.28617363,
         "n_5d": 47,
-        "median_5d_pct": -2.55941499
+        "median_5d_pct": -0.32154341
       },
       {
         "group": "801970.SI",
         "n_1d": 129,
-        "median_1d_pct": -1.36217949,
+        "median_1d_pct": 1.18110236,
         "n_5d": 129,
-        "median_5d_pct": -3.19488818
+        "median_5d_pct": -2.56410256
       },
       {
         "group": "801980.SI",
         "n_1d": 28,
-        "median_1d_pct": -1.5194597,
+        "median_1d_pct": 1.32235778,
         "n_5d": 28,
-        "median_5d_pct": -4.94628389
+        "median_5d_pct": -3.76478922
       }
     ],
     "size": [
       {
         "group": 1,
         "n_1d": 1116,
-        "median_1d_pct": -2.50990753,
-        "n_5d": 1114,
-        "median_5d_pct": -6.57923474
+        "median_1d_pct": 1.55148534,
+        "n_5d": 1115,
+        "median_5d_pct": -4.53608247
       },
       {
         "group": 2,
-        "n_1d": 1115,
-        "median_1d_pct": -2.40349599,
-        "n_5d": 1114,
-        "median_5d_pct": -5.39170621
+        "n_1d": 1116,
+        "median_1d_pct": 1.63519727,
+        "n_5d": 1113,
+        "median_5d_pct": -4.03481013
       },
       {
         "group": 3,
-        "n_1d": 1115,
-        "median_1d_pct": -2.20588235,
-        "n_5d": 1111,
-        "median_5d_pct": -4.12087912
+        "n_1d": 1116,
+        "median_1d_pct": 1.81978421,
+        "n_5d": 1115,
+        "median_5d_pct": -2.95169946
       },
       {
         "group": 4,
-        "n_1d": 1115,
-        "median_1d_pct": -1.3368984,
-        "n_5d": 1112,
-        "median_5d_pct": -2.7183848
+        "n_1d": 1116,
+        "median_1d_pct": 1.65213435,
+        "n_5d": 1111,
+        "median_5d_pct": -1.30813953
       },
       {
         "group": 5,
         "n_1d": 1116,
-        "median_1d_pct": 0.16077835,
-        "n_5d": 1114,
-        "median_5d_pct": -0.59877021
+        "median_1d_pct": 1.34124403,
+        "n_5d": 1115,
+        "median_5d_pct": 0.45836516
       }
     ]
   },
   "lead_pool_counts": {
-    "eligible_with_both_peers_amount_and_history": 2315,
-    "positive": 112,
-    "negative": 130
+    "eligible_with_both_peers_amount_and_history": 2245,
+    "positive": 159,
+    "negative": 52
   },
   "leads": [
     {
       "direction": "positive",
-      "wind_code": "002439.SZ",
+      "wind_code": "601899.SH",
       "trade_status": "交易",
-      "close": 21.3,
-      "pct_chg": 10.0206611570248,
-      "amt": 5729756726.0,
-      "mkt_cap_ard": 25802824366.5,
-      "sw_l1": "801750.SI",
+      "close": 27.05,
+      "pct_chg": 8.896940418679558,
+      "amt": 13010405939.0,
+      "mkt_cap_ard": 719416342419.05,
+      "sw_l1": "801050.SI",
       "exclusion": "",
       "cap_quintile": 5,
-      "ret_5d_pct": 41.24668435,
-      "industry_median_1d_pct": -2.20338983,
-      "excess_industry_1d_pp": 12.22405099,
-      "size_median_1d_pct": 0.16077835,
-      "excess_size_1d_pp": 9.8598828,
-      "industry_median_5d_pct": -2.59187621,
-      "excess_industry_5d_pp": 43.83856056,
-      "size_median_5d_pct": -0.59877021,
-      "excess_size_5d_pp": 41.84545456,
-      "amount_vs_prev5_mean": 2.84877354,
-      "industry_name": "计算机(申万)",
-      "csv_path": "data/chat/stock_rows/02.csv",
-      "csv_line": 250
+      "ret_5d_pct": 7.94094174,
+      "industry_median_1d_pct": 2.18368658,
+      "excess_industry_1d_pp": 6.71325384,
+      "size_median_1d_pct": 1.34124403,
+      "excess_size_1d_pp": 7.55569639,
+      "industry_median_5d_pct": 0.17862459,
+      "excess_industry_5d_pp": 7.76231715,
+      "size_median_5d_pct": 0.45836516,
+      "excess_size_5d_pp": 7.48257658,
+      "amount_vs_prev5_mean": 4.13974008,
+      "industry_name": "有色金属(申万)",
+      "csv_path": "data/chat/stock_rows/06.csv",
+      "csv_line": 358
     },
     {
       "direction": "negative",
-      "wind_code": "000888.SZ",
+      "wind_code": "002086.SZ",
       "trade_status": "交易",
-      "close": 21.53,
-      "pct_chg": -7.912745936698026,
-      "amt": 3318419649.0,
-      "mkt_cap_ard": 11344439086.060001,
-      "sw_l1": "801210.SI",
+      "close": 5.5,
+      "pct_chg": -9.98363338788871,
+      "amt": 2789070510.0,
+      "mkt_cap_ard": 10774205750.0,
+      "sw_l1": "801010.SI",
       "exclusion": "",
       "cap_quintile": 4,
-      "ret_5d_pct": 18.2317408,
-      "industry_median_1d_pct": -1.96894503,
-      "excess_industry_1d_pp": -5.94380091,
-      "size_median_1d_pct": -1.3368984,
-      "excess_size_1d_pp": -6.57584754,
-      "industry_median_5d_pct": -4.48415374,
-      "excess_industry_5d_pp": 22.71589454,
-      "size_median_5d_pct": -2.7183848,
-      "excess_size_5d_pp": 20.95012561,
-      "amount_vs_prev5_mean": 1.31384043,
-      "industry_name": "社会服务(申万)",
+      "ret_5d_pct": -27.72667543,
+      "industry_median_1d_pct": 1.2195122,
+      "excess_industry_1d_pp": -11.20314558,
+      "size_median_1d_pct": 1.65213435,
+      "excess_size_1d_pp": -11.63576774,
+      "industry_median_5d_pct": -3.10880829,
+      "excess_industry_5d_pp": -24.61786714,
+      "size_median_5d_pct": -1.30813953,
+      "excess_size_5d_pp": -26.41853589,
+      "amount_vs_prev5_mean": 0.6846447,
+      "industry_name": "农林牧渔(申万)",
       "csv_path": "data/chat/stock_rows/01.csv",
-      "csv_line": 335
+      "csv_line": 616
     }
   ],
   "stock_partitions": [
-    {
-      "trade_date": "2026-12-23",
-      "status": "complete",
-      "source": {
-        "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-23/part-a25d5872c14bd86ca26f.parquet",
-        "sha256": "a25d5872c14bd86ca26fff016d91c3d86e89729333eb83d3cdd55d05662d04f9"
-      }
-    },
     {
       "trade_date": "2026-12-24",
       "status": "complete",
@@ -426,8 +417,17 @@
       "status": "complete",
       "source": {
         "module": "stock_daily",
-        "path": "data/stock_daily/trade_date=2026-12-30/part-b41e35e2c08f96eb8a36.parquet",
-        "sha256": "b41e35e2c08f96eb8a368997235ec426b6b65e82fdff20f53321460c34b8df9e"
+        "path": "data/stock_daily/trade_date=2026-12-30/part-9fa967dc704953d91b59.parquet",
+        "sha256": "9fa967dc704953d91b5994a64c90d899d3606169474110da2edd69d943fdc8ae"
+      }
+    },
+    {
+      "trade_date": "2026-12-31",
+      "status": "complete",
+      "source": {
+        "module": "stock_daily",
+        "path": "data/stock_daily/trade_date=2026-12-31/part-67b0a62ea62e31d4343e.parquet",
+        "sha256": "67b0a62ea62e31d4343e8410cb36206fe67a18307a36daf81da7b69389727130"
       }
     }
   ],
@@ -435,66 +435,66 @@
   "row_parts": [
     {
       "path": "data/chat/stock_rows/01.csv",
-      "bytes": 136290,
-      "sha256": "d8b4262863e68aae416fbe7341112fde1900d75a320588f4e7b868701740d8c0",
+      "bytes": 134939,
+      "sha256": "6a5019a49947be6c177506fe3d639e4b86115a32ad0913f879baa3adce1c5185",
       "rows": 698,
       "first_code": "000001.SZ",
       "last_code": "002175.SZ"
     },
     {
       "path": "data/chat/stock_rows/02.csv",
-      "bytes": 137044,
-      "sha256": "c9d55c923841f7fae8834cbe6071fe93b74a4d8e7de187b5c48ed15897f4c18f",
+      "bytes": 135892,
+      "sha256": "c8e3bb3aa5e25219a70ea09e2fca2dd2fa6fe2b305b261e1e5c066ebf05e8113",
       "rows": 698,
       "first_code": "002176.SZ",
       "last_code": "002939.SZ"
     },
     {
       "path": "data/chat/stock_rows/03.csv",
-      "bytes": 137721,
-      "sha256": "6eb640d08e5e379f044b9c92e4f44a301d7984611569f3a7cf7f1113fc6e7d3a",
-      "rows": 698,
+      "bytes": 135914,
+      "sha256": "7a26f0882d166aacc210abf51fdeaf748b2dd2c270dd0cadd3204da778b60667",
+      "rows": 699,
       "first_code": "002940.SZ",
-      "last_code": "300647.SZ"
+      "last_code": "300648.SZ"
     },
     {
       "path": "data/chat/stock_rows/04.csv",
-      "bytes": 138284,
-      "sha256": "3ec726c3d00e9c8ed0e1b40d91c98a49256356c54b614a06eecfb4b64238306d",
+      "bytes": 136044,
+      "sha256": "808bcffbae33584cadd1c0f3131e5533c4f7f3d4f0e1ca28646aa0fb413f3ee1",
       "rows": 698,
-      "first_code": "300648.SZ",
-      "last_code": "301502.SZ"
+      "first_code": "300649.SZ",
+      "last_code": "301503.SZ"
     },
     {
       "path": "data/chat/stock_rows/05.csv",
-      "bytes": 136173,
-      "sha256": "5a3111e8ee31739b8427b1037f7d35689efa24bed0e9d812614e55290260c823",
+      "bytes": 135227,
+      "sha256": "01ab82981179fb469aee04c02e0e313f12fc253362318558dd5e62b6df984c24",
       "rows": 698,
-      "first_code": "301503.SZ",
+      "first_code": "301505.SZ",
       "last_code": "600773.SH"
     },
     {
       "path": "data/chat/stock_rows/06.csv",
-      "bytes": 136207,
-      "sha256": "d21c6a54ba99101bd17126644c9403665e170061b85987a99442ee7345e0f611",
-      "rows": 698,
+      "bytes": 135511,
+      "sha256": "08fca4511842ec985fb25bdd9a8b4ff46bb4de81e7f049de4c0f1fb0afb30ea0",
+      "rows": 699,
       "first_code": "600774.SH",
-      "last_code": "603382.SH"
+      "last_code": "603383.SH"
     },
     {
       "path": "data/chat/stock_rows/07.csv",
-      "bytes": 137644,
-      "sha256": "d9ca74a6bffcb6229b42ae277e1f02be26bbbbf951bfd318bfd1d0068dccce55",
+      "bytes": 135749,
+      "sha256": "4a0886b47578a2af6027c4ba6c0f0f7725fa4e75c12996d986dd388bc6bbf2ac",
       "rows": 698,
-      "first_code": "603383.SH",
-      "last_code": "688322.SH"
+      "first_code": "603385.SH",
+      "last_code": "688323.SH"
     },
     {
       "path": "data/chat/stock_rows/08.csv",
-      "bytes": 118907,
-      "sha256": "a2dc20cfdf35976d276ac7613f15d13a538d7abd608c44c1fa4ee6edf5b47125",
+      "bytes": 117216,
+      "sha256": "c188bfc8fe3dce42a734af4991148908873ed85c897658949e71aac61c425b3a",
       "rows": 699,
-      "first_code": "688323.SH",
+      "first_code": "688325.SH",
       "last_code": "920992.BJ"
     }
   ]
